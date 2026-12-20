@@ -1,0 +1,25 @@
+{
+  "schema_version": "0.1",
+  "engine": "try2_feature_evidence_opencv_plus_explicit_hints",
+  "runtime_seconds": 6.946,
+  "image_count": 18,
+  "region_count": 110,
+  "categories": [
+    "bed",
+    "blinds",
+    "bookshelf",
+    "ceiling",
+    "chair",
+    "dark_rect_candidate",
+    "door",
+    "false_ceiling",
+    "floor",
+    "media_console",
+    "storage_cabinet_candidate",
+    "table",
+    "tv",
+    "tv_panel",
+    "wall",
+    "window"
+  ]
+}

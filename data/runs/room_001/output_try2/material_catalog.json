@@ -1,0 +1,209 @@
+{
+  "schema_version": "0.1",
+  "catalog": {
+    "dark_charcoal_wall": {
+      "label": "source-photo dark charcoal wall",
+      "kind": "source_photo",
+      "base_color": [
+        65,
+        64,
+        63
+      ],
+      "roughness": 0.82,
+      "pattern_scale": 1.0,
+      "evidence_asset": "dark_charcoal_wall",
+      "texture_path": "material_textures/dark_charcoal_wall.jpg",
+      "source_image": "image_018.jpg",
+      "source_crop": [
+        0.0,
+        0.16,
+        0.25,
+        0.58
+      ]
+    },
+    "fluted_light_wood": {
+      "label": "source-photo fluted light wood",
+      "kind": "source_photo",
+      "base_color": [
+        176,
+        130,
+        82
+      ],
+      "roughness": 0.58,
+      "pattern_scale": 1.0,
+      "evidence_asset": "fluted_light_wood",
+      "texture_path": "material_textures/fluted_light_wood.jpg",
+      "source_image": "image_018.jpg",
+      "source_crop": [
+        0.27,
+        0.18,
+        0.325,
+        0.65
+      ]
+    },
+    "white_marble": {
+      "label": "source-photo white marble-look surface",
+      "kind": "source_photo",
+      "base_color": [
+        222,
+        216,
+        202
+      ],
+      "roughness": 0.46,
+      "pattern_scale": 1.0,
+      "evidence_asset": "white_marble_panel",
+      "texture_path": "material_textures/white_marble_panel.jpg",
+      "source_image": "image_018.jpg",
+      "source_crop": [
+        0.34,
+        0.255,
+        0.75,
+        0.36
+      ]
+    },
+    "white_marble_console": {
+      "label": "source-photo marble-look console",
+      "kind": "source_photo",
+      "base_color": [
+        218,
+        211,
+        195
+      ],
+      "roughness": 0.52,
+      "pattern_scale": 1.0,
+      "evidence_asset": "white_marble_console",
+      "texture_path": "material_textures/white_marble_console.jpg",
+      "source_image": "image_018.jpg",
+      "source_crop": [
+        0.3,
+        0.715,
+        0.78,
+        0.8
+      ]
+    },
+    "light_floor_tile": {
+      "label": "source-photo light floor tile",
+      "kind": "source_photo",
+      "base_color": [
+        210,
+        201,
+        184
+      ],
+      "roughness": 0.62,
+      "pattern_scale": 1.0,
+      "evidence_asset": "light_floor_tile",
+      "texture_path": "material_textures/light_floor_tile.jpg",
+      "source_image": "image_018.jpg",
+      "source_crop": [
+        0.1,
+        0.84,
+        0.55,
+        0.98
+      ]
+    },
+    "beige_blind": {
+      "label": "source-photo beige roller blind",
+      "kind": "source_photo",
+      "base_color": [
+        174,
+        155,
+        128
+      ],
+      "roughness": 0.82,
+      "pattern_scale": 1.0,
+      "evidence_asset": "beige_roller_blind",
+      "texture_path": "material_textures/beige_roller_blind.jpg",
+      "source_image": "image_001.jpg",
+      "source_crop": [
+        0.78,
+        0.2,
+        0.98,
+        0.65
+      ]
+    },
+    "dark_wood": {
+      "label": "source-photo dark wood",
+      "kind": "source_photo",
+      "base_color": [
+        92,
+        61,
+        42
+      ],
+      "roughness": 0.64,
+      "pattern_scale": 1.0,
+      "evidence_asset": "dark_wood_door",
+      "texture_path": "material_textures/dark_wood_door.jpg",
+      "source_image": "image_001.jpg",
+      "source_crop": [
+        0.0,
+        0.42,
+        0.24,
+        0.82
+      ]
+    },
+    "bed_textile": {
+      "label": "source-photo bed textile",
+      "kind": "source_photo",
+      "base_color": [
+        130,
+        69,
+        62
+      ],
+      "roughness": 0.95,
+      "pattern_scale": 1.0,
+      "evidence_asset": "bed_textile",
+      "texture_path": "material_textures/bed_textile.jpg",
+      "source_image": "image_001.jpg",
+      "source_crop": [
+        0.05,
+        0.72,
+        0.68,
+        0.96
+      ]
+    },
+    "ceiling_paint": {
+      "label": "warm white ceiling paint",
+      "kind": "paint",
+      "base_color": [
+        238,
+        235,
+        226
+      ],
+      "roughness": 0.92,
+      "pattern_scale": 0.7
+    },
+    "dark_tv_glass": {
+      "label": "dark TV glass",
+      "kind": "glass",
+      "base_color": [
+        18,
+        26,
+        33
+      ],
+      "roughness": 0.16,
+      "pattern_scale": 1.0
+    },
+    "window_glass": {
+      "label": "window glass",
+      "kind": "glass",
+      "base_color": [
+        94,
+        150,
+        174
+      ],
+      "roughness": 0.1,
+      "pattern_scale": 1.0
+    },
+    "warm_paint": {
+      "label": "fallback warm paint",
+      "kind": "paint",
+      "base_color": [
+        180,
+        176,
+        170
+      ],
+      "roughness": 0.88,
+      "pattern_scale": 0.9
+    }
+  }
+}

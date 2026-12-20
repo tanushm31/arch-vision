@@ -1,0 +1,399 @@
+# Home Renovation AI POC — Execution Guide
+
+## Objective
+
+Build a deliberately small technical POC that proves this workflow:
+
+1. A homeowner uploads 8–16 room photographs.
+2. The system assesses image quality and coverage, requesting specific missing views.
+3. A reconstruction pipeline produces a visual room representation and metadata.
+4. A browser viewer displays the room and lets the user select a wall/surface.
+5. The user either generates a conceptual wall-design image or places configurable 3D components.
+6. The user can export the selected result.
+
+This is a feasibility POC, not a production application. Do not add authentication, payments, project management, contractor workflows, cost estimation, or a React Native/Expo client during this plan.
+
+## Working rules
+
+- Work in small vertical slices. Each phase must have a runnable demo and a written verification result before the next phase begins.
+- Keep Python processing independent from the web UI. The UI consumes versioned files through the data contracts below.
+- Preserve two representations:
+  - `visual`: point cloud/mesh or other captured appearance.
+  - `structured`: editable surfaces, features, materials, and placed components.
+- Never let an AI-generated concept image silently modify the structured room model.
+- Treat dimensions as approximate. Preserve architectural shape and features such as recesses, extensions, openings, and built-ins.
+- Do not infer hidden geometry without evidence. Mark uncertainty in metadata.
+- Verify repository/checkpoint/provider licences before integration; record the decision in `docs/decisions/`.
+- Prefer deterministic checks first. Add model-based checks only when a baseline and failure examples exist.
+
+## Target repository shape
+
+```text
+AGENTS.md
+README.md
+docs/
+  decisions/
+  datasets/
+  verification/
+src/
+  capture/
+  reconstruction/
+  geometry/
+  design/
+  schemas/
+viewer/
+notebooks/
+tests/
+outputs/                 # local/generated artifacts; do not commit large files
+```
+
+The exact framework choice is deferred until Phase 0. The likely stack is Python for processing and Next.js + TypeScript + Three.js for the viewer.
+
+## Execution environment
+
+Use a local-first architecture with an on-demand cloud worker:
+
+### Local MacBook Air M4
+
+Run these locally:
+
+- Repository, Git, documentation, schemas, fixtures, and tests.
+- Image-quality and duplicate checks.
+- Dataset preparation and output inspection.
+- Geometry post-processing where practical.
+- Next.js/Three.js viewer and local API.
+- Small CPU/MPS experiments.
+
+The M4 has an Apple GPU accessible through PyTorch MPS, but MPS is not the same runtime as NVIDIA CUDA. The official VGGT example selects `cuda` and uses CUDA-specific mixed-precision logic, so local MPS support should be treated as an experiment, not the primary reconstruction path.
+
+### Google Colab GPU worker
+
+Use Colab only for GPU-dependent reconstruction experiments:
+
+- Start a fresh GPU runtime when needed.
+- Clone/install the pinned reconstruction dependencies.
+- Upload or mount the current test-room input bundle.
+- Run the versioned reconstruction runner, not ad-hoc notebook logic.
+- Download a complete output bundle back to the local repository.
+- Disconnect the runtime after the run.
+
+Colab resources and GPU types are availability-dependent, and free runtimes are not guaranteed. Therefore the POC must not depend on a persistent Colab filesystem or a live Colab server. The local app must work from previously exported reconstruction fixtures.
+
+### Optional later GPU provider
+
+Evaluate RunPod or another persistent GPU provider only if Colab becomes a bottleneck due to repeated runs, session timeouts, or unavailable hardware. Do not introduce it before the Colab runner and output contract are proven.
+
+## Concrete operating procedure
+
+For each reconstruction experiment:
+
+1. **Prepare locally:** place a room under `data/runs/<run_id>/input/images/`, validate the image manifest, and run capture checks.
+2. **Freeze the input:** write a manifest containing image filenames, hashes, dimensions, and the code/schema version. Do not modify images during the cloud run.
+3. **Open Colab:** select a GPU runtime and run the repository's notebook entry point. The first cell must print Python, PyTorch, CUDA, GPU name, available memory, and git/code version.
+4. **Run inference:** execute the same `src/reconstruction/` runner used by the local code, with only device and input/output paths supplied by the notebook.
+5. **Export:** produce point cloud, camera data, depth/point maps where supported, preview, logs, and `reconstruction_metadata.json` under the run directory.
+6. **Return locally:** download the output bundle into `data/runs/<run_id>/output/` and run local schema validation plus artifact checks.
+7. **Review:** inspect the preview/point cloud and write a short human verification note under `docs/verification/`.
+8. **Decide:** mark the run `proceed`, `revise`, or `stop` before changing the reconstruction pipeline.
+
+The notebook is an execution adapter, not the source of truth. A Colab reset must never require manually reconstructing pipeline code.
+
+## Freeze-point plan
+
+Before implementation begins, freeze these decisions:
+
+- Local repository is the source of truth.
+- Colab is the initial GPU worker; it is not a production backend.
+- Phase 0 is fully local and GPU-free.
+- Phase 1 is fully local and GPU-free.
+- Phase 2 is the first phase allowed to require Colab.
+- Every cloud run returns portable artifacts that the local viewer can open without Colab.
+- VGGT is an experiment behind a reconstruction interface, not a permanent product dependency.
+- The original VGGT checkpoint and the commercial-use checkpoint are treated as separate licensing decisions; only a checkpoint explicitly permitting the intended use may be used for product-oriented experiments.
+
+## Phase-to-environment map
+
+| Phase | Primary environment | Cloud required? | Local acceptance test |
+|---|---|---:|---|
+| 0. Setup/contracts | Mac | No | Schemas and smoke test pass |
+| 1. Capture assessment | Mac | No | Reports and recommendations match fixtures |
+| 2. VGGT baseline | Colab GPU | Yes, initially | Downloaded artifacts validate and open locally |
+| 3. Structured model | Mac + optional Colab outputs | No | Room model links to a reconstruction fixture |
+| 4. Viewer | Mac | No | Viewer works with saved fixtures and no Colab session |
+| 5. Modular components | Mac | No | Design spec reloads and renders locally |
+| 6. Language interpretation | Mac/API as needed | No | Supported prompts validate independently |
+| 7. Concept images | Hosted provider | No GPU assumed | Assets and masks are reproducibly stored |
+| 8. Export/demo | Mac | No | End-to-end demo works from saved artifacts |
+
+## Data contracts
+
+All phase boundaries use files rather than private in-memory objects.
+
+- `capture_report.json`: image count, per-image quality findings, duplicate findings, coverage observations, recommendations, and status.
+- `reconstruction_metadata.json`: pipeline/version, coordinate convention, inputs, runtime, confidence/limitations, and output paths.
+- `room_model.json`: schema-versioned room, surfaces, architectural features, approximate dimensions, material observations, and confidence values.
+- `design_spec.json`: validated supported components, positions, dimensions, materials, and unsupported-request explanations.
+- `design_asset.json`: source image, mask, prompt, provider, output images, and conceptual-status label.
+
+Every contract must have JSON Schema validation and at least one fixture before it is used by another phase.
+
+## Phased execution plan
+
+### Phase 0 — Repository and evaluation harness
+
+Goal: make the POC reproducible before adding computer vision.
+
+Deliver:
+
+- Minimal Python environment and web/viewer skeleton.
+- `README.md` with local setup and Colab usage.
+- A small, permission-cleared test dataset manifest (start with 2–3 rooms, not a large dataset).
+- Schema validation tooling and a standard output directory.
+- A licence/dependency decision log template.
+
+Verification gate:
+
+- A clean setup command succeeds.
+- A fixture validates for every initial contract.
+- A smoke test writes an artifact under `outputs/` and records its version.
+- No GPU is required for the local smoke test.
+
+### Phase 1 — Capture quality and coverage POC
+
+Goal: determine whether uploaded photos are usable and produce actionable guidance.
+
+Implement deterministic checks for blur, exposure, image dimensions, and near-duplicates. Add a simple coverage baseline based on image metadata/feature matching or a documented heuristic; do not present it as reliable room understanding yet.
+
+Verification gate:
+
+- Tests cover good, blurry, dark, overexposed, duplicate, and insufficient-view fixtures.
+- The report identifies each issue and emits a specific recommendation.
+- A human review of at least two rooms confirms recommendations are understandable.
+- Known limitations are written down before proceeding.
+
+### Phase 2 — Reconstruction baseline
+
+Goal: run one reconstruction candidate end-to-end on a room.
+
+Evaluate VGGT first in Colab, keeping the runner importable outside the notebook. Export camera information, depth/point maps, point cloud, preview, and metadata. Keep paths and device settings configurable.
+
+Verification gate:
+
+- One documented room run completes from an input manifest.
+- The point cloud and preview can be opened independently.
+- Coordinate convention and units are documented.
+- Runtime, VRAM/GPU assumptions, failure modes, and licence status are recorded.
+- A second room is run to detect obvious brittleness.
+
+If VGGT cannot meet the baseline, evaluate an alternative before building more UI. Do not hide a failed reconstruction behind a mock result.
+
+### Phase 3 — Structured room model
+
+Goal: create an approximate editable model alongside the visual reconstruction.
+
+Start with manually assisted or semi-automatic geometry if necessary. Represent walls, floor, ceiling, openings, recesses/extensions, and major built-ins with confidence and evidence references. Use Open3D/Trimesh only where they reduce complexity.
+
+Verification gate:
+
+- `room_model.json` validates and links to the visual reconstruction.
+- At least one rectangular room and one room with a recess/extension are represented.
+- A human can identify the major walls and architectural features from the model.
+- Missed/uncertain features are explicit rather than silently flattened.
+
+### Phase 4 — Three.js inspection viewer
+
+Goal: make the outputs inspectable in a browser.
+
+Implement loadable fixtures first, then connect real Phase 3 outputs. Support orbit, zoom, pan, visual/structured toggles, surface metadata, and wall selection. Keep the first renderer simple.
+
+Verification gate:
+
+- A user can open a fixture without Python running.
+- The point cloud/mesh and structured surfaces are visibly distinguishable.
+- Selecting a wall shows its stable ID and metadata.
+- The selected wall ID survives reload and is available to later design flows.
+
+### Phase 5 — Modular 3D design slice
+
+Goal: prove predictable editable renovation geometry.
+
+Implement a small parametric library: TV panel, floating TV cabinet, bookshelf, floating shelves, wall panelling, and simple storage cabinet. Add dimensions, position, material, colour, add/remove, and validation. Begin with a local material catalogue and a schema-driven design spec.
+
+Verification gate:
+
+- A selected wall accepts at least one component and rejects invalid dimensions/placements with a visible explanation.
+- Components remain editable after reload.
+- Material changes affect the 3D preview without changing room geometry.
+- The component list and placement serialize to `design_spec.json`.
+
+### Phase 6 — Natural-language interpretation
+
+Goal: map a narrow set of supported requests to the modular library.
+
+Support only a documented vocabulary for styles, supported components, relative placement, materials, and warm LED lighting. Validate the result and explain unsupported requests. Use a provider abstraction if an LLM is introduced.
+
+Verification gate:
+
+- A fixed set of example prompts produces schema-valid specs.
+- Unsupported components are reported instead of replaced silently.
+- A human can edit/approve the interpreted spec before geometry changes.
+- Interpretation is tested independently from the viewer.
+
+### Phase 7 — Masked conceptual image designs
+
+Goal: prove constrained visual alternatives without confusing them with 3D truth.
+
+Generate a wall/region mask from the selected wall or a controlled manual mask. Add an image-generation provider interface, preserve the original image, prompt, mask, provider metadata, and outputs, and composite untouched regions back when appropriate. Label every output as conceptual.
+
+Verification gate:
+
+- Three alternatives can be generated or a deterministic provider stub is available for offline tests.
+- Original, mask, prompt, and outputs are reproducibly associated with a wall ID.
+- Unmasked areas are checked for unintended changes.
+- The generated image does not update `room_model.json` or component placement.
+- Provider, cost, privacy, and licensing decisions are recorded.
+
+### Phase 8 — Export and end-to-end demonstration
+
+Goal: package one understandable POC journey.
+
+Export a selected design with a high-resolution visual, original photograph, selected wall/area, description, material references, component list, and provenance/status labels. Add a short scripted demo using the known test room.
+
+## Try 2 — Geometry-first structured room reconstruction (current frozen plan)
+
+This is the current execution plan. The goal is an approximate, editable architectural model of the photographed room, not a dense textured point cloud.
+
+### Why the previous experiment is closed as a failure
+
+The VGGT raw point-cloud experiment is recorded as a complete failure for the geometry objective. It produced a technically valid export, but not a usable room model:
+
+- 18 input images produced 2,415,849 exported points with duplicated, smeared, and spatially inconsistent surfaces.
+- The preview showed incoherent wall, ceiling, and floor geometry rather than a recognizable room shell.
+- The local sparse-SfM comparison registered only 6 of 18 images; 12 images failed PnP pose estimation.
+- The export retained a global confidence percentile but did not perform cross-view consistency filtering, plane fitting, or architectural layout extraction.
+- The Colab run required a manual tensor-shape correction and dependency workarounds, so the notebook was not yet an exact reproducible runner.
+
+The failure is not evidence that room geometry is impossible. It is evidence that a raw dense point cloud is the wrong final representation for this POC. VGGT remains an optional evidence source, not the room-model output.
+
+### Frozen Try 2 objective
+
+Infer a low-dimensional structured room shell from the existing photographs and render it in a browser. The shell may be rectangular, pentagonal, L-shaped, or composed of connected rectangular regions.
+
+The model must support:
+
+- floor and ceiling polygons;
+- wall segments and wall junctions;
+- doors, windows, and other openings;
+- recesses, extensions, and built-ins;
+- major interior objects such as a bed, table, TV panel, cabinet, or bookshelf;
+- evidence image references and confidence per model element;
+- explicit unknown/unseen geometry rather than invented geometry.
+
+### Frozen Try 2 architecture
+
+Use a hybrid pipeline inspired by RoomPlan, LayoutNet, NonCuboidRoom, and plane-based reconstruction:
+
+1. **Photo evidence:** produce per-image semantic regions, object masks, boundary contours, and straight line segments.
+2. **Multi-view alignment:** use MASt3R/DUSt3R as the primary candidate for unposed RGB image alignment; keep VGGT as a comparison/fallback evidence source. Do not treat either raw point map as the final model.
+3. **3D lifting:** use estimated camera poses and depth to lift segmented regions into a common coordinate system.
+4. **Architectural fitting:** classify structural evidence, fit floor/ceiling/wall planes, recover wall junctions, and construct a polygonal floor plan. Prefer planes and connected wall segments over arbitrary point-cloud geometry.
+5. **Feature fitting:** attach doors/windows to wall planes and fit major furniture/built-ins as approximate boxes, planes, or shallow extrusions. Keep movable objects separate from the architectural shell.
+6. **Browser render:** export `room_model.json` plus a low-poly mesh/GLB or equivalent self-contained artifact. The browser must show the structured model, evidence overlays, confidence, and selectable walls/features.
+
+### Try 2 execution slices and gates
+
+**Slice 1 — Evidence overlays.** Produce a local report and browser/static overlays for wall, floor, ceiling, openings, and major object regions. Gate: a human can correct or accept the visible masks and boundaries.
+
+**Slice 2 — Camera/image graph.** Establish image relationships and a common coordinate frame using the best available reconstruction candidate. Gate: camera relationships and overlap are inspectable; disconnected or unsupported views are marked.
+
+**Slice 3 — Room shell.** Fit floor, ceiling, walls, junctions, and openings from the lifted evidence. Gate: the browser shows a coherent shell with stable wall IDs and uncertainty markers.
+
+**Slice 4 — Interior features.** Fit TV panel, bed, table, window, cabinet, bookshelf, and similar features as separate approximate primitives. Gate: features are selectable, linked to evidence images, and do not alter the shell silently.
+
+**Slice 5 — Final render.** Produce a self-contained browser artifact from saved local files. Gate: the model opens without Colab or a running Python process and a verification note records what is supported, approximate, or unknown.
+
+### Try 2 non-negotiable rules
+
+- A coherent simplified room shell is more valuable than a dense incoherent cloud.
+- Segmentation and boundaries are evidence, not geometry by themselves; geometry is created by fitting connected planes and primitives in a shared coordinate system.
+- Do not infer hidden walls or dimensions without evidence. Use approximate scale and label uncertainty.
+- Do not start renovation-design features until the structured room shell renders coherently.
+- Every slice must leave a runnable artifact and a written verification result before the next slice begins.
+
+## Try 2 v0.1 findings and next frozen slice
+
+### Try 2 v0.1 finding
+
+Try 2 v0.1 successfully produced a browser-renderable structured 3D room model from the frozen room photo bundle. The model contains a coherent approximate floor, ceiling, wall shell, openings, TV panel, television, media console, bed, bookshelf, and table primitives. This is a meaningful geometry milestone and replaces the failed raw point-cloud presentation as the active product direction.
+
+The model remains approximate relative-scale geometry. The false ceiling, furniture dimensions, wall thicknesses, object boundaries, and hidden surfaces are not yet captured at sufficient detail. The current local evidence pass is deterministic/semi-automatic and records line candidates plus explicit feature evidence; it is not yet a learned semantic segmentation system.
+
+### Current next slice — semantic object and architectural feature evidence
+
+Before applying materials, segment and inspect visible room elements from every photograph. The segmentation layer must cover as many supported categories as the images justify, including:
+
+- walls, floor, ceiling, and false-ceiling/recess regions;
+- doors, windows, blinds, and openings;
+- TV, TV panel, media console, and wall panelling;
+- bookshelf, shelves, cabinet, almirah/wardrobe, and built-ins;
+- bed, mattress, blanket region, table, chairs, stool, and other major furniture;
+- cables and small clutter where they affect geometry confidence.
+
+For each image, produce an inspectable overlay and a versioned `feature_evidence.json` containing category, instance ID, mask or polygon/bounding region, boundary segments, confidence, and source image. Associate visible instances across photographs where the evidence supports the association. Keep movable furniture separate from the architectural shell.
+
+The next acceptance gate is visual: a human must be able to inspect the overlays and see which boundaries are accepted, uncertain, or rejected before those regions are lifted into more detailed 3D primitives.
+
+### Deferred next slice — material approximation
+
+Materials begin only after the segmentation evidence gate passes. Use replaceable material descriptors rather than baking textures into geometry:
+
+- semantic class: painted wall, wood, marble/stone, tile, fabric, glass, metal, or plastic;
+- appearance parameters: base colour, roughness, metalness, normal/bump strength, pattern scale, and UV direction;
+- optional photo-derived swatch or licensed PBR asset;
+- provenance, confidence, and whether the result is an approximation.
+
+The material system must support procedural PBR-style materials first, then photo-derived or licensed textures. It must preserve the structured room geometry and allow a material to be changed without changing object placement or wall geometry.
+
+Verification gate:
+
+- The full happy path works from upload to export.
+- Failure states are demonstrated for bad capture, reconstruction failure, unsupported design request, and provider failure.
+- Exported output is self-contained and readable by someone who did not build the system.
+- `README.md` states what is proven, what is approximate, and what remains unsuitable for production.
+
+## Definition of done for each phase
+
+Do not start the next phase until all four are true:
+
+1. The phase has a runnable command or demo.
+2. Automated checks pass for its fixtures.
+3. A human verification note exists under `docs/verification/`.
+4. Known limitations and the decision to proceed, revise, or stop are recorded.
+
+## First implementation task
+
+The first executable slice is complete: `scripts/run_room_poc.py` takes the room photo folder and produces a local sparse point cloud, camera poses, metadata, static preview, and self-contained `viewer.html`. The verified run is documented in `docs/verification/room_001_sparse_sfm.md`. The next geometry task is to run VGGT on the same frozen bundle and compare its output before adding structured wall geometry.
+
+## Try 2 current execution status — feature lift and confidence
+
+The segmentation evidence is now connected to the structured 3D model by `scripts/lift_features_to_3d.py`. The current room bundle contains explicit primitives for the false-ceiling tray, TV wall elements, bookshelf, bed, table, chair group, window blinds, and the existing shell/openings. `feature_model_evaluation.json` records a confidence/accuracy proxy for every evidence category and requires every `modeled` item to resolve to a real feature or opening ID.
+
+The proxy is intentionally not a dimensional accuracy claim: it combines evidence confidence, multi-view support, primitive-fit confidence, and an occlusion penalty because this dataset has no measured ground truth. The ambiguous storage-cabinet candidate remains `review_required`; generic dark rectangles are rejected rather than silently modeled. Verification is recorded in `docs/verification/room_001_try2_feature_lift.md`. Materials remain the next slice.
+
+The first browser renderer showed only one face per feature and was visually mask-like. That renderer has been corrected to draw six-sided solids with depth sorting, shading, and visible thickness; the false-ceiling tray is now a volumetric primitive in the browser viewer.
+
+## Try 2 material experiments — v0.1 started
+
+Material experiments now run through `scripts/apply_materials.py` after geometry and feature lifting. Materials are a separate versioned layer: semantic target assignment, material confidence, rationale, and a deterministic procedural browser appearance. The current catalogue covers paint, tile, wood, wood/marble-look, fabric, glass, and blinds. Applying materials must not alter structured geometry or geometry confidence. Verification is recorded in `docs/verification/room_001_try2_material_experiment_v0.1.md`.
+
+The browser viewer now defaults to an inside-room camera and provides South/TV, North/back, East/right, and West/left wall presets. The compass naming is a POC convention because the photos do not provide surveyed geographic orientation. Verification is recorded in `docs/verification/room_001_try2_interior_views.md`.
+
+Material experiment v0.2 corrected the renderer so catalogue `base_color` values drive the visible 3D faces, then procedural grain/vein/weave/glass patterns are clipped to those faces. The TV wall is split into a grey main panel, a light-brown smaller TV backboard, and a matte wood/marble-look lower drawer shelf. Verification is recorded in `docs/verification/room_001_try2_material_experiment_v0.2_tv_wall.md`.
+
+Correction: material experiment v0.2 is now marked **failed — do not accept**. It overfit the user's verbal description instead of independently deriving material zones from the source photos, and its 2D procedural canvas patterns were not visually credible. The next material experiment must be source-photo-derived and use a WebGL/PBR-capable rendering path; user descriptions are verification criteria only. See `docs/verification/room_001_try2_material_experiment_v0.2_failure.md`.
+
+## Try 2 material experiments — v0.3 source-photo slice
+
+Material experiment v0.3 is the current accepted baseline. `scripts/build_material_assets.py` extracts eight inspectable source-photo crop assets and records their provenance in `data/runs/room_001/output_try2/material_evidence.json`. `scripts/apply_materials.py` assigns those evidence-backed assets to the structured room materials without changing geometry. `scripts/write_webgl_viewer.py` writes a self-contained WebGL viewer that samples the source-photo textures on the actual room shell and volumetric features.
+
+The v0.3 browser smoke test loaded the viewer and all eight texture files successfully. The result is source-grounded but not yet photorealistic: UVs are generic, lighting is simple, and the crops are not illumination-neutral PBR maps. User descriptions were not used for material assignment. Verification is recorded in `docs/verification/room_001_try2_material_experiment_v0.3_source_photo.md`.

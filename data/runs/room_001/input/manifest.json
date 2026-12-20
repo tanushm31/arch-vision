@@ -1,0 +1,134 @@
+{
+  "schema_version": "0.1",
+  "created_at": "2026-12-20T11:37:41.906605+00:00",
+  "source_directory": "/Users/axstormx/Downloads/Room Angles",
+  "image_count": 18,
+  "images": [
+    {
+      "index": 0,
+      "source_name": "IMG_8615.HEIC",
+      "filename": "image_001.jpg",
+      "source_sha256": "2dda74e1eda69855f465d370f1138895374975f3d9380d0b4ba36349b2e7c2d4",
+      "working_sha256": "3b6f6d705e25fb4b50608015bd809d2ac7fafcbb8ee6e98702f239470f50350e"
+    },
+    {
+      "index": 1,
+      "source_name": "IMG_8616.HEIC",
+      "filename": "image_002.jpg",
+      "source_sha256": "e42ae1a92037f66df48098d2ef4c33ea982166675e6b104bbd757c62b748c76f",
+      "working_sha256": "4c8baaf3c69946b9863177c923b385da9a9b7cbccbcd6b6b2a0292684826ad7d"
+    },
+    {
+      "index": 2,
+      "source_name": "IMG_8617.HEIC",
+      "filename": "image_003.jpg",
+      "source_sha256": "725f32dc31fa9db4a6edd6e2771aa52a032bb6395207bd1bd6bdc72c1c137593",
+      "working_sha256": "1540eec5b444409e78b1ce74959a5fce11f3c29e75d486ec94a3dea6eba8a521"
+    },
+    {
+      "index": 3,
+      "source_name": "IMG_8618.HEIC",
+      "filename": "image_004.jpg",
+      "source_sha256": "ecbe2fd31083cde7fad4a7f4953882b4907a110ae5e796bd03049ab9f362fa31",
+      "working_sha256": "daee4991773969c76eb8eef6ffa91d8bc94478bbf22f7d590bfbae2b4d0e9562"
+    },
+    {
+      "index": 4,
+      "source_name": "IMG_8619.HEIC",
+      "filename": "image_005.jpg",
+      "source_sha256": "211d17d0fe4952dcaafafb767026d0b5a44a2e941822fac1eab9589c1f57463b",
+      "working_sha256": "2cd08c8bbc892f7e7ab736854b06cbf00e711a2c1e80d25a488fba66a216c1f0"
+    },
+    {
+      "index": 5,
+      "source_name": "IMG_8620.HEIC",
+      "filename": "image_006.jpg",
+      "source_sha256": "5da069695ca05f4b3e66b15a09206ef44529e7e12a08f1ae5d1d34344c75d5e8",
+      "working_sha256": "23f05b01ea503e0e24cd4b8478a1db42d3aba179018abc618575781592dfc6a5"
+    },
+    {
+      "index": 6,
+      "source_name": "IMG_8621.HEIC",
+      "filename": "image_007.jpg",
+      "source_sha256": "53db0cbda264af55356e0476b925288a489ebbb1cec23a5ec4d7a89c816b668e",
+      "working_sha256": "601964c48272ba1524b9367e341a8df270e3e2cdce9f59500260f589a90aa004"
+    },
+    {
+      "index": 7,
+      "source_name": "IMG_8622.HEIC",
+      "filename": "image_008.jpg",
+      "source_sha256": "8177f0c540d8c3a6818745f58ed136d9da8e31fc491ad6003847f5f5aa9e6f8e",
+      "working_sha256": "ff6e4c8a1664b069a3d1aa968243f3d6733845fa8607c5ddb18f6cd6b3e4a95c"
+    },
+    {
+      "index": 8,
+      "source_name": "IMG_8623.HEIC",
+      "filename": "image_009.jpg",
+      "source_sha256": "6658b8ed990a38a9f3990256c964c4067cb5bb30bdfb908f16ceb83898fa64c5",
+      "working_sha256": "cbf6fc8c5cc196536a0caca98b64b3f401bff86d23ac0e6b46cfc9e7dd31d83c"
+    },
+    {
+      "index": 9,
+      "source_name": "IMG_8624.HEIC",
+      "filename": "image_010.jpg",
+      "source_sha256": "ca88ecd2bb996dd5fe7272b1ea79ddd08044649cfde51ac79375803dd390c75c",
+      "working_sha256": "780015914a850d9a0c8b69241e3a621f58dc130018ae1e025ec52ec4de7b04c8"
+    },
+    {
+      "index": 10,
+      "source_name": "IMG_8625.HEIC",
+      "filename": "image_011.jpg",
+      "source_sha256": "6d2225e654beecbc4fa6ce25d5e9c87a2db1f8a115af60474229c6838140c126",
+      "working_sha256": "b807d36f43a9d371ccd4f5284a587f7863823ddad7f5ced2a082fb0f10c42500"
+    },
+    {
+      "index": 11,
+      "source_name": "IMG_8626.HEIC",
+      "filename": "image_012.jpg",
+      "source_sha256": "fca0256d5af20b6accff048586690088ef122464da0097a4b16818da0b62962e",
+      "working_sha256": "04bf1b7302cb934780648a952d11b68a0ba086722e95ff4bd42b20e7045be3af"
+    },
+    {
+      "index": 12,
+      "source_name": "IMG_8627.HEIC",
+      "filename": "image_013.jpg",
+      "source_sha256": "c16a4429cd6204a329e4a838cf97888caaaf5c26792a33ef7c537ea7590d743f",
+      "working_sha256": "d32392480610b14ddbff5c03d962518fb705dbdf783d15be836537f155427693"
+    },
+    {
+      "index": 13,
+      "source_name": "IMG_8628.HEIC",
+      "filename": "image_014.jpg",
+      "source_sha256": "bb9671618c23031cc57064f1e1819d108a7d35046d7de2dc96aec9f4b620d923",
+      "working_sha256": "2edc417a3a6aa5911240060dc06c243a1182aa2fad354fd1c23aed109eb0dd7c"
+    },
+    {
+      "index": 14,
+      "source_name": "IMG_8629.HEIC",
+      "filename": "image_015.jpg",
+      "source_sha256": "0be27c628f8a96a7b7c10897b2a230b893bdfe6666ca093d0009567ba6c18781",
+      "working_sha256": "ba45b47f1d47c58913aa6dd161fb434847d19b3c3d14b6e988888caa6f8182f5"
+    },
+    {
+      "index": 15,
+      "source_name": "IMG_8630.HEIC",
+      "filename": "image_016.jpg",
+      "source_sha256": "b99f04e4d69abb024379af7c1197adef94c8c507e8ce33713cd0459de142ac13",
+      "working_sha256": "9594616cef72e8240badbe1126d157e2077bf9ceaed58691d0464e672b10f5b3"
+    },
+    {
+      "index": 16,
+      "source_name": "IMG_8631.HEIC",
+      "filename": "image_017.jpg",
+      "source_sha256": "adb00ca06cb8c786717aa08fcd123f2de86f9f4619bb92b50982092681b414e4",
+      "working_sha256": "eea03e3e05d68d52cfaeb8552b270654160ec0d2819beb8ebf4eda3f9f1d9b0f"
+    },
+    {
+      "index": 17,
+      "source_name": "IMG_8632.HEIC",
+      "filename": "image_018.jpg",
+      "source_sha256": "d5f64aff8c946ba6d7b1dcf2c0529bc23f534d007e1b7e6b8673ca0b69845eaf",
+      "working_sha256": "51d17555b91ad2a40fff863f8cf809d0e3aff808ca634083d40b98151e62d9ae"
+    }
+  ]
+}

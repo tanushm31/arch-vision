@@ -1,0 +1,318 @@
+{
+  "schema_version": "0.1",
+  "evaluation_type": "evidence_and_primitive_confidence_proxy",
+  "ground_truth_note": "No measured room survey or object dimensions are available; scores are not dimensional accuracy claims.",
+  "items": [
+    {
+      "category": "bed",
+      "source_images": [
+        "image_001.jpg"
+      ],
+      "source_view_count": 1,
+      "evidence_confidence": 0.88,
+      "multi_view_support": 0.333,
+      "primitive_fit_confidence": 0.62,
+      "accuracy_proxy": 0.611,
+      "accuracy_interpretation": "evidence/modeling confidence proxy; not a measured dimensional error",
+      "status": "modeled",
+      "model_id": "bed",
+      "modeling_method": "parametric primitive anchored to room shell"
+    },
+    {
+      "category": "blinds",
+      "source_images": [
+        "image_001.jpg"
+      ],
+      "source_view_count": 1,
+      "evidence_confidence": 0.79,
+      "multi_view_support": 0.333,
+      "primitive_fit_confidence": 0.69,
+      "accuracy_proxy": 0.656,
+      "accuracy_interpretation": "evidence/modeling confidence proxy; not a measured dimensional error",
+      "status": "modeled",
+      "model_id": "window_blinds",
+      "modeling_method": "parametric primitive anchored to room shell"
+    },
+    {
+      "category": "bookshelf",
+      "source_images": [
+        "image_001.jpg"
+      ],
+      "source_view_count": 1,
+      "evidence_confidence": 0.92,
+      "multi_view_support": 0.333,
+      "primitive_fit_confidence": 0.78,
+      "accuracy_proxy": 0.745,
+      "accuracy_interpretation": "evidence/modeling confidence proxy; not a measured dimensional error",
+      "status": "modeled",
+      "model_id": "bookshelf",
+      "modeling_method": "parametric primitive anchored to room shell"
+    },
+    {
+      "category": "ceiling",
+      "source_images": [
+        "image_001.jpg",
+        "image_002.jpg",
+        "image_003.jpg",
+        "image_004.jpg",
+        "image_005.jpg",
+        "image_006.jpg",
+        "image_007.jpg",
+        "image_008.jpg",
+        "image_009.jpg",
+        "image_010.jpg",
+        "image_011.jpg",
+        "image_012.jpg",
+        "image_013.jpg",
+        "image_014.jpg",
+        "image_015.jpg",
+        "image_016.jpg",
+        "image_017.jpg",
+        "image_018.jpg"
+      ],
+      "source_view_count": 18,
+      "evidence_confidence": 0.45,
+      "multi_view_support": 1.0,
+      "primitive_fit_confidence": 0.45,
+      "accuracy_proxy": 0.588,
+      "accuracy_interpretation": "evidence/modeling confidence proxy; not a measured dimensional error",
+      "status": "shell_evidence",
+      "reason": "already represented by room shell surfaces"
+    },
+    {
+      "category": "chair",
+      "source_images": [
+        "image_018.jpg"
+      ],
+      "source_view_count": 1,
+      "evidence_confidence": 0.76,
+      "multi_view_support": 0.333,
+      "primitive_fit_confidence": 0.55,
+      "accuracy_proxy": 0.531,
+      "accuracy_interpretation": "evidence/modeling confidence proxy; not a measured dimensional error",
+      "status": "modeled",
+      "model_id": "room_chair_group",
+      "modeling_method": "parametric primitive anchored to room shell"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "source_images": [
+        "image_002.jpg",
+        "image_003.jpg",
+        "image_004.jpg",
+        "image_006.jpg",
+        "image_007.jpg",
+        "image_008.jpg",
+        "image_009.jpg",
+        "image_010.jpg",
+        "image_011.jpg",
+        "image_012.jpg",
+        "image_013.jpg",
+        "image_014.jpg",
+        "image_015.jpg",
+        "image_017.jpg",
+        "image_018.jpg"
+      ],
+      "source_view_count": 15,
+      "evidence_confidence": 0.38,
+      "multi_view_support": 1.0,
+      "primitive_fit_confidence": 0.45,
+      "accuracy_proxy": 0.549,
+      "accuracy_interpretation": "evidence/modeling confidence proxy; not a measured dimensional error",
+      "status": "rejected_as_generic_candidate",
+      "reason": "proposal retained for review but not promoted without semantic identity"
+    },
+    {
+      "category": "door",
+      "source_images": [
+        "image_001.jpg"
+      ],
+      "source_view_count": 1,
+      "evidence_confidence": 0.85,
+      "multi_view_support": 0.333,
+      "primitive_fit_confidence": 0.84,
+      "accuracy_proxy": 0.719,
+      "accuracy_interpretation": "evidence/modeling confidence proxy; not a measured dimensional error",
+      "status": "modeled",
+      "model_id": "opening_right_entry",
+      "modeling_method": "opening attached to wall plane"
+    },
+    {
+      "category": "false_ceiling",
+      "source_images": [
+        "image_001.jpg",
+        "image_009.jpg",
+        "image_014.jpg",
+        "image_018.jpg"
+      ],
+      "source_view_count": 4,
+      "evidence_confidence": 0.805,
+      "multi_view_support": 1.0,
+      "primitive_fit_confidence": 0.76,
+      "accuracy_proxy": 0.845,
+      "accuracy_interpretation": "evidence/modeling confidence proxy; not a measured dimensional error",
+      "status": "modeled",
+      "model_id": "false_ceiling_tray",
+      "modeling_method": "parametric primitive anchored to room shell"
+    },
+    {
+      "category": "floor",
+      "source_images": [
+        "image_001.jpg",
+        "image_002.jpg",
+        "image_003.jpg",
+        "image_004.jpg",
+        "image_005.jpg",
+        "image_006.jpg",
+        "image_007.jpg",
+        "image_008.jpg",
+        "image_009.jpg",
+        "image_010.jpg",
+        "image_011.jpg",
+        "image_012.jpg",
+        "image_013.jpg",
+        "image_014.jpg",
+        "image_015.jpg",
+        "image_016.jpg",
+        "image_017.jpg",
+        "image_018.jpg"
+      ],
+      "source_view_count": 18,
+      "evidence_confidence": 0.45,
+      "multi_view_support": 1.0,
+      "primitive_fit_confidence": 0.45,
+      "accuracy_proxy": 0.588,
+      "accuracy_interpretation": "evidence/modeling confidence proxy; not a measured dimensional error",
+      "status": "shell_evidence",
+      "reason": "already represented by room shell surfaces"
+    },
+    {
+      "category": "media_console",
+      "source_images": [
+        "image_014.jpg",
+        "image_018.jpg"
+      ],
+      "source_view_count": 2,
+      "evidence_confidence": 0.815,
+      "multi_view_support": 0.667,
+      "primitive_fit_confidence": 0.83,
+      "accuracy_proxy": 0.781,
+      "accuracy_interpretation": "evidence/modeling confidence proxy; not a measured dimensional error",
+      "status": "modeled",
+      "model_id": "media_console",
+      "modeling_method": "parametric primitive anchored to room shell"
+    },
+    {
+      "category": "storage_cabinet_candidate",
+      "source_images": [
+        "image_001.jpg"
+      ],
+      "source_view_count": 1,
+      "evidence_confidence": 0.42,
+      "multi_view_support": 0.333,
+      "primitive_fit_confidence": 0.45,
+      "accuracy_proxy": 0.404,
+      "accuracy_interpretation": "evidence/modeling confidence proxy; not a measured dimensional error",
+      "status": "review_required",
+      "reason": "ambiguous with a dark door/built-in; not promoted to geometry"
+    },
+    {
+      "category": "table",
+      "source_images": [
+        "image_009.jpg",
+        "image_018.jpg"
+      ],
+      "source_view_count": 2,
+      "evidence_confidence": 0.685,
+      "multi_view_support": 0.667,
+      "primitive_fit_confidence": 0.58,
+      "accuracy_proxy": 0.579,
+      "accuracy_interpretation": "evidence/modeling confidence proxy; not a measured dimensional error",
+      "status": "modeled",
+      "model_id": "projector_table",
+      "modeling_method": "parametric primitive anchored to room shell"
+    },
+    {
+      "category": "tv",
+      "source_images": [
+        "image_014.jpg",
+        "image_018.jpg"
+      ],
+      "source_view_count": 2,
+      "evidence_confidence": 0.85,
+      "multi_view_support": 0.667,
+      "primitive_fit_confidence": 0.94,
+      "accuracy_proxy": 0.822,
+      "accuracy_interpretation": "evidence/modeling confidence proxy; not a measured dimensional error",
+      "status": "modeled",
+      "model_id": "tv",
+      "modeling_method": "parametric primitive anchored to room shell"
+    },
+    {
+      "category": "tv_panel",
+      "source_images": [
+        "image_014.jpg",
+        "image_018.jpg"
+      ],
+      "source_view_count": 2,
+      "evidence_confidence": 0.855,
+      "multi_view_support": 0.667,
+      "primitive_fit_confidence": 0.91,
+      "accuracy_proxy": 0.819,
+      "accuracy_interpretation": "evidence/modeling confidence proxy; not a measured dimensional error",
+      "status": "modeled",
+      "model_id": "tv_panel",
+      "modeling_method": "parametric primitive anchored to room shell"
+    },
+    {
+      "category": "wall",
+      "source_images": [
+        "image_001.jpg",
+        "image_002.jpg",
+        "image_003.jpg",
+        "image_004.jpg",
+        "image_005.jpg",
+        "image_006.jpg",
+        "image_007.jpg",
+        "image_008.jpg",
+        "image_009.jpg",
+        "image_010.jpg",
+        "image_011.jpg",
+        "image_012.jpg",
+        "image_013.jpg",
+        "image_014.jpg",
+        "image_015.jpg",
+        "image_016.jpg",
+        "image_017.jpg",
+        "image_018.jpg"
+      ],
+      "source_view_count": 18,
+      "evidence_confidence": 0.35,
+      "multi_view_support": 1.0,
+      "primitive_fit_confidence": 0.45,
+      "accuracy_proxy": 0.532,
+      "accuracy_interpretation": "evidence/modeling confidence proxy; not a measured dimensional error",
+      "status": "shell_evidence",
+      "reason": "already represented by room shell surfaces"
+    },
+    {
+      "category": "window",
+      "source_images": [
+        "image_001.jpg",
+        "image_009.jpg"
+      ],
+      "source_view_count": 2,
+      "evidence_confidence": 0.78,
+      "multi_view_support": 0.667,
+      "primitive_fit_confidence": 0.81,
+      "accuracy_proxy": 0.758,
+      "accuracy_interpretation": "evidence/modeling confidence proxy; not a measured dimensional error",
+      "status": "modeled",
+      "model_id": "window_right",
+      "modeling_method": "opening attached to wall plane"
+    }
+  ],
+  "modeled_count": 11,
+  "review_required_count": 1,
+  "rejected_candidate_count": 1
+}

@@ -1,0 +1,7547 @@
+{
+  "schema_version": "0.1",
+  "engine": "try2_feature_evidence_opencv_plus_explicit_hints",
+  "image_count": 18,
+  "region_count": 110,
+  "categories": [
+    "bed",
+    "blinds",
+    "bookshelf",
+    "ceiling",
+    "chair",
+    "dark_rect_candidate",
+    "door",
+    "false_ceiling",
+    "floor",
+    "media_console",
+    "storage_cabinet_candidate",
+    "table",
+    "tv",
+    "tv_panel",
+    "wall",
+    "window"
+  ],
+  "regions": [
+    {
+      "category": "ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          0.0,
+          0.28
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_001_ceiling_01",
+      "source_image": "image_001.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "floor",
+      "polygon": [
+        [
+          0.0,
+          0.72
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_001_floor_02",
+      "source_image": "image_001.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "wall",
+      "polygon": [
+        [
+          0.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          0.0,
+          0.72
+        ]
+      ],
+      "confidence": 0.35,
+      "method": "coarse_image_region",
+      "instance_id": "image_001_wall_03",
+      "source_image": "image_001.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "false_ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.35
+        ],
+        [
+          0.0,
+          0.35
+        ]
+      ],
+      "confidence": 0.82,
+      "method": "visible_ceiling_boundary",
+      "instance_id": "image_001_false_ceiling_04",
+      "source_image": "image_001.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.35
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.35
+          ],
+          "end": [
+            0.0,
+            0.35
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.35
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "bed",
+      "polygon": [
+        [
+          0.0,
+          0.67
+        ],
+        [
+          1.0,
+          0.67
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.88,
+      "method": "visible_foreground_object",
+      "instance_id": "image_001_bed_05",
+      "source_image": "image_001.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.67
+          ],
+          "end": [
+            1.0,
+            0.67
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.67
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.67
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "bookshelf",
+      "polygon": [
+        [
+          0.16,
+          0.29
+        ],
+        [
+          0.37,
+          0.29
+        ],
+        [
+          0.37,
+          0.89
+        ],
+        [
+          0.16,
+          0.89
+        ]
+      ],
+      "confidence": 0.92,
+      "method": "visible_rectilinear_built_in",
+      "instance_id": "image_001_bookshelf_06",
+      "source_image": "image_001.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.16,
+            0.29
+          ],
+          "end": [
+            0.37,
+            0.29
+          ]
+        },
+        {
+          "start": [
+            0.37,
+            0.29
+          ],
+          "end": [
+            0.37,
+            0.89
+          ]
+        },
+        {
+          "start": [
+            0.37,
+            0.89
+          ],
+          "end": [
+            0.16,
+            0.89
+          ]
+        },
+        {
+          "start": [
+            0.16,
+            0.89
+          ],
+          "end": [
+            0.16,
+            0.29
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "door",
+      "polygon": [
+        [
+          0.38,
+          0.34
+        ],
+        [
+          0.63,
+          0.34
+        ],
+        [
+          0.63,
+          0.86
+        ],
+        [
+          0.38,
+          0.86
+        ]
+      ],
+      "confidence": 0.85,
+      "method": "visible_rectilinear_opening",
+      "instance_id": "image_001_door_07",
+      "source_image": "image_001.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.38,
+            0.34
+          ],
+          "end": [
+            0.63,
+            0.34
+          ]
+        },
+        {
+          "start": [
+            0.63,
+            0.34
+          ],
+          "end": [
+            0.63,
+            0.86
+          ]
+        },
+        {
+          "start": [
+            0.63,
+            0.86
+          ],
+          "end": [
+            0.38,
+            0.86
+          ]
+        },
+        {
+          "start": [
+            0.38,
+            0.86
+          ],
+          "end": [
+            0.38,
+            0.34
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "window",
+      "polygon": [
+        [
+          0.77,
+          0.2
+        ],
+        [
+          1.0,
+          0.2
+        ],
+        [
+          1.0,
+          0.83
+        ],
+        [
+          0.77,
+          0.83
+        ]
+      ],
+      "confidence": 0.86,
+      "method": "visible_glazed_opening",
+      "instance_id": "image_001_window_08",
+      "source_image": "image_001.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.77,
+            0.2
+          ],
+          "end": [
+            1.0,
+            0.2
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.2
+          ],
+          "end": [
+            1.0,
+            0.83
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.83
+          ],
+          "end": [
+            0.77,
+            0.83
+          ]
+        },
+        {
+          "start": [
+            0.77,
+            0.83
+          ],
+          "end": [
+            0.77,
+            0.2
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "blinds",
+      "polygon": [
+        [
+          0.8,
+          0.22
+        ],
+        [
+          0.99,
+          0.22
+        ],
+        [
+          0.99,
+          0.79
+        ],
+        [
+          0.8,
+          0.79
+        ]
+      ],
+      "confidence": 0.79,
+      "method": "visible_window_covering",
+      "instance_id": "image_001_blinds_09",
+      "source_image": "image_001.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.8,
+            0.22
+          ],
+          "end": [
+            0.99,
+            0.22
+          ]
+        },
+        {
+          "start": [
+            0.99,
+            0.22
+          ],
+          "end": [
+            0.99,
+            0.79
+          ]
+        },
+        {
+          "start": [
+            0.99,
+            0.79
+          ],
+          "end": [
+            0.8,
+            0.79
+          ]
+        },
+        {
+          "start": [
+            0.8,
+            0.79
+          ],
+          "end": [
+            0.8,
+            0.22
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "storage_cabinet_candidate",
+      "polygon": [
+        [
+          0.38,
+          0.34
+        ],
+        [
+          0.63,
+          0.34
+        ],
+        [
+          0.63,
+          0.86
+        ],
+        [
+          0.38,
+          0.86
+        ]
+      ],
+      "confidence": 0.42,
+      "method": "ambiguous_dark_built_in_or_door",
+      "instance_id": "image_001_storage_cabinet_candidate_10",
+      "source_image": "image_001.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.38,
+            0.34
+          ],
+          "end": [
+            0.63,
+            0.34
+          ]
+        },
+        {
+          "start": [
+            0.63,
+            0.34
+          ],
+          "end": [
+            0.63,
+            0.86
+          ]
+        },
+        {
+          "start": [
+            0.63,
+            0.86
+          ],
+          "end": [
+            0.38,
+            0.86
+          ]
+        },
+        {
+          "start": [
+            0.38,
+            0.86
+          ],
+          "end": [
+            0.38,
+            0.34
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          0.0,
+          0.28
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_002_ceiling_01",
+      "source_image": "image_002.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "floor",
+      "polygon": [
+        [
+          0.0,
+          0.72
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_002_floor_02",
+      "source_image": "image_002.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "wall",
+      "polygon": [
+        [
+          0.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          0.0,
+          0.72
+        ]
+      ],
+      "confidence": 0.35,
+      "method": "coarse_image_region",
+      "instance_id": "image_002_wall_03",
+      "source_image": "image_002.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.49416,
+          0.36222
+        ],
+        [
+          1.0,
+          0.36222
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.49416,
+          1.0
+        ]
+      ],
+      "confidence": 0.573,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.32261,
+      "instance_id": "image_002_dark_rect_candidate_04",
+      "source_image": "image_002.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.49416,
+            0.36222
+          ],
+          "end": [
+            1.0,
+            0.36222
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.36222
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.49416,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.49416,
+            1.0
+          ],
+          "end": [
+            0.49416,
+            0.36222
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.0,
+          0.45623
+        ],
+        [
+          0.30602,
+          0.45623
+        ],
+        [
+          0.30602,
+          0.6959
+        ],
+        [
+          0.0,
+          0.6959
+        ]
+      ],
+      "confidence": 0.323,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.07334,
+      "instance_id": "image_002_dark_rect_candidate_05",
+      "source_image": "image_002.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.45623
+          ],
+          "end": [
+            0.30602,
+            0.45623
+          ]
+        },
+        {
+          "start": [
+            0.30602,
+            0.45623
+          ],
+          "end": [
+            0.30602,
+            0.6959
+          ]
+        },
+        {
+          "start": [
+            0.30602,
+            0.6959
+          ],
+          "end": [
+            0.0,
+            0.6959
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.6959
+          ],
+          "end": [
+            0.0,
+            0.45623
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.0,
+          0.73337
+        ],
+        [
+          0.38725,
+          0.73337
+        ],
+        [
+          0.38725,
+          0.84559
+        ],
+        [
+          0.0,
+          0.84559
+        ]
+      ],
+      "confidence": 0.293,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.04346,
+      "instance_id": "image_002_dark_rect_candidate_06",
+      "source_image": "image_002.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.73337
+          ],
+          "end": [
+            0.38725,
+            0.73337
+          ]
+        },
+        {
+          "start": [
+            0.38725,
+            0.73337
+          ],
+          "end": [
+            0.38725,
+            0.84559
+          ]
+        },
+        {
+          "start": [
+            0.38725,
+            0.84559
+          ],
+          "end": [
+            0.0,
+            0.84559
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.84559
+          ],
+          "end": [
+            0.0,
+            0.73337
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          0.0,
+          0.28
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_003_ceiling_01",
+      "source_image": "image_003.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "floor",
+      "polygon": [
+        [
+          0.0,
+          0.72
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_003_floor_02",
+      "source_image": "image_003.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "wall",
+      "polygon": [
+        [
+          0.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          0.0,
+          0.72
+        ]
+      ],
+      "confidence": 0.35,
+      "method": "coarse_image_region",
+      "instance_id": "image_003_wall_03",
+      "source_image": "image_003.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.19795,
+          0.29937
+        ],
+        [
+          1.0,
+          0.29937
+        ],
+        [
+          1.0,
+          0.94888
+        ],
+        [
+          0.19795,
+          0.94888
+        ]
+      ],
+      "confidence": 0.62,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.52094,
+      "instance_id": "image_003_dark_rect_candidate_04",
+      "source_image": "image_003.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.19795,
+            0.29937
+          ],
+          "end": [
+            1.0,
+            0.29937
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.29937
+          ],
+          "end": [
+            1.0,
+            0.94888
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.94888
+          ],
+          "end": [
+            0.19795,
+            0.94888
+          ]
+        },
+        {
+          "start": [
+            0.19795,
+            0.94888
+          ],
+          "end": [
+            0.19795,
+            0.29937
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.75537,
+          0.45711
+        ],
+        [
+          1.0,
+          0.45711
+        ],
+        [
+          1.0,
+          0.69398
+        ],
+        [
+          0.75537,
+          0.69398
+        ]
+      ],
+      "confidence": 0.308,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.05795,
+      "instance_id": "image_003_dark_rect_candidate_05",
+      "source_image": "image_003.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.75537,
+            0.45711
+          ],
+          "end": [
+            1.0,
+            0.45711
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.45711
+          ],
+          "end": [
+            1.0,
+            0.69398
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.69398
+          ],
+          "end": [
+            0.75537,
+            0.69398
+          ]
+        },
+        {
+          "start": [
+            0.75537,
+            0.69398
+          ],
+          "end": [
+            0.75537,
+            0.45711
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          0.0,
+          0.28
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_004_ceiling_01",
+      "source_image": "image_004.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "floor",
+      "polygon": [
+        [
+          0.0,
+          0.72
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_004_floor_02",
+      "source_image": "image_004.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "wall",
+      "polygon": [
+        [
+          0.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          0.0,
+          0.72
+        ]
+      ],
+      "confidence": 0.35,
+      "method": "coarse_image_region",
+      "instance_id": "image_004_wall_03",
+      "source_image": "image_004.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.51027,
+          0.26418
+        ],
+        [
+          1.0,
+          0.26418
+        ],
+        [
+          1.0,
+          0.73109
+        ],
+        [
+          0.51027,
+          0.73109
+        ]
+      ],
+      "confidence": 0.479,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.22866,
+      "instance_id": "image_004_dark_rect_candidate_04",
+      "source_image": "image_004.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.51027,
+            0.26418
+          ],
+          "end": [
+            1.0,
+            0.26418
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.26418
+          ],
+          "end": [
+            1.0,
+            0.73109
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.73109
+          ],
+          "end": [
+            0.51027,
+            0.73109
+          ]
+        },
+        {
+          "start": [
+            0.51027,
+            0.73109
+          ],
+          "end": [
+            0.51027,
+            0.26418
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          0.0,
+          0.28
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_005_ceiling_01",
+      "source_image": "image_005.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "floor",
+      "polygon": [
+        [
+          0.0,
+          0.72
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_005_floor_02",
+      "source_image": "image_005.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "wall",
+      "polygon": [
+        [
+          0.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          0.0,
+          0.72
+        ]
+      ],
+      "confidence": 0.35,
+      "method": "coarse_image_region",
+      "instance_id": "image_005_wall_03",
+      "source_image": "image_005.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          0.0,
+          0.28
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_006_ceiling_01",
+      "source_image": "image_006.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "floor",
+      "polygon": [
+        [
+          0.0,
+          0.72
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_006_floor_02",
+      "source_image": "image_006.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "wall",
+      "polygon": [
+        [
+          0.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          0.0,
+          0.72
+        ]
+      ],
+      "confidence": 0.35,
+      "method": "coarse_image_region",
+      "instance_id": "image_006_wall_03",
+      "source_image": "image_006.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.0,
+          0.24247
+        ],
+        [
+          0.74627,
+          0.24247
+        ],
+        [
+          0.74627,
+          0.94765
+        ],
+        [
+          0.0,
+          0.94765
+        ]
+      ],
+      "confidence": 0.62,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.52625,
+      "instance_id": "image_006_dark_rect_candidate_04",
+      "source_image": "image_006.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.24247
+          ],
+          "end": [
+            0.74627,
+            0.24247
+          ]
+        },
+        {
+          "start": [
+            0.74627,
+            0.24247
+          ],
+          "end": [
+            0.74627,
+            0.94765
+          ]
+        },
+        {
+          "start": [
+            0.74627,
+            0.94765
+          ],
+          "end": [
+            0.0,
+            0.94765
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.94765
+          ],
+          "end": [
+            0.0,
+            0.24247
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.46545,
+          0.79114
+        ],
+        [
+          0.78035,
+          0.79114
+        ],
+        [
+          0.78035,
+          1.0
+        ],
+        [
+          0.46545,
+          1.0
+        ]
+      ],
+      "confidence": 0.316,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.06577,
+      "instance_id": "image_006_dark_rect_candidate_05",
+      "source_image": "image_006.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.46545,
+            0.79114
+          ],
+          "end": [
+            0.78035,
+            0.79114
+          ]
+        },
+        {
+          "start": [
+            0.78035,
+            0.79114
+          ],
+          "end": [
+            0.78035,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.78035,
+            1.0
+          ],
+          "end": [
+            0.46545,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.46545,
+            1.0
+          ],
+          "end": [
+            0.46545,
+            0.79114
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          0.0,
+          0.28
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_007_ceiling_01",
+      "source_image": "image_007.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "floor",
+      "polygon": [
+        [
+          0.0,
+          0.72
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_007_floor_02",
+      "source_image": "image_007.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "wall",
+      "polygon": [
+        [
+          0.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          0.0,
+          0.72
+        ]
+      ],
+      "confidence": 0.35,
+      "method": "coarse_image_region",
+      "instance_id": "image_007_wall_03",
+      "source_image": "image_007.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.31326,
+          0.36695
+        ],
+        [
+          1.0,
+          0.36695
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.31326,
+          1.0
+        ]
+      ],
+      "confidence": 0.62,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.43474,
+      "instance_id": "image_007_dark_rect_candidate_04",
+      "source_image": "image_007.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.31326,
+            0.36695
+          ],
+          "end": [
+            1.0,
+            0.36695
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.36695
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.31326,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.31326,
+            1.0
+          ],
+          "end": [
+            0.31326,
+            0.36695
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.37092,
+          0.2535
+        ],
+        [
+          1.0,
+          0.2535
+        ],
+        [
+          1.0,
+          0.68838
+        ],
+        [
+          0.37092,
+          0.68838
+        ]
+      ],
+      "confidence": 0.524,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.27357,
+      "instance_id": "image_007_dark_rect_candidate_05",
+      "source_image": "image_007.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.37092,
+            0.2535
+          ],
+          "end": [
+            1.0,
+            0.2535
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.2535
+          ],
+          "end": [
+            1.0,
+            0.68838
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.68838
+          ],
+          "end": [
+            0.37092,
+            0.68838
+          ]
+        },
+        {
+          "start": [
+            0.37092,
+            0.68838
+          ],
+          "end": [
+            0.37092,
+            0.2535
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          0.0,
+          0.28
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_008_ceiling_01",
+      "source_image": "image_008.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "floor",
+      "polygon": [
+        [
+          0.0,
+          0.72
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_008_floor_02",
+      "source_image": "image_008.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "wall",
+      "polygon": [
+        [
+          0.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          0.0,
+          0.72
+        ]
+      ],
+      "confidence": 0.35,
+      "method": "coarse_image_region",
+      "instance_id": "image_008_wall_03",
+      "source_image": "image_008.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.0,
+          0.28064
+        ],
+        [
+          0.65873,
+          0.28064
+        ],
+        [
+          0.65873,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.62,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.47387,
+      "instance_id": "image_008_dark_rect_candidate_04",
+      "source_image": "image_008.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.28064
+          ],
+          "end": [
+            0.65873,
+            0.28064
+          ]
+        },
+        {
+          "start": [
+            0.65873,
+            0.28064
+          ],
+          "end": [
+            0.65873,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.65873,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.28064
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.72899,
+          0.39933
+        ],
+        [
+          0.98646,
+          0.39933
+        ],
+        [
+          0.98646,
+          0.70028
+        ],
+        [
+          0.72899,
+          0.70028
+        ]
+      ],
+      "confidence": 0.327,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.07748,
+      "instance_id": "image_008_dark_rect_candidate_05",
+      "source_image": "image_008.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.72899,
+            0.39933
+          ],
+          "end": [
+            0.98646,
+            0.39933
+          ]
+        },
+        {
+          "start": [
+            0.98646,
+            0.39933
+          ],
+          "end": [
+            0.98646,
+            0.70028
+          ]
+        },
+        {
+          "start": [
+            0.98646,
+            0.70028
+          ],
+          "end": [
+            0.72899,
+            0.70028
+          ]
+        },
+        {
+          "start": [
+            0.72899,
+            0.70028
+          ],
+          "end": [
+            0.72899,
+            0.39933
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          0.0,
+          0.28
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_009_ceiling_01",
+      "source_image": "image_009.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "floor",
+      "polygon": [
+        [
+          0.0,
+          0.72
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_009_floor_02",
+      "source_image": "image_009.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "wall",
+      "polygon": [
+        [
+          0.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          0.0,
+          0.72
+        ]
+      ],
+      "confidence": 0.35,
+      "method": "coarse_image_region",
+      "instance_id": "image_009_wall_03",
+      "source_image": "image_009.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "false_ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.3
+        ],
+        [
+          0.0,
+          0.3
+        ]
+      ],
+      "confidence": 0.71,
+      "method": "visible_ceiling_boundary",
+      "instance_id": "image_009_false_ceiling_04",
+      "source_image": "image_009.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.3
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.3
+          ],
+          "end": [
+            0.0,
+            0.3
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.3
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "window",
+      "polygon": [
+        [
+          0.76,
+          0.16
+        ],
+        [
+          1.0,
+          0.16
+        ],
+        [
+          1.0,
+          0.78
+        ],
+        [
+          0.76,
+          0.78
+        ]
+      ],
+      "confidence": 0.7,
+      "method": "visible_glazed_opening",
+      "instance_id": "image_009_window_05",
+      "source_image": "image_009.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.76,
+            0.16
+          ],
+          "end": [
+            1.0,
+            0.16
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.16
+          ],
+          "end": [
+            1.0,
+            0.78
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.78
+          ],
+          "end": [
+            0.76,
+            0.78
+          ]
+        },
+        {
+          "start": [
+            0.76,
+            0.78
+          ],
+          "end": [
+            0.76,
+            0.16
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "table",
+      "polygon": [
+        [
+          0.55,
+          0.58
+        ],
+        [
+          0.9,
+          0.58
+        ],
+        [
+          0.9,
+          0.98
+        ],
+        [
+          0.55,
+          0.98
+        ]
+      ],
+      "confidence": 0.55,
+      "method": "visible_furniture_candidate",
+      "instance_id": "image_009_table_06",
+      "source_image": "image_009.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.55,
+            0.58
+          ],
+          "end": [
+            0.9,
+            0.58
+          ]
+        },
+        {
+          "start": [
+            0.9,
+            0.58
+          ],
+          "end": [
+            0.9,
+            0.98
+          ]
+        },
+        {
+          "start": [
+            0.9,
+            0.98
+          ],
+          "end": [
+            0.55,
+            0.98
+          ]
+        },
+        {
+          "start": [
+            0.55,
+            0.98
+          ],
+          "end": [
+            0.55,
+            0.58
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.03268,
+          0.38953
+        ],
+        [
+          0.27264,
+          0.38953
+        ],
+        [
+          0.27264,
+          0.6868
+        ],
+        [
+          0.03268,
+          0.6868
+        ]
+      ],
+      "confidence": 0.321,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.07133,
+      "instance_id": "image_009_dark_rect_candidate_07",
+      "source_image": "image_009.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.03268,
+            0.38953
+          ],
+          "end": [
+            0.27264,
+            0.38953
+          ]
+        },
+        {
+          "start": [
+            0.27264,
+            0.38953
+          ],
+          "end": [
+            0.27264,
+            0.6868
+          ]
+        },
+        {
+          "start": [
+            0.27264,
+            0.6868
+          ],
+          "end": [
+            0.03268,
+            0.6868
+          ]
+        },
+        {
+          "start": [
+            0.03268,
+            0.6868
+          ],
+          "end": [
+            0.03268,
+            0.38953
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          0.0,
+          0.28
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_010_ceiling_01",
+      "source_image": "image_010.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "floor",
+      "polygon": [
+        [
+          0.0,
+          0.72
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_010_floor_02",
+      "source_image": "image_010.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "wall",
+      "polygon": [
+        [
+          0.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          0.0,
+          0.72
+        ]
+      ],
+      "confidence": 0.35,
+      "method": "coarse_image_region",
+      "instance_id": "image_010_wall_03",
+      "source_image": "image_010.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.57937,
+          0.33736
+        ],
+        [
+          1.0,
+          0.33736
+        ],
+        [
+          1.0,
+          0.73739
+        ],
+        [
+          0.57937,
+          0.73739
+        ]
+      ],
+      "confidence": 0.418,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.16827,
+      "instance_id": "image_010_dark_rect_candidate_04",
+      "source_image": "image_010.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.57937,
+            0.33736
+          ],
+          "end": [
+            1.0,
+            0.33736
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.33736
+          ],
+          "end": [
+            1.0,
+            0.73739
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.73739
+          ],
+          "end": [
+            0.57937,
+            0.73739
+          ]
+        },
+        {
+          "start": [
+            0.57937,
+            0.73739
+          ],
+          "end": [
+            0.57937,
+            0.33736
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.0,
+          0.22532
+        ],
+        [
+          0.16083,
+          0.22532
+        ],
+        [
+          0.16083,
+          0.48634
+        ],
+        [
+          0.0,
+          0.48634
+        ]
+      ],
+      "confidence": 0.292,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.04198,
+      "instance_id": "image_010_dark_rect_candidate_05",
+      "source_image": "image_010.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.22532
+          ],
+          "end": [
+            0.16083,
+            0.22532
+          ]
+        },
+        {
+          "start": [
+            0.16083,
+            0.22532
+          ],
+          "end": [
+            0.16083,
+            0.48634
+          ]
+        },
+        {
+          "start": [
+            0.16083,
+            0.48634
+          ],
+          "end": [
+            0.0,
+            0.48634
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.48634
+          ],
+          "end": [
+            0.0,
+            0.22532
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          0.0,
+          0.28
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_011_ceiling_01",
+      "source_image": "image_011.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "floor",
+      "polygon": [
+        [
+          0.0,
+          0.72
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_011_floor_02",
+      "source_image": "image_011.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "wall",
+      "polygon": [
+        [
+          0.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          0.0,
+          0.72
+        ]
+      ],
+      "confidence": 0.35,
+      "method": "coarse_image_region",
+      "instance_id": "image_011_wall_03",
+      "source_image": "image_011.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.0,
+          0.34839
+        ],
+        [
+          0.31793,
+          0.34839
+        ],
+        [
+          0.31793,
+          0.7598
+        ],
+        [
+          0.0,
+          0.7598
+        ]
+      ],
+      "confidence": 0.381,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.1308,
+      "instance_id": "image_011_dark_rect_candidate_04",
+      "source_image": "image_011.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.34839
+          ],
+          "end": [
+            0.31793,
+            0.34839
+          ]
+        },
+        {
+          "start": [
+            0.31793,
+            0.34839
+          ],
+          "end": [
+            0.31793,
+            0.7598
+          ]
+        },
+        {
+          "start": [
+            0.31793,
+            0.7598
+          ],
+          "end": [
+            0.0,
+            0.7598
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.7598
+          ],
+          "end": [
+            0.0,
+            0.34839
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.0,
+          0.72129
+        ],
+        [
+          0.53011,
+          0.72129
+        ],
+        [
+          0.53011,
+          0.868
+        ],
+        [
+          0.0,
+          0.868
+        ]
+      ],
+      "confidence": 0.328,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.07777,
+      "instance_id": "image_011_dark_rect_candidate_05",
+      "source_image": "image_011.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.72129
+          ],
+          "end": [
+            0.53011,
+            0.72129
+          ]
+        },
+        {
+          "start": [
+            0.53011,
+            0.72129
+          ],
+          "end": [
+            0.53011,
+            0.868
+          ]
+        },
+        {
+          "start": [
+            0.53011,
+            0.868
+          ],
+          "end": [
+            0.0,
+            0.868
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.868
+          ],
+          "end": [
+            0.0,
+            0.72129
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.76587,
+          0.36152
+        ],
+        [
+          1.0,
+          0.36152
+        ],
+        [
+          1.0,
+          0.60522
+        ],
+        [
+          0.76587,
+          0.60522
+        ]
+      ],
+      "confidence": 0.307,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.05706,
+      "instance_id": "image_011_dark_rect_candidate_06",
+      "source_image": "image_011.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.76587,
+            0.36152
+          ],
+          "end": [
+            1.0,
+            0.36152
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.36152
+          ],
+          "end": [
+            1.0,
+            0.60522
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.60522
+          ],
+          "end": [
+            0.76587,
+            0.60522
+          ]
+        },
+        {
+          "start": [
+            0.76587,
+            0.60522
+          ],
+          "end": [
+            0.76587,
+            0.36152
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.51261,
+          0.39216
+        ],
+        [
+          0.70588,
+          0.39216
+        ],
+        [
+          0.70588,
+          0.63253
+        ],
+        [
+          0.51261,
+          0.63253
+        ]
+      ],
+      "confidence": 0.296,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.04646,
+      "instance_id": "image_011_dark_rect_candidate_07",
+      "source_image": "image_011.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.51261,
+            0.39216
+          ],
+          "end": [
+            0.70588,
+            0.39216
+          ]
+        },
+        {
+          "start": [
+            0.70588,
+            0.39216
+          ],
+          "end": [
+            0.70588,
+            0.63253
+          ]
+        },
+        {
+          "start": [
+            0.70588,
+            0.63253
+          ],
+          "end": [
+            0.51261,
+            0.63253
+          ]
+        },
+        {
+          "start": [
+            0.51261,
+            0.63253
+          ],
+          "end": [
+            0.51261,
+            0.39216
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.69701,
+          0.86782
+        ],
+        [
+          1.0,
+          0.86782
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.69701,
+          1.0
+        ]
+      ],
+      "confidence": 0.29,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.04005,
+      "instance_id": "image_011_dark_rect_candidate_08",
+      "source_image": "image_011.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.69701,
+            0.86782
+          ],
+          "end": [
+            1.0,
+            0.86782
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.86782
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.69701,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.69701,
+            1.0
+          ],
+          "end": [
+            0.69701,
+            0.86782
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          0.0,
+          0.28
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_012_ceiling_01",
+      "source_image": "image_012.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "floor",
+      "polygon": [
+        [
+          0.0,
+          0.72
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_012_floor_02",
+      "source_image": "image_012.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "wall",
+      "polygon": [
+        [
+          0.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          0.0,
+          0.72
+        ]
+      ],
+      "confidence": 0.35,
+      "method": "coarse_image_region",
+      "instance_id": "image_012_wall_03",
+      "source_image": "image_012.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.0,
+          0.35679
+        ],
+        [
+          0.13259,
+          0.35679
+        ],
+        [
+          0.13259,
+          0.54867
+        ],
+        [
+          0.0,
+          0.54867
+        ]
+      ],
+      "confidence": 0.275,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.02544,
+      "instance_id": "image_012_dark_rect_candidate_04",
+      "source_image": "image_012.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.35679
+          ],
+          "end": [
+            0.13259,
+            0.35679
+          ]
+        },
+        {
+          "start": [
+            0.13259,
+            0.35679
+          ],
+          "end": [
+            0.13259,
+            0.54867
+          ]
+        },
+        {
+          "start": [
+            0.13259,
+            0.54867
+          ],
+          "end": [
+            0.0,
+            0.54867
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.54867
+          ],
+          "end": [
+            0.0,
+            0.35679
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.31839,
+          0.18662
+        ],
+        [
+          0.47456,
+          0.18662
+        ],
+        [
+          0.47456,
+          0.30987
+        ],
+        [
+          0.31839,
+          0.30987
+        ]
+      ],
+      "confidence": 0.269,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.01925,
+      "instance_id": "image_012_dark_rect_candidate_05",
+      "source_image": "image_012.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.31839,
+            0.18662
+          ],
+          "end": [
+            0.47456,
+            0.18662
+          ]
+        },
+        {
+          "start": [
+            0.47456,
+            0.18662
+          ],
+          "end": [
+            0.47456,
+            0.30987
+          ]
+        },
+        {
+          "start": [
+            0.47456,
+            0.30987
+          ],
+          "end": [
+            0.31839,
+            0.30987
+          ]
+        },
+        {
+          "start": [
+            0.31839,
+            0.30987
+          ],
+          "end": [
+            0.31839,
+            0.18662
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          0.0,
+          0.28
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_013_ceiling_01",
+      "source_image": "image_013.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "floor",
+      "polygon": [
+        [
+          0.0,
+          0.72
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_013_floor_02",
+      "source_image": "image_013.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "wall",
+      "polygon": [
+        [
+          0.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          0.0,
+          0.72
+        ]
+      ],
+      "confidence": 0.35,
+      "method": "coarse_image_region",
+      "instance_id": "image_013_wall_03",
+      "source_image": "image_013.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.0,
+          0.57283
+        ],
+        [
+          0.3408,
+          0.57283
+        ],
+        [
+          0.3408,
+          0.88428
+        ],
+        [
+          0.0,
+          0.88428
+        ]
+      ],
+      "confidence": 0.356,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.10614,
+      "instance_id": "image_013_dark_rect_candidate_04",
+      "source_image": "image_013.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.57283
+          ],
+          "end": [
+            0.3408,
+            0.57283
+          ]
+        },
+        {
+          "start": [
+            0.3408,
+            0.57283
+          ],
+          "end": [
+            0.3408,
+            0.88428
+          ]
+        },
+        {
+          "start": [
+            0.3408,
+            0.88428
+          ],
+          "end": [
+            0.0,
+            0.88428
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.88428
+          ],
+          "end": [
+            0.0,
+            0.57283
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.38912,
+          0.45833
+        ],
+        [
+          0.62675,
+          0.45833
+        ],
+        [
+          0.62675,
+          0.76068
+        ],
+        [
+          0.38912,
+          0.76068
+        ]
+      ],
+      "confidence": 0.322,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.07185,
+      "instance_id": "image_013_dark_rect_candidate_05",
+      "source_image": "image_013.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.38912,
+            0.45833
+          ],
+          "end": [
+            0.62675,
+            0.45833
+          ]
+        },
+        {
+          "start": [
+            0.62675,
+            0.45833
+          ],
+          "end": [
+            0.62675,
+            0.76068
+          ]
+        },
+        {
+          "start": [
+            0.62675,
+            0.76068
+          ],
+          "end": [
+            0.38912,
+            0.76068
+          ]
+        },
+        {
+          "start": [
+            0.38912,
+            0.76068
+          ],
+          "end": [
+            0.38912,
+            0.45833
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.0,
+          0.87745
+        ],
+        [
+          0.47876,
+          0.87745
+        ],
+        [
+          0.47876,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.309,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.05867,
+      "instance_id": "image_013_dark_rect_candidate_06",
+      "source_image": "image_013.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.87745
+          ],
+          "end": [
+            0.47876,
+            0.87745
+          ]
+        },
+        {
+          "start": [
+            0.47876,
+            0.87745
+          ],
+          "end": [
+            0.47876,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.47876,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.87745
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          0.0,
+          0.28
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_014_ceiling_01",
+      "source_image": "image_014.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "floor",
+      "polygon": [
+        [
+          0.0,
+          0.72
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_014_floor_02",
+      "source_image": "image_014.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "wall",
+      "polygon": [
+        [
+          0.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          0.0,
+          0.72
+        ]
+      ],
+      "confidence": 0.35,
+      "method": "coarse_image_region",
+      "instance_id": "image_014_wall_03",
+      "source_image": "image_014.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "false_ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.31
+        ],
+        [
+          0.0,
+          0.31
+        ]
+      ],
+      "confidence": 0.76,
+      "method": "visible_ceiling_boundary",
+      "instance_id": "image_014_false_ceiling_04",
+      "source_image": "image_014.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.31
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.31
+          ],
+          "end": [
+            0.0,
+            0.31
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.31
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "tv_panel",
+      "polygon": [
+        [
+          0.31,
+          0.25
+        ],
+        [
+          0.76,
+          0.25
+        ],
+        [
+          0.76,
+          0.7
+        ],
+        [
+          0.31,
+          0.7
+        ]
+      ],
+      "confidence": 0.75,
+      "method": "front_wall_feature_transfer",
+      "instance_id": "image_014_tv_panel_05",
+      "source_image": "image_014.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.31,
+            0.25
+          ],
+          "end": [
+            0.76,
+            0.25
+          ]
+        },
+        {
+          "start": [
+            0.76,
+            0.25
+          ],
+          "end": [
+            0.76,
+            0.7
+          ]
+        },
+        {
+          "start": [
+            0.76,
+            0.7
+          ],
+          "end": [
+            0.31,
+            0.7
+          ]
+        },
+        {
+          "start": [
+            0.31,
+            0.7
+          ],
+          "end": [
+            0.31,
+            0.25
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "tv",
+      "polygon": [
+        [
+          0.4,
+          0.36
+        ],
+        [
+          0.69,
+          0.36
+        ],
+        [
+          0.69,
+          0.6
+        ],
+        [
+          0.4,
+          0.6
+        ]
+      ],
+      "confidence": 0.72,
+      "method": "front_wall_feature_transfer",
+      "instance_id": "image_014_tv_06",
+      "source_image": "image_014.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.4,
+            0.36
+          ],
+          "end": [
+            0.69,
+            0.36
+          ]
+        },
+        {
+          "start": [
+            0.69,
+            0.36
+          ],
+          "end": [
+            0.69,
+            0.6
+          ]
+        },
+        {
+          "start": [
+            0.69,
+            0.6
+          ],
+          "end": [
+            0.4,
+            0.6
+          ]
+        },
+        {
+          "start": [
+            0.4,
+            0.6
+          ],
+          "end": [
+            0.4,
+            0.36
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "media_console",
+      "polygon": [
+        [
+          0.25,
+          0.7
+        ],
+        [
+          0.78,
+          0.7
+        ],
+        [
+          0.78,
+          0.9
+        ],
+        [
+          0.25,
+          0.9
+        ]
+      ],
+      "confidence": 0.7,
+      "method": "front_wall_feature_transfer",
+      "instance_id": "image_014_media_console_07",
+      "source_image": "image_014.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.25,
+            0.7
+          ],
+          "end": [
+            0.78,
+            0.7
+          ]
+        },
+        {
+          "start": [
+            0.78,
+            0.7
+          ],
+          "end": [
+            0.78,
+            0.9
+          ]
+        },
+        {
+          "start": [
+            0.78,
+            0.9
+          ],
+          "end": [
+            0.25,
+            0.9
+          ]
+        },
+        {
+          "start": [
+            0.25,
+            0.9
+          ],
+          "end": [
+            0.25,
+            0.7
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.0,
+          0.32096
+        ],
+        [
+          0.3722,
+          0.32096
+        ],
+        [
+          0.3722,
+          0.838
+        ],
+        [
+          0.0,
+          0.838
+        ]
+      ],
+      "confidence": 0.442,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.19244,
+      "instance_id": "image_014_dark_rect_candidate_08",
+      "source_image": "image_014.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.32096
+          ],
+          "end": [
+            0.3722,
+            0.32096
+          ]
+        },
+        {
+          "start": [
+            0.3722,
+            0.32096
+          ],
+          "end": [
+            0.3722,
+            0.838
+          ]
+        },
+        {
+          "start": [
+            0.3722,
+            0.838
+          ],
+          "end": [
+            0.0,
+            0.838
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.838
+          ],
+          "end": [
+            0.0,
+            0.32096
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.23582,
+          0.27871
+        ],
+        [
+          0.41474,
+          0.27871
+        ],
+        [
+          0.41474,
+          0.5824
+        ],
+        [
+          0.23582,
+          0.5824
+        ]
+      ],
+      "confidence": 0.304,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.05434,
+      "instance_id": "image_014_dark_rect_candidate_09",
+      "source_image": "image_014.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.23582,
+            0.27871
+          ],
+          "end": [
+            0.41474,
+            0.27871
+          ]
+        },
+        {
+          "start": [
+            0.41474,
+            0.27871
+          ],
+          "end": [
+            0.41474,
+            0.5824
+          ]
+        },
+        {
+          "start": [
+            0.41474,
+            0.5824
+          ],
+          "end": [
+            0.23582,
+            0.5824
+          ]
+        },
+        {
+          "start": [
+            0.23582,
+            0.5824
+          ],
+          "end": [
+            0.23582,
+            0.27871
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.0,
+          0.86088
+        ],
+        [
+          0.29832,
+          0.86088
+        ],
+        [
+          0.29832,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.292,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.0415,
+      "instance_id": "image_014_dark_rect_candidate_10",
+      "source_image": "image_014.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.86088
+          ],
+          "end": [
+            0.29832,
+            0.86088
+          ]
+        },
+        {
+          "start": [
+            0.29832,
+            0.86088
+          ],
+          "end": [
+            0.29832,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.29832,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.86088
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          0.0,
+          0.28
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_015_ceiling_01",
+      "source_image": "image_015.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "floor",
+      "polygon": [
+        [
+          0.0,
+          0.72
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_015_floor_02",
+      "source_image": "image_015.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "wall",
+      "polygon": [
+        [
+          0.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          0.0,
+          0.72
+        ]
+      ],
+      "confidence": 0.35,
+      "method": "coarse_image_region",
+      "instance_id": "image_015_wall_03",
+      "source_image": "image_015.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.0,
+          0.47006
+        ],
+        [
+          1.0,
+          0.47006
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.62,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.52994,
+      "instance_id": "image_015_dark_rect_candidate_04",
+      "source_image": "image_015.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.47006
+          ],
+          "end": [
+            1.0,
+            0.47006
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.47006
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.47006
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          0.0,
+          0.28
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_016_ceiling_01",
+      "source_image": "image_016.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "floor",
+      "polygon": [
+        [
+          0.0,
+          0.72
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_016_floor_02",
+      "source_image": "image_016.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "wall",
+      "polygon": [
+        [
+          0.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          0.0,
+          0.72
+        ]
+      ],
+      "confidence": 0.35,
+      "method": "coarse_image_region",
+      "instance_id": "image_016_wall_03",
+      "source_image": "image_016.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          0.0,
+          0.28
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_017_ceiling_01",
+      "source_image": "image_017.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "floor",
+      "polygon": [
+        [
+          0.0,
+          0.72
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_017_floor_02",
+      "source_image": "image_017.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "wall",
+      "polygon": [
+        [
+          0.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          0.0,
+          0.72
+        ]
+      ],
+      "confidence": 0.35,
+      "method": "coarse_image_region",
+      "instance_id": "image_017_wall_03",
+      "source_image": "image_017.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.27171,
+          0.49195
+        ],
+        [
+          0.72409,
+          0.49195
+        ],
+        [
+          0.72409,
+          0.73757
+        ],
+        [
+          0.27171,
+          0.73757
+        ]
+      ],
+      "confidence": 0.361,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.11112,
+      "instance_id": "image_017_dark_rect_candidate_04",
+      "source_image": "image_017.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.27171,
+            0.49195
+          ],
+          "end": [
+            0.72409,
+            0.49195
+          ]
+        },
+        {
+          "start": [
+            0.72409,
+            0.49195
+          ],
+          "end": [
+            0.72409,
+            0.73757
+          ]
+        },
+        {
+          "start": [
+            0.72409,
+            0.73757
+          ],
+          "end": [
+            0.27171,
+            0.73757
+          ]
+        },
+        {
+          "start": [
+            0.27171,
+            0.73757
+          ],
+          "end": [
+            0.27171,
+            0.49195
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.0,
+          0.46569
+        ],
+        [
+          0.2465,
+          0.46569
+        ],
+        [
+          0.2465,
+          0.84436
+        ],
+        [
+          0.0,
+          0.84436
+        ]
+      ],
+      "confidence": 0.343,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.09334,
+      "instance_id": "image_017_dark_rect_candidate_05",
+      "source_image": "image_017.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.46569
+          ],
+          "end": [
+            0.2465,
+            0.46569
+          ]
+        },
+        {
+          "start": [
+            0.2465,
+            0.46569
+          ],
+          "end": [
+            0.2465,
+            0.84436
+          ]
+        },
+        {
+          "start": [
+            0.2465,
+            0.84436
+          ],
+          "end": [
+            0.0,
+            0.84436
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.84436
+          ],
+          "end": [
+            0.0,
+            0.46569
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.0,
+          0.33999
+        ],
+        [
+          0.16597,
+          0.33999
+        ],
+        [
+          0.16597,
+          0.47164
+        ],
+        [
+          0.0,
+          0.47164
+        ]
+      ],
+      "confidence": 0.272,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.02185,
+      "instance_id": "image_017_dark_rect_candidate_06",
+      "source_image": "image_017.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.33999
+          ],
+          "end": [
+            0.16597,
+            0.33999
+          ]
+        },
+        {
+          "start": [
+            0.16597,
+            0.33999
+          ],
+          "end": [
+            0.16597,
+            0.47164
+          ]
+        },
+        {
+          "start": [
+            0.16597,
+            0.47164
+          ],
+          "end": [
+            0.0,
+            0.47164
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.47164
+          ],
+          "end": [
+            0.0,
+            0.33999
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          0.0,
+          0.28
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_018_ceiling_01",
+      "source_image": "image_018.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "floor",
+      "polygon": [
+        [
+          0.0,
+          0.72
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.45,
+      "method": "coarse_image_region",
+      "instance_id": "image_018_floor_02",
+      "source_image": "image_018.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "wall",
+      "polygon": [
+        [
+          0.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.28
+        ],
+        [
+          1.0,
+          0.72
+        ],
+        [
+          0.0,
+          0.72
+        ]
+      ],
+      "confidence": 0.35,
+      "method": "coarse_image_region",
+      "instance_id": "image_018_wall_03",
+      "source_image": "image_018.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.28
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.28
+          ],
+          "end": [
+            1.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.72
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.72
+          ],
+          "end": [
+            0.0,
+            0.28
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "false_ceiling",
+      "polygon": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.0
+        ],
+        [
+          1.0,
+          0.3
+        ],
+        [
+          0.0,
+          0.3
+        ]
+      ],
+      "confidence": 0.93,
+      "method": "visible_ceiling_boundary",
+      "instance_id": "image_018_false_ceiling_04",
+      "source_image": "image_018.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.0
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.0
+          ],
+          "end": [
+            1.0,
+            0.3
+          ]
+        },
+        {
+          "start": [
+            1.0,
+            0.3
+          ],
+          "end": [
+            0.0,
+            0.3
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.3
+          ],
+          "end": [
+            0.0,
+            0.0
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "tv_panel",
+      "polygon": [
+        [
+          0.32,
+          0.24
+        ],
+        [
+          0.75,
+          0.24
+        ],
+        [
+          0.75,
+          0.69
+        ],
+        [
+          0.32,
+          0.69
+        ]
+      ],
+      "confidence": 0.96,
+      "method": "visible_front_wall_feature",
+      "instance_id": "image_018_tv_panel_05",
+      "source_image": "image_018.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.32,
+            0.24
+          ],
+          "end": [
+            0.75,
+            0.24
+          ]
+        },
+        {
+          "start": [
+            0.75,
+            0.24
+          ],
+          "end": [
+            0.75,
+            0.69
+          ]
+        },
+        {
+          "start": [
+            0.75,
+            0.69
+          ],
+          "end": [
+            0.32,
+            0.69
+          ]
+        },
+        {
+          "start": [
+            0.32,
+            0.69
+          ],
+          "end": [
+            0.32,
+            0.24
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "tv",
+      "polygon": [
+        [
+          0.4,
+          0.36
+        ],
+        [
+          0.69,
+          0.36
+        ],
+        [
+          0.69,
+          0.6
+        ],
+        [
+          0.4,
+          0.6
+        ]
+      ],
+      "confidence": 0.98,
+      "method": "dark_rectangular_object",
+      "instance_id": "image_018_tv_06",
+      "source_image": "image_018.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.4,
+            0.36
+          ],
+          "end": [
+            0.69,
+            0.36
+          ]
+        },
+        {
+          "start": [
+            0.69,
+            0.36
+          ],
+          "end": [
+            0.69,
+            0.6
+          ]
+        },
+        {
+          "start": [
+            0.69,
+            0.6
+          ],
+          "end": [
+            0.4,
+            0.6
+          ]
+        },
+        {
+          "start": [
+            0.4,
+            0.6
+          ],
+          "end": [
+            0.4,
+            0.36
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "media_console",
+      "polygon": [
+        [
+          0.25,
+          0.7
+        ],
+        [
+          0.78,
+          0.7
+        ],
+        [
+          0.78,
+          0.9
+        ],
+        [
+          0.25,
+          0.9
+        ]
+      ],
+      "confidence": 0.93,
+      "method": "visible_front_wall_feature",
+      "instance_id": "image_018_media_console_07",
+      "source_image": "image_018.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.25,
+            0.7
+          ],
+          "end": [
+            0.78,
+            0.7
+          ]
+        },
+        {
+          "start": [
+            0.78,
+            0.7
+          ],
+          "end": [
+            0.78,
+            0.9
+          ]
+        },
+        {
+          "start": [
+            0.78,
+            0.9
+          ],
+          "end": [
+            0.25,
+            0.9
+          ]
+        },
+        {
+          "start": [
+            0.25,
+            0.9
+          ],
+          "end": [
+            0.25,
+            0.7
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "table",
+      "polygon": [
+        [
+          0.7,
+          0.64
+        ],
+        [
+          0.91,
+          0.64
+        ],
+        [
+          0.91,
+          0.96
+        ],
+        [
+          0.7,
+          0.96
+        ]
+      ],
+      "confidence": 0.82,
+      "method": "visible_furniture_object",
+      "instance_id": "image_018_table_08",
+      "source_image": "image_018.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.7,
+            0.64
+          ],
+          "end": [
+            0.91,
+            0.64
+          ]
+        },
+        {
+          "start": [
+            0.91,
+            0.64
+          ],
+          "end": [
+            0.91,
+            0.96
+          ]
+        },
+        {
+          "start": [
+            0.91,
+            0.96
+          ],
+          "end": [
+            0.7,
+            0.96
+          ]
+        },
+        {
+          "start": [
+            0.7,
+            0.96
+          ],
+          "end": [
+            0.7,
+            0.64
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "chair",
+      "polygon": [
+        [
+          0.0,
+          0.61
+        ],
+        [
+          0.15,
+          0.61
+        ],
+        [
+          0.15,
+          1.0
+        ],
+        [
+          0.0,
+          1.0
+        ]
+      ],
+      "confidence": 0.76,
+      "method": "visible_furniture_object",
+      "instance_id": "image_018_chair_09",
+      "source_image": "image_018.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.61
+          ],
+          "end": [
+            0.15,
+            0.61
+          ]
+        },
+        {
+          "start": [
+            0.15,
+            0.61
+          ],
+          "end": [
+            0.15,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.15,
+            1.0
+          ],
+          "end": [
+            0.0,
+            1.0
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            1.0
+          ],
+          "end": [
+            0.0,
+            0.61
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.3834,
+          0.36275
+        ],
+        [
+          0.68487,
+          0.36275
+        ],
+        [
+          0.68487,
+          0.67904
+        ],
+        [
+          0.3834,
+          0.67904
+        ]
+      ],
+      "confidence": 0.345,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.09535,
+      "instance_id": "image_018_dark_rect_candidate_10",
+      "source_image": "image_018.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.3834,
+            0.36275
+          ],
+          "end": [
+            0.68487,
+            0.36275
+          ]
+        },
+        {
+          "start": [
+            0.68487,
+            0.36275
+          ],
+          "end": [
+            0.68487,
+            0.67904
+          ]
+        },
+        {
+          "start": [
+            0.68487,
+            0.67904
+          ],
+          "end": [
+            0.3834,
+            0.67904
+          ]
+        },
+        {
+          "start": [
+            0.3834,
+            0.67904
+          ],
+          "end": [
+            0.3834,
+            0.36275
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.01663,
+          0.52031
+        ],
+        [
+          0.26593,
+          0.52031
+        ],
+        [
+          0.26593,
+          0.81373
+        ],
+        [
+          0.01663,
+          0.81373
+        ]
+      ],
+      "confidence": 0.323,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.07315,
+      "instance_id": "image_018_dark_rect_candidate_11",
+      "source_image": "image_018.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.01663,
+            0.52031
+          ],
+          "end": [
+            0.26593,
+            0.52031
+          ]
+        },
+        {
+          "start": [
+            0.26593,
+            0.52031
+          ],
+          "end": [
+            0.26593,
+            0.81373
+          ]
+        },
+        {
+          "start": [
+            0.26593,
+            0.81373
+          ],
+          "end": [
+            0.01663,
+            0.81373
+          ]
+        },
+        {
+          "start": [
+            0.01663,
+            0.81373
+          ],
+          "end": [
+            0.01663,
+            0.52031
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.26366,
+          0.75047
+        ],
+        [
+          0.67717,
+          0.75047
+        ],
+        [
+          0.67717,
+          0.85364
+        ],
+        [
+          0.26366,
+          0.85364
+        ]
+      ],
+      "confidence": 0.293,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.04266,
+      "instance_id": "image_018_dark_rect_candidate_12",
+      "source_image": "image_018.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.26366,
+            0.75047
+          ],
+          "end": [
+            0.67717,
+            0.75047
+          ]
+        },
+        {
+          "start": [
+            0.67717,
+            0.75047
+          ],
+          "end": [
+            0.67717,
+            0.85364
+          ]
+        },
+        {
+          "start": [
+            0.67717,
+            0.85364
+          ],
+          "end": [
+            0.26366,
+            0.85364
+          ]
+        },
+        {
+          "start": [
+            0.26366,
+            0.85364
+          ],
+          "end": [
+            0.26366,
+            0.75047
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    },
+    {
+      "category": "dark_rect_candidate",
+      "polygon": [
+        [
+          0.0,
+          0.14566
+        ],
+        [
+          0.2598,
+          0.14566
+        ],
+        [
+          0.2598,
+          0.27661
+        ],
+        [
+          0.0,
+          0.27661
+        ]
+      ],
+      "confidence": 0.284,
+      "method": "opencv_dark_rectangle_proposal",
+      "area_fraction": 0.03402,
+      "instance_id": "image_018_dark_rect_candidate_13",
+      "source_image": "image_018.jpg",
+      "boundary_segments": [
+        {
+          "start": [
+            0.0,
+            0.14566
+          ],
+          "end": [
+            0.2598,
+            0.14566
+          ]
+        },
+        {
+          "start": [
+            0.2598,
+            0.14566
+          ],
+          "end": [
+            0.2598,
+            0.27661
+          ]
+        },
+        {
+          "start": [
+            0.2598,
+            0.27661
+          ],
+          "end": [
+            0.0,
+            0.27661
+          ]
+        },
+        {
+          "start": [
+            0.0,
+            0.27661
+          ],
+          "end": [
+            0.0,
+            0.14566
+          ]
+        }
+      ],
+      "mask_representation": "normalized_polygon"
+    }
+  ],
+  "limitations": [
+    "This is an inspectable semi-automatic evidence pass, not a learned segmentation model",
+    "Some regions are coarse priors",
+    "Low-confidence candidates require human review"
+  ]
+}

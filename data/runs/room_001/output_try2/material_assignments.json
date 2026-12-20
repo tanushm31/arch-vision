@@ -1,0 +1,230 @@
+{
+  "schema_version": "0.1",
+  "assignments": [
+    {
+      "target_type": "surface",
+      "target_id": "floor",
+      "material_id": "light_floor_tile",
+      "material_label": "source-photo light floor tile",
+      "confidence": 0.74,
+      "rationale": "source crop from image_018 floor",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "surface",
+      "target_id": "ceiling",
+      "material_id": "ceiling_paint",
+      "material_label": "warm white ceiling paint",
+      "confidence": 0.73,
+      "rationale": "bright ceiling / false-ceiling family",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "surface",
+      "target_id": "wall_front_end",
+      "material_id": "dark_charcoal_wall",
+      "material_label": "source-photo dark charcoal wall",
+      "confidence": 0.7,
+      "rationale": "source-photo dark wall reference",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "surface",
+      "target_id": "wall_back_segment_0",
+      "material_id": "dark_charcoal_wall",
+      "material_label": "source-photo dark charcoal wall",
+      "confidence": 0.7,
+      "rationale": "source-photo dark wall reference",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "surface",
+      "target_id": "wall_back_above_0",
+      "material_id": "dark_charcoal_wall",
+      "material_label": "source-photo dark charcoal wall",
+      "confidence": 0.7,
+      "rationale": "source-photo dark wall reference",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "surface",
+      "target_id": "wall_back_end",
+      "material_id": "dark_charcoal_wall",
+      "material_label": "source-photo dark charcoal wall",
+      "confidence": 0.7,
+      "rationale": "source-photo dark wall reference",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "surface",
+      "target_id": "wall_left_end",
+      "material_id": "dark_charcoal_wall",
+      "material_label": "source-photo dark charcoal wall",
+      "confidence": 0.7,
+      "rationale": "source-photo dark wall reference",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "surface",
+      "target_id": "wall_right_segment_0",
+      "material_id": "dark_charcoal_wall",
+      "material_label": "source-photo dark charcoal wall",
+      "confidence": 0.7,
+      "rationale": "source-photo dark wall reference",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "surface",
+      "target_id": "wall_right_above_0",
+      "material_id": "dark_charcoal_wall",
+      "material_label": "source-photo dark charcoal wall",
+      "confidence": 0.7,
+      "rationale": "source-photo dark wall reference",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "surface",
+      "target_id": "wall_right_segment_1",
+      "material_id": "dark_charcoal_wall",
+      "material_label": "source-photo dark charcoal wall",
+      "confidence": 0.7,
+      "rationale": "source-photo dark wall reference",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "surface",
+      "target_id": "wall_right_above_1",
+      "material_id": "dark_charcoal_wall",
+      "material_label": "source-photo dark charcoal wall",
+      "confidence": 0.7,
+      "rationale": "source-photo dark wall reference",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "surface",
+      "target_id": "wall_right_end",
+      "material_id": "dark_charcoal_wall",
+      "material_label": "source-photo dark charcoal wall",
+      "confidence": 0.7,
+      "rationale": "source-photo dark wall reference",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "feature",
+      "target_id": "tv_panel",
+      "material_id": "fluted_light_wood",
+      "material_label": "source-photo fluted light wood",
+      "confidence": 0.82,
+      "rationale": "source crop from image_018 fluted TV-wall background",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "feature",
+      "target_id": "tv",
+      "material_id": "dark_tv_glass",
+      "material_label": "dark TV glass",
+      "confidence": 0.94,
+      "rationale": "screen is a dark reflective plane",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "feature",
+      "target_id": "media_console",
+      "material_id": "white_marble_console",
+      "material_label": "source-photo marble-look console",
+      "confidence": 0.78,
+      "rationale": "source crop from image_018 lower console",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "feature",
+      "target_id": "bed",
+      "material_id": "bed_textile",
+      "material_label": "source-photo bed textile",
+      "confidence": 0.72,
+      "rationale": "source crop from image_001 bedding",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "feature",
+      "target_id": "bookshelf",
+      "material_id": "dark_wood",
+      "material_label": "source-photo dark wood",
+      "confidence": 0.58,
+      "rationale": "source-photo wood reference",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "feature",
+      "target_id": "projector_table",
+      "material_id": "dark_wood",
+      "material_label": "source-photo dark wood",
+      "confidence": 0.54,
+      "rationale": "source-photo wood reference",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "feature",
+      "target_id": "room_chair_group",
+      "material_id": "dark_wood",
+      "material_label": "source-photo dark wood",
+      "confidence": 0.35,
+      "rationale": "fallback source-photo dark material reference",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "feature",
+      "target_id": "false_ceiling_tray",
+      "material_id": "ceiling_paint",
+      "material_label": "warm white ceiling paint",
+      "confidence": 0.79,
+      "rationale": "same ceiling family with a brighter tray face",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "feature",
+      "target_id": "window_blinds",
+      "material_id": "beige_blind",
+      "material_label": "source-photo beige roller blind",
+      "confidence": 0.82,
+      "rationale": "source crop from image_001 roller blind",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "feature",
+      "target_id": "tv_back_board",
+      "material_id": "white_marble",
+      "material_label": "source-photo white marble-look surface",
+      "confidence": 0.82,
+      "rationale": "source crop from image_018 marble slab around TV",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "opening",
+      "target_id": "opening_right_entry",
+      "material_id": "dark_wood",
+      "material_label": "source-photo dark wood",
+      "confidence": 0.58,
+      "rationale": "source-photo dark door/wood reference",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "opening",
+      "target_id": "window_right",
+      "material_id": "window_glass",
+      "material_label": "window glass",
+      "confidence": 0.56,
+      "rationale": "window material is represented as reflective glass",
+      "status": "approximate_experiment"
+    },
+    {
+      "target_type": "opening",
+      "target_id": "door_back",
+      "material_id": "dark_wood",
+      "material_label": "source-photo dark wood",
+      "confidence": 0.62,
+      "rationale": "source crop from image_001 door/wood",
+      "status": "approximate_experiment"
+    }
+  ]
+}

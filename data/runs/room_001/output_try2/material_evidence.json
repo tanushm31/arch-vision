@@ -1,0 +1,150 @@
+{
+  "schema_version": "0.1",
+  "source": "room_001_frozen_photo_bundle",
+  "assets": {
+    "dark_charcoal_wall": {
+      "path": "material_textures/dark_charcoal_wall.jpg",
+      "source_image": "image_018.jpg",
+      "normalized_crop": [
+        0.0,
+        0.16,
+        0.25,
+        0.58
+      ],
+      "pixel_crop": [
+        0,
+        685,
+        1428,
+        2484
+      ],
+      "width": 1428,
+      "height": 1799
+    },
+    "fluted_light_wood": {
+      "path": "material_textures/fluted_light_wood.jpg",
+      "source_image": "image_018.jpg",
+      "normalized_crop": [
+        0.27,
+        0.18,
+        0.325,
+        0.65
+      ],
+      "pixel_crop": [
+        1542,
+        771,
+        1856,
+        2784
+      ],
+      "width": 314,
+      "height": 2013
+    },
+    "white_marble_panel": {
+      "path": "material_textures/white_marble_panel.jpg",
+      "source_image": "image_018.jpg",
+      "normalized_crop": [
+        0.34,
+        0.255,
+        0.75,
+        0.36
+      ],
+      "pixel_crop": [
+        1942,
+        1092,
+        4284,
+        1542
+      ],
+      "width": 2342,
+      "height": 450
+    },
+    "white_marble_console": {
+      "path": "material_textures/white_marble_console.jpg",
+      "source_image": "image_018.jpg",
+      "normalized_crop": [
+        0.3,
+        0.715,
+        0.78,
+        0.8
+      ],
+      "pixel_crop": [
+        1713,
+        3063,
+        4455,
+        3427
+      ],
+      "width": 2742,
+      "height": 364
+    },
+    "light_floor_tile": {
+      "path": "material_textures/light_floor_tile.jpg",
+      "source_image": "image_018.jpg",
+      "normalized_crop": [
+        0.1,
+        0.84,
+        0.55,
+        0.98
+      ],
+      "pixel_crop": [
+        571,
+        3598,
+        3141,
+        4198
+      ],
+      "width": 2570,
+      "height": 600
+    },
+    "beige_roller_blind": {
+      "path": "material_textures/beige_roller_blind.jpg",
+      "source_image": "image_001.jpg",
+      "normalized_crop": [
+        0.78,
+        0.2,
+        0.98,
+        0.65
+      ],
+      "pixel_crop": [
+        3341,
+        1142,
+        4198,
+        3712
+      ],
+      "width": 857,
+      "height": 2570
+    },
+    "dark_wood_door": {
+      "path": "material_textures/dark_wood_door.jpg",
+      "source_image": "image_001.jpg",
+      "normalized_crop": [
+        0.0,
+        0.42,
+        0.24,
+        0.82
+      ],
+      "pixel_crop": [
+        0,
+        2399,
+        1028,
+        4683
+      ],
+      "width": 1028,
+      "height": 2284
+    },
+    "bed_textile": {
+      "path": "material_textures/bed_textile.jpg",
+      "source_image": "image_001.jpg",
+      "normalized_crop": [
+        0.05,
+        0.72,
+        0.68,
+        0.96
+      ],
+      "pixel_crop": [
+        214,
+        4112,
+        2913,
+        5483
+      ],
+      "width": 2699,
+      "height": 1371
+    }
+  }
+}
