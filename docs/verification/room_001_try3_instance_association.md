@@ -17,6 +17,8 @@ Pipeline position: Step 5 of 10 — cross-image instance association.
 - The output is deterministic: repeated execution produced SHA-256 `33b5bd83a700cfc5bb91e329e35bc8162b32ac6fefdab029ef62e7734ecb21ba`.
 - No `room_model.json` or browser geometry artifact was regenerated.
 - The review page was browser-tested by selecting `window_005`; `image_001.jpg` rendered with its pink proposed window polygon. It embeds/copies 16 referenced source photos and reports no missing image assets.
+- The review page now displays separate same-category candidate tracks together. Selecting `window_005` displays `window_019` as a comparison candidate, making a missed merge visible instead of hiding it behind two separate clicks.
+- Photo previews now preserve each source image's natural aspect ratio before drawing the normalized polygon. This removes black side bars and keeps the proposed mask aligned with the source pixels.
 
 ## Decision
 
