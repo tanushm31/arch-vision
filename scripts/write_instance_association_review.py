@@ -57,6 +57,7 @@ def main() -> int:
                     "track_count",
                     "ambiguous_pair_count",
                     "scene_scale",
+                    "parameters",
                 )
             },
         },
@@ -69,6 +70,7 @@ def main() -> int:
 html,body{margin:0;background:#0b1118;color:#eef4f8;font:14px system-ui}
 main{max-width:1200px;margin:auto;padding:20px}h1{margin:0 0 6px}
 .note{color:#b9c8d5;line-height:1.45}.summary,.track,.pairs,#details{background:#121c26;border:1px solid #263746;border-radius:9px;padding:12px;margin:12px 0}
+.review-layout{display:grid;grid-template-columns:360px minmax(0,1fr);gap:16px;align-items:start}.track-panel{position:sticky;top:12px;background:#121c26;border:1px solid #263746;border-radius:9px;padding:12px;max-height:calc(100vh - 190px);overflow:hidden}.track-panel h2{margin:0 0 8px}.track-panel #tracks{overflow-y:auto;max-height:calc(100vh - 285px);padding-right:5px}.track-panel .track{margin:8px 0}.right-panel{min-width:0}.right-panel #details{margin-top:0}.pairs{max-height:430px;overflow:auto}.threshold{background:#101b25;border:1px solid #385368;border-radius:9px;padding:10px;margin:12px 0}
 .track{cursor:pointer}.track:hover,.candidate-card:hover{border-color:#79b8e8}
 .review_required{color:#ffd166}.proposed{color:#8ee6a3}
 button,select{background:#1d2b39;color:#fff;border:1px solid #63798b;border-radius:5px;padding:7px 10px}
@@ -84,12 +86,13 @@ table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #263746;
 <h1>Cross-image instance association review</h1>
 <p class="note">Development-only evidence gate. Click a track to inspect its source photos. The pink polygon is the proposed segmentation region. When a track has only one observation, other candidate tracks in the same category are shown for comparison. This page does not modify the room model.</p>
 <div class="summary" id="summary"></div>
-<label>Category filter <select id="filter"><option value="all">all</option></select></label>
-<div id="tracks"></div>
-<section id="details"><b>Select a track to inspect its supporting images.</b></section>
-<section class="pairs"><h2>Ambiguous pair candidates</h2>
+<div class="threshold" id="threshold"></div>
+<div class="review-layout">
+<aside class="track-panel"><h2>Tracks</h2><label>Category filter <select id="filter"><option value="all">all</option></select></label><div id="tracks"></div></aside>
+<section class="right-panel"><section id="details"><b>Select a track on the left to inspect its supporting images.</b></section>
+<section class="pairs"><h2>Ambiguous pair candidates</h2><p class="muted">Only near-threshold pairs are shown here. Clear matches are merged into tracks; clear non-matches are intentionally hidden.</p>
 <table><thead><tr><th>Category</th><th>Left</th><th>Right</th><th>Score</th><th>3D IoU</th><th>Decision</th></tr></thead><tbody id="pairs"></tbody></table>
-</section></main>
+</section></section></div></main>
 <script>
 const data=__PAYLOAD__;
 const copiedImages=__COPIED__;
@@ -100,6 +103,10 @@ const filter=document.querySelector('#filter');
 const categories=[...new Set(data.tracks.map(t=>t.category))].sort();
 categories.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;filter.appendChild(o)});
 document.querySelector('#summary').textContent='Observations: '+data.summary.observation_count+' · tracks: '+data.summary.track_count+' · ambiguous pairs: '+data.summary.ambiguous_pair_count+' · multi-observation tracks: '+data.tracks.filter(t=>t.observation_count>1).length+' · review photos: '+copiedImages.length;
+const parameters=data.summary.parameters||{};
+const threshold=Number(parameters.match_threshold ?? 0.58);
+const band=Number(parameters.ambiguous_band ?? 0.08);
+document.querySelector('#threshold').textContent='Association thresholds: score ≥ '+threshold.toFixed(2)+' merges observations; '+(threshold-band).toFixed(2)+'–'+threshold.toFixed(2)+' is shown as ambiguous; lower scores are treated as separate. The track list contains all '+data.tracks.length+' tracks produced from lifted evidence; the threshold only controls pair merging, not whether a category is displayed.';
 
 function fitPhoto(img){
   if(img.naturalWidth && img.naturalHeight){img.parentElement.style.aspectRatio=img.naturalWidth+'/'+img.naturalHeight;}
@@ -137,7 +144,9 @@ function show(i){
   bindTrackClicks();
 }
 document.querySelector('#pairs').innerHTML=data.pairs.filter(p=>p.decision==='ambiguous').map(p=>'<tr><td>'+p.category+'</td><td>'+p.left_region_id+'</td><td>'+p.right_region_id+'</td><td>'+p.score+'</td><td>'+p.aabb_iou+'</td><td>'+p.decision+'</td></tr>').join('');
-filter.onchange=render;render();
+filter.onchange=()=>{render();const first=data.tracks.findIndex(t=>filter.value==='all'||t.category===filter.value);if(first>=0)show(first);};
+render();
+if(data.tracks.length)show(0);
 </script></body></html>"""
     html = html.replace("__PAYLOAD__", payload)
     html = html.replace("__COPIED__", json.dumps(copied_images))

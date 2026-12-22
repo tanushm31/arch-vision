@@ -19,6 +19,7 @@ Pipeline position: Step 5 of 10 — cross-image instance association.
 - The review page was browser-tested by selecting `window_005`; `image_001.jpg` rendered with its pink proposed window polygon. It embeds/copies 16 referenced source photos and reports no missing image assets.
 - The review page now displays separate same-category candidate tracks together. Selecting `window_005` displays `window_019` as a comparison candidate, making a missed merge visible instead of hiding it behind two separate clicks.
 - Photo previews now preserve each source image's natural aspect ratio before drawing the normalized polygon. This removes black side bars and keeps the proposed mask aligned with the source pixels.
+- The browser review is now a two-pane inspector: the left track navigator scrolls independently, while the right pane opens the selected track, same-category comparison candidates, and ambiguous pair table. The page exposes the active merge threshold (`0.58`) and ambiguous band (`0.50–0.58`) and explains that clear non-matches are hidden from the pair table by design.
 
 ## Decision
 
