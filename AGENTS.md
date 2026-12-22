@@ -16,6 +16,9 @@ This is a feasibility POC, not a production application. Do not add authenticati
 ## Working rules
 
 - Work in small vertical slices. Each phase must have a runnable demo and a written verification result before the next phase begins.
+- Do not hardcode rules, polygons, coordinates, dimensions, object locations, or image-name branches for the current room or any single evaluation image unless the user explicitly requests a temporary diagnostic fixture. The product is a generalized room workflow; room 001 is an evaluation dataset, not a template for production logic.
+- Any temporary room-specific diagnostic fixture must be isolated, clearly labeled as non-production, excluded from the generalized pipeline, and never used to claim segmentation or reconstruction quality.
+- If segmentation is wrong, improve the segmentation/evidence layer itself or add a human-review mechanism; do not repair the result with image-specific geometry overrides.
 - Keep Python processing independent from the web UI. The UI consumes versioned files through the data contracts below.
 - Preserve two representations:
   - `visual`: point cloud/mesh or other captured appearance.
@@ -522,4 +525,24 @@ The debug viewer now adds per-object `wrong` checkboxes and free-text comments, 
 
 ## Try 3 raw segmentation review
 
-`scripts/write_segmentation_review.py` produces `data/runs/room_001/output_try3/segmentation_review.html`, a non-mutating gallery showing original photos beside the raw door/window/blinds polygons with confidence and generation method. The current bundle has one door polygon, two window polygons, and one blinds polygon across 18 images. This is the required human validation gate before opening candidates may be lifted into 3D. See `docs/verification/room_001_try3_segmentation_review.md`.
+`scripts/write_segmentation_review.py` produces `data/runs/room_001/output_try3/segmentation_review.html`, a non-mutating gallery showing all source photos beside all currently recorded evidence categories, with confidence, generation method, and explicit per-image evidence status. The legacy bundle has one door polygon, two window polygons, and one blinds polygon across 18 images; this is a diagnostic limitation, not a successful generalized opening detector. This is the required human validation gate before any evidence may be lifted into 3D. See `docs/verification/room_001_try3_segmentation_review.md` and `docs/verification/room_001_try3_segmentation_rework.md`.
+
+## Generalization rule for segmentation and reconstruction
+
+The current room is an evaluation case, not a source of hardcoded production rules. Do not add image-name checks, room-specific normalized polygons, fixed object coordinates, or manually tuned dimensions to make room 001 look better. The existing `HINTS` table in `scripts/segment_room_features.py` is retained only as a transparent legacy baseline for measuring the review tooling; it is not an acceptable generalized segmentation solution and must not be extended.
+
+The generalized path is:
+
+1. run a category-aware segmentation/proposal method on every image;
+2. expose masks, boundaries, confidence, and provenance for every image, including explicit `not_detected` and `not_run` states;
+3. validate masks with deterministic shape/edge/visibility checks and multi-view consistency;
+4. require human correction or rejection for uncertain evidence;
+5. lift only accepted, cross-view-supported evidence into geometry.
+
+A room-specific correction may be stored only as a review fixture or human feedback record. It must not change the production inference path or silently alter the structured model.
+
+## Try 3 generalized segmentation rework
+
+The legacy `scripts/segment_room_features.py` hint table is frozen as a diagnostic baseline and must not be extended. The generalized replacement is `scripts/run_semantic_segmentation.py` with the Colab execution adapter `notebooks/semantic_segmentation_colab.ipynb`. It processes every image in an input folder, emits model-backed evidence or explicit `not_detected` states, and never changes `room_model.json` directly.
+
+The first checkpoint candidate is `Intel/dpt-large-ade`, used for POC evaluation only until its checkpoint and dataset terms are fully recorded. Semantic masks remain proposals: multi-view association, opening validation, human review, and architectural fitting are required before geometry promotion. Renovation-specific classes such as false-ceiling trays and TV-panel layers must not be added through room-specific coordinates; they require a generalized model, a separately licensed promptable backend, or human-reviewed annotations.
