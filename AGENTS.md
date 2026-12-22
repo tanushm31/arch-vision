@@ -397,3 +397,91 @@ Correction: material experiment v0.2 is now marked **failed — do not accept**.
 Material experiment v0.3 is the current accepted baseline. `scripts/build_material_assets.py` extracts eight inspectable source-photo crop assets and records their provenance in `data/runs/room_001/output_try2/material_evidence.json`. `scripts/apply_materials.py` assigns those evidence-backed assets to the structured room materials without changing geometry. `scripts/write_webgl_viewer.py` writes a self-contained WebGL viewer that samples the source-photo textures on the actual room shell and volumetric features.
 
 The v0.3 browser smoke test loaded the viewer and all eight texture files successfully. The result is source-grounded but not yet photorealistic: UVs are generic, lighting is simple, and the crops are not illumination-neutral PBR maps. User descriptions were not used for material assignment. Verification is recorded in `docs/verification/room_001_try2_material_experiment_v0.3_source_photo.md`.
+
+## Try 3 — Photo-only structured reconstruction (frozen plan)
+
+The next experiment deliberately uses the existing frozen room photographs without guided capture or LiDAR. The primary deliverable is a coherent, editable structured room model. Photorealistic rendering is a separate optional branch and must not block geometry progress.
+
+### Try 3 objective
+
+Convert the existing room photo bundle into an approximate room shell and major interior features that can be inspected, corrected, and rendered in a browser:
+
+```text
+existing photos
+  -> image relationships and dense depth
+  -> connected wall/floor/ceiling geometry
+  -> openings and major feature primitives
+  -> photo-overlay validation
+  -> browser geometry viewer
+```
+
+### Try 3 technical approach
+
+1. Keep the existing 18-image bundle frozen as the evaluation input.
+2. Inspect image overlap, blur, wall coverage, corners, floor/ceiling evidence, and hidden regions.
+3. Evaluate MapAnything with the Apache-compatible checkpoint first in Colab for unposed image alignment, camera relationships, and dense depth. MASt3R/DUSt3R may be research comparisons only after their license is separately approved. Do not use a raw point cloud as the final room model.
+4. Fit a structured shell from planes and connected solids: floor, ceiling, walls, junctions, doors, windows, false ceiling, recesses, and extensions.
+5. Fit visible interior features separately: TV panel, TV, media console, bed, table, bookshelf, almirah/wardrobe, blinds, and similar evidence-backed objects.
+6. Produce two kinds of masks: `registration_masks` and `structural_masks`. Registration masks suppress people, pets, motion, and severe temporary clutter only when those pixels damage camera matching. Structural masks exclude movable chairs, stools, clothes, bags, loose objects, and temporary clutter from wall/floor/ceiling fitting while preserving static built-ins and architectural openings.
+7. Keep original photographs unchanged. Store excluded regions as evidence with category, confidence, source image, and mask path. A movable object must not silently become room geometry, but it may remain visible in the source-photo visual layer.
+8. Preserve doors and windows as structural evidence. Door handles and similar small cues may help identify an opening, but they are not themselves architectural geometry; model the door/opening and record the handle as a sub-feature only when useful.
+9. Store source-image references, confidence, and approximate/observed status for every model element. Do not invent hidden geometry silently.
+10. Project fitted geometry back into the source photographs and inspect overlays. Misaligned wall boundaries are model failures even if the browser orbit view looks plausible.
+11. Render clean neutral geometry first. Do not map unrectified source-photo crops onto generic faces.
+12. Attempt Gaussian Splatting as a separate photorealistic existing-room view only after the geometry evidence gate passes.
+13. Attempt one Blender-based future-design render for a TV panel. If photorealism is unreliable, retain the clean geometry result as the accepted milestone.
+
+### Try 3 acceptance gate
+
+Try 3 passes when:
+
+- the room shell is recognizable from multiple views;
+- wall, floor, ceiling, opening, and false-ceiling boundaries roughly align with source photographs;
+- major features are in the correct approximate locations;
+- features are selectable and linked to evidence images;
+- uncertainty is explicit;
+- the browser opens from saved local files without Colab or a running Python process.
+
+Photorealistic materials are optional and are not a gate for the structured geometry milestone.
+
+### Try 3 exclusion policy
+
+The goal is to reconstruct the room and durable attached elements, not every item visible during capture. Exclude people, pets, clothing, bags, loose clutter, temporary stools/chairs, and other movable objects from structural geometry. Keep built-in furniture, doors, windows, blinds, false ceilings, wall panels, and other evidence-backed attached elements in the structured model. Use a human-reviewable segmentation pass rather than treating zero-shot masks as ground truth. SAM 2 or an equivalent promptable segmentation model may propose masks, but accepted exclusions must be recorded in `feature_evidence.json` or a versioned exclusion contract.
+
+Do not apply the same exclusion mask to every pipeline stage. A chair can help camera alignment if it is static across views, but it must still be excluded from architectural plane fitting. Conversely, a person or moving cloth should normally be excluded from both alignment and geometry. This separation prevents temporary objects from polluting the room shell while preserving useful visual correspondences.
+
+### Standing execution-step format
+
+Whenever an execution step is proposed or requested, describe it with these fields before running it:
+
+- **Pipeline position:** `Step N of 10`;
+- **Step:** one small executable action;
+- **Why:** the problem this step solves;
+- **Impact on chain:** what later work this step enables or constrains;
+- **Expected input:** exact files, folders, parameters, and environment;
+- **Expected output:** exact files/artifacts and observable result;
+- **Verification:** deterministic checks and human inspection required;
+- **Decision:** proceed, revise, or stop based on the result.
+
+Do not begin a later step until the current step has a runnable result and a written verification note, unless the user explicitly overrides the phase gate.
+
+### Try 3 ten-step pipeline
+
+1. **Step 1 of 10 — Audit and freeze:** verify the photo bundle and freeze hashes.
+2. **Step 2 of 10 — Exclusion masks:** remove movable/temporary evidence from structural reconstruction while preserving architectural evidence.
+3. **Step 3 of 10 — Dense alignment:** estimate a shared camera/depth frame with the Colab GPU adapter.
+4. **Step 4 of 10 — Architectural shell fitting:** fit connected floor, ceiling, wall, junction, door, window, false-ceiling, recess, and extension geometry.
+5. **Step 5 of 10 — Photo reprojection validation:** project the fitted shell into source images and correct boundary disagreements.
+6. **Step 6 of 10 — Interior feature fitting:** add evidence-backed attached and movable features as separate primitives with confidence.
+7. **Step 7 of 10 — Neutral browser geometry:** render the editable room locally without depending on materials or cloud services.
+8. **Step 8 of 10 — Existing-room visual twin:** optionally train/export a Gaussian Splatting view of the captured room appearance.
+9. **Step 9 of 10 — Future-design render:** optionally render one parametric renovation component through Blender and constrained image enhancement.
+10. **Step 10 of 10 — Stage and quantity output:** serialize the stage snapshot, component relationships, bill of materials, and exportable result.
+
+### Try 3 execution status
+
+Step 1, capture audit, is complete. `scripts/audit_capture.py` produced `data/runs/room_001/output_try3/capture_report.json`, `frozen_manifest.json`, `coverage_graph.png`, and per-image coverage overlays. All 18 images decoded, no deterministic quality or duplicate blocker was found, but the ORB overlap graph is fragmented into components `[11, 4, 1, 1, 1]`. The recorded decision is `proceed_with_limitations`; the next step is a segmentation/exclusion pass followed by dense MASt3R/DUSt3R alignment. Alignment must test whether the disconnected low-level graph can be replaced by a usable common camera/depth frame, while structural fitting must exclude temporary movable objects. See `docs/verification/room_001_try3_capture_audit.md`.
+
+Step 2, exclusion and structural masks, is complete. `scripts/segment_room_features.py` and `scripts/build_exclusion_masks.py` produced per-image evidence, registration masks, structural masks, exclusion overlays, and `exclusion_evidence.json`. Strict mode excludes nine detected movable regions—bed, table, chair, TV, media console, and blinds—from both registration and structural fitting, while preserving doors, windows, false ceiling, TV panel, bookshelf, and other attached evidence. Thirty-seven ambiguous regions remain review-required. No people, pets, clothing, or loose clutter were automatically detected, so no such regions were hallucinated or erased. The recorded decision is `proceed_with_review_required`; the next step is MapAnything Apache dense alignment with strict masks applied. See `docs/verification/room_001_try3_exclusion_masks.md`.
+
+Step 3 preparation is complete. The M4 environment has no PyTorch/CUDA/MASt3R/DUSt3R runtime, so dense alignment is delegated to the planned Colab GPU worker. `scripts/run_mapanything.py` and `notebooks/mapanything_room_001_colab.ipynb` use the Apache-compatible `facebook/map-anything-apache` model and export camera/depth/confidence evidence. `scripts/package_try3_alignment_input.py` created the local 61 MB archive `data/runs/room_001/output_try3/try3_alignment_input.zip` containing the 18 images and both mask sets. Status is `awaiting_colab_execution`; no alignment result is claimed yet. See `docs/verification/room_001_try3_dense_alignment_adapter.md` and `docs/decisions/try3_alignment_provider.md`.

@@ -4,6 +4,8 @@ data/runs/*/output_vggt/
 data/runs/*/output_try2/evidence_overlays/
 data/runs/*/output_try2/feature_overlays/
 data/runs/*/*.zip
+*.zip
 __pycache__/
 scripts/__pycache__/
 *.py[cod]
+.DS_Store
