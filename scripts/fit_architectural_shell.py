@@ -149,7 +149,10 @@ def main() -> int:
         raise RuntimeError(f"Invalid shell dimensions: {(width, depth, height)}")
 
     def model_point(x: float, y: float, z: float) -> list[float]:
-        return [round(x - (low[0] + high[0]) / 2.0, 5), round(y - low[1], 5), round(z - floor_level, 5)]
+        # x/y/z passed here are already in the normalized shell frame below.
+        # The previous implementation subtracted the alignment bounds a second
+        # time, shifting every shell surface away from the lifted features.
+        return [round(x, 5), round(y, 5), round(z, 5)]
 
     x0, x1 = -width / 2.0, width / 2.0
     y0, y1 = 0.0, depth
