@@ -507,3 +507,7 @@ The `model_point()` transform has been corrected and the shell, feature model, n
 ## Try 3 labels and non-essential filtering
 
 The neutral viewer now projects labels for shell surfaces, openings, false ceiling, TV panel, television, media console, bookshelf, and other modeled features. The structured model explicitly marks `bed`, `room_chair_group`, and `projector_table` as `structural_essential: false` with `filter_disposition: exclude_from_structure`. They are hidden by default in the clean architectural view, can be toggled for optional visual inspection, and receive a visible `non-essential` label. This preserves movable-object evidence without allowing it to masquerade as room geometry. Verification is recorded in `docs/verification/room_001_try3_labels_and_nonessential_filter.md`.
+
+## Try 3 debug and navigation viewer
+
+The neutral viewer now includes a right-side per-object debug list for all six surfaces, nine features, and four openings. Each checkbox independently controls geometry and its label, with enable-all/disable-all actions. Navigation includes inside, four wall, four corner, and top presets, plus W/A/S/D movement, Q/E vertical movement, arrow-key look, mouse drag orbit, scroll zoom, and reset. Verification is recorded in `docs/verification/room_001_try3_debug_navigation_viewer.md`.
