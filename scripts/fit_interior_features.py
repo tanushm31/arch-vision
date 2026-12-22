@@ -154,6 +154,8 @@ def main() -> int:
             "evidence_images": source_images,
             "attached_wall": attached_wall,
             "movable": category in MOVABLE,
+            "structural_essential": category not in MOVABLE,
+            "filter_disposition": "exclude_from_structure" if category in MOVABLE else "preserve_structural",
             "geometry_form": "evidence_lifted_box",
             "geometry_prior": "scaled_try2_feature" if prior else "none",
             "raw_lift_bbox": raw_lift_bbox,

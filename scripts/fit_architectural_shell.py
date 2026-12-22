@@ -199,6 +199,8 @@ def main() -> int:
                 "size": [round(float(bounds_max[0] - bounds_min[0]), 5), round(float(bounds_max[1] - bounds_min[1]), 5), round(float(bounds_max[2] - bounds_min[2]), 5)],
                 "confidence": round(float(region["confidence"]) * 0.7, 3),
                 "evidence_images": [name],
+                "structural_essential": True,
+                "filter_disposition": "preserve_structural",
                 "status": "approximate_lifted_evidence",
             })
 
@@ -223,6 +225,8 @@ def main() -> int:
             "confidence": 0.62,
             "evidence_images": sorted({str(region["source_image"]) for region in by_category.get("false_ceiling", [])}),
             "attached_to": "ceiling",
+            "structural_essential": True,
+            "filter_disposition": "preserve_structural",
             "status": "approximate_lifted_evidence",
         })
 
