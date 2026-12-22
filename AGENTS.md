@@ -518,4 +518,4 @@ The debug viewer now adds per-object `wrong` checkboxes and free-text comments, 
 
 ## Try 3 applied human feedback
 
-`scripts/apply_human_feedback.py` applied `/Users/axstormx/Downloads/room_001_feedback.txt` conservatively. All four active opening candidates were marked wrong and are now removed from the active model while preserved under `rejected_opening_candidates`; no replacement doors/windows were invented from the user's reference-only note. False ceiling, bookshelf, television, and TV panel remain in the model but are flagged `review_required_human_feedback` with their comments. The regenerated viewer shows `0 openings` and preloads the review state. See `docs/verification/room_001_try3_feedback_application.md`.
+`scripts/apply_human_feedback.py` can apply `/Users/axstormx/Downloads/room_001_feedback.txt` to an isolated analysis copy. Per the user's correction, the active Try 3 render was restored to its pre-feedback state; no feedback-driven geometry replacement is accepted yet. The feedback is now treated as diagnostic evidence for the root-cause plan in `docs/decisions/try3_feedback_root_cause_and_improved_pipeline.md`.
