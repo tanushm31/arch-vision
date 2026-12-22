@@ -17,7 +17,7 @@ STAGES = [
     (2, "Exclusion masks", "Are movable and temporary objects excluded without removing architecture?", [("exclusion_evidence.json", "exclusion evidence"), ("exclusion_overlays/image_001.jpg", "exclusion overlay")]),
     (3, "2D segmentation", "Do masks cover the correct pixels in every image?", [("feature_evidence.json", "feature evidence JSON"), ("segmentation_review.html", "open segmentation review")]),
     (4, "Camera and depth alignment", "Do overlapping images share a coherent 3D frame?", [("alignment/alignment_metadata.json", "alignment metadata"), ("alignment/aligned_points_structural_only.ply", "aligned point cloud")]),
-    (5, "Instance association", "Are partial observations grouped into the same physical object?", [("instance_tracks.json", "instance tracks")]),
+    (5, "Instance association", "Are partial observations grouped into the same physical object?", [("instance_tracks.json", "instance tracks"), ("instance_association_review.html", "association review")]),
     (6, "View selection and evidence fusion", "Is the best shape view separated from depth and material evidence?", [("view_selection.json", "view selection"), ("fused_instance_evidence.json", "fused evidence")]),
     (7, "Structured geometry", "Are accepted observations converted into attached, bounded geometry?", [("room_model.json", "structured room model"), ("viewer.html", "neutral geometry viewer")]),
     (8, "Reprojection", "Does the fitted geometry line up again in every supporting photo?", [("reprojection_overlays/image_001.jpg", "reprojection overlay"), ("reprojection_report.json", "reprojection report")]),
