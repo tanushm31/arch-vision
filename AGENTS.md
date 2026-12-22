@@ -515,3 +515,7 @@ The neutral viewer now includes a right-side per-object debug list for all six s
 ## Try 3 human feedback export
 
 The debug viewer now adds per-object `wrong` checkboxes and free-text comments, plus general notes and local `.txt`/`.json` export. The JSON keeps stable room-model IDs, visibility, wrong status, comments, camera view, and timestamp so returned feedback can drive root-cause analysis without relying on screenshots alone. This feedback never mutates the reconstruction model automatically. Verification is recorded in `docs/verification/room_001_try3_human_feedback_export.md`.
+
+## Try 3 applied human feedback
+
+`scripts/apply_human_feedback.py` applied `/Users/axstormx/Downloads/room_001_feedback.txt` conservatively. All four active opening candidates were marked wrong and are now removed from the active model while preserved under `rejected_opening_candidates`; no replacement doors/windows were invented from the user's reference-only note. False ceiling, bookshelf, television, and TV panel remain in the model but are flagged `review_required_human_feedback` with their comments. The regenerated viewer shows `0 openings` and preloads the review state. See `docs/verification/room_001_try3_feedback_application.md`.
