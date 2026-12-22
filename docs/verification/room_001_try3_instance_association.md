@@ -6,7 +6,7 @@ Pipeline position: Step 5 of 10 — cross-image instance association.
 
 `scripts/associate_instances.py` lifts each non-structural evidence polygon into aligned 3D points, computes deterministic 3D centroids/AABBs plus a masked HSV appearance histogram, and scores same-category observations across different images. Only pairs above the configured threshold are merged; near-threshold pairs remain ambiguous. The output is evidence-only and does not modify `room_model.json`.
 
-`scripts/write_instance_association_review.py` creates `instance_association_review.html` so the developer can inspect each track and its source photographs before view selection or fusion.
+`scripts/write_instance_association_review.py` creates `instance_association_review.html` so the developer can inspect each track and its source photographs before view selection or fusion. The review page copies the referenced source photos into `output_try3/review_images/` and draws the proposed normalized polygon over each photo. This keeps the review self-contained when opened through the local browser server and prevents broken links to the run's input directory.
 
 ## Verification
 
@@ -16,6 +16,7 @@ Pipeline position: Step 5 of 10 — cross-image instance association.
 - 6 tracks contain more than one observation, but none of those multi-observation tracks is non-ambiguous.
 - The output is deterministic: repeated execution produced SHA-256 `33b5bd83a700cfc5bb91e329e35bc8162b32ac6fefdab029ef62e7734ecb21ba`.
 - No `room_model.json` or browser geometry artifact was regenerated.
+- The review page was browser-tested by selecting `window_005`; `image_001.jpg` rendered with its pink proposed window polygon. It embeds/copies 16 referenced source photos and reports no missing image assets.
 
 ## Decision
 
