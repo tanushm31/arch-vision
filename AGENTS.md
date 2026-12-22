@@ -511,3 +511,7 @@ The neutral viewer now projects labels for shell surfaces, openings, false ceili
 ## Try 3 debug and navigation viewer
 
 The neutral viewer now includes a right-side per-object debug list for all six surfaces, nine features, and four openings. Each checkbox independently controls geometry and its label, with enable-all/disable-all actions. Navigation includes inside, four wall, four corner, and top presets, plus W/A/S/D movement, Q/E vertical movement, arrow-key look, mouse drag orbit, scroll zoom, and reset. Verification is recorded in `docs/verification/room_001_try3_debug_navigation_viewer.md`.
+
+## Try 3 human feedback export
+
+The debug viewer now adds per-object `wrong` checkboxes and free-text comments, plus general notes and local `.txt`/`.json` export. The JSON keeps stable room-model IDs, visibility, wrong status, comments, camera view, and timestamp so returned feedback can drive root-cause analysis without relying on screenshots alone. This feedback never mutates the reconstruction model automatically. Verification is recorded in `docs/verification/room_001_try3_human_feedback_export.md`.
