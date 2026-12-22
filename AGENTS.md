@@ -519,3 +519,7 @@ The debug viewer now adds per-object `wrong` checkboxes and free-text comments, 
 ## Try 3 applied human feedback
 
 `scripts/apply_human_feedback.py` can apply `/Users/axstormx/Downloads/room_001_feedback.txt` to an isolated analysis copy. Per the user's correction, the active Try 3 render was restored to its pre-feedback state; no feedback-driven geometry replacement is accepted yet. The feedback is now treated as diagnostic evidence for the root-cause plan in `docs/decisions/try3_feedback_root_cause_and_improved_pipeline.md`.
+
+## Try 3 raw segmentation review
+
+`scripts/write_segmentation_review.py` produces `data/runs/room_001/output_try3/segmentation_review.html`, a non-mutating gallery showing original photos beside the raw door/window/blinds polygons with confidence and generation method. The current bundle has one door polygon, two window polygons, and one blinds polygon across 18 images. This is the required human validation gate before opening candidates may be lifted into 3D. See `docs/verification/room_001_try3_segmentation_review.md`.
