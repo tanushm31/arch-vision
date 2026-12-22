@@ -19,6 +19,7 @@ This is a feasibility POC, not a production application. Do not add authenticati
 - Do not hardcode rules, polygons, coordinates, dimensions, object locations, or image-name branches for the current room or any single evaluation image unless the user explicitly requests a temporary diagnostic fixture. The product is a generalized room workflow; room 001 is an evaluation dataset, not a template for production logic.
 - Any temporary room-specific diagnostic fixture must be isolated, clearly labeled as non-production, excluded from the generalized pipeline, and never used to claim segmentation or reconstruction quality.
 - If segmentation is wrong, improve the segmentation/evidence layer itself or add a human-review mechanism; do not repair the result with image-specific geometry overrides.
+- Human review is development-only evaluation tooling, not a homeowner-facing product requirement. It must exist at multiple pipeline checkpoints and produce concrete artifacts plus machine-readable feedback decisions.
 - Keep Python processing independent from the web UI. The UI consumes versioned files through the data contracts below.
 - Preserve two representations:
   - `visual`: point cloud/mesh or other captured appearance.
@@ -546,3 +547,9 @@ A room-specific correction may be stored only as a review fixture or human feedb
 The legacy `scripts/segment_room_features.py` hint table is frozen as a diagnostic baseline and must not be extended. The generalized replacement is `scripts/run_semantic_segmentation.py` with the Colab execution adapter `notebooks/semantic_segmentation_colab.ipynb`. It processes every image in an input folder, emits model-backed evidence or explicit `not_detected` states, and never changes `room_model.json` directly.
 
 The first checkpoint candidate is `Intel/dpt-large-ade`, used for POC evaluation only until its checkpoint and dataset terms are fully recorded. Semantic masks remain proposals: multi-view association, opening validation, human review, and architectural fitting are required before geometry promotion. Renovation-specific classes such as false-ceiling trays and TV-panel layers must not be added through room-specific coordinates; they require a generalized model, a separately licensed promptable backend, or human-reviewed annotations.
+
+## Development review workflow
+
+Human review is not a user-story feature. It is an internal evaluation harness used by the developer during the POC. Review checkpoints must cover capture, exclusions, segmentation, alignment, instance association, view selection/fusion, structured geometry, reprojection, validation, and export. Each checkpoint produces a concrete artifact, a review question, and a machine-readable decision: `unreviewed`, `accept`, `revise`, or `block`.
+
+`scripts/write_development_review.py` writes `development_review.html` and `development_review.json` for a run. The dashboard links to available artifacts, marks missing stages as `not_implemented`, and exports `development_review_feedback.json`. Feedback may change generalized model prompts, thresholds, confidence calibration, fusion, or validator rules. It must never become an image-name branch, fixed polygon, room-specific coordinate, or silent geometry override.
