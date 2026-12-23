@@ -62,3 +62,23 @@ class SurfaceTests(unittest.TestCase):
         lower = dict(tracks=['low'],rect=[1,0,4,1],kind='cabinet',**common)
         self.assertIs(groups(model,[screen,panel,lower])[0]['cabinet'],lower)
         self.assertIsNone(groups(model,[screen,panel,lower,dict(lower,tracks=['other'])])[0]['cabinet'])
+
+
+class SurroundTests(unittest.TestCase):
+    def test_repeat_and_missing(self):
+        from try4_surround import period
+        patch = np.tile(100+35*np.cos(np.arange(108)*np.pi/6),(40,1))
+        mask = np.ones(patch.shape,bool)
+        self.assertEqual(period(patch,mask)[0],12.)
+        self.assertIsNone(period(patch,~mask))
+        self.assertIsNone(period(np.full_like(patch,50.),mask))
+        self.assertIsNone(period(np.random.default_rng(42).normal(128,8,patch.shape),mask))
+
+    def test_both_boundaries_required(self):
+        from try4_surround import estimate
+        a = dict(edge=-1,pitch=.03,top=4.,bottom=0.)
+        rect = [0.,1.,2.,3.]
+        self.assertIsNone(estimate([[a,None]]*3,rect))
+        self.assertIsNone(estimate([[a,dict(a,edge=3.,pitch=.06)]]*3,rect))
+        result = estimate([[a,dict(a,edge=3.)]]*2,rect)
+        self.assertEqual(result['rect'],[-1.,0.,3.,4.])

@@ -76,6 +76,8 @@ Step 9.2 is active within Step 9. Study the TV backing and cabinet using multi-v
 
 - Step 9.2 visible faces — verified a single panel line in five held-out views. Three cabinet divisions matched all 12 usable checks with three more out of coverage. The possible next division from spacing missed both scorable checks. Preserve it only as an optional hypothesis. Five synthetic tests passed. No inferred drawer interiors or fasteners.
 
+- Step 9.2 TV surround — repeated vertical marks appear on seven exposed side regions across five views. Median holdout disagreement was 4.2% of the measured spacing and 3.3% of panel width for side placement. Seven focused tests passed. Show a schematic surface pattern only. Groove depth, individual counts and hidden extents remain unresolved.
+
 ## Objective
 
 Build a deliberately small technical POC that proves this workflow:

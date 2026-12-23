@@ -10,6 +10,8 @@ from try4_fuse import close_views
 from try4_outlines import corners, plane, transform
 from try4_pixels import read
 from try4_review import load_layer
+from try4_handoff import limits
+import try4_surround
 
 
 def groups(model, features):
@@ -65,6 +67,12 @@ def collect(room,plan,pair):
         if not v or not any(name in r for r in rows.values()):
             continue
         obs = dict(name=name,P=v['P'],C=v['C'])
+        h,w = v['hidden'].shape
+        obs['photo'] = cv.resize(v['original'],(w,h),interpolation=cv.INTER_AREA)
+        if name in rows['panel']:
+            extent = limits(wall,plan)
+            img,valid = warp(v,wall,wall['offset'],extent,v['hidden'],2400)
+            obs['margins'] = try4_surround.margins(img,valid,extent,pair['panel']['rect'])
         masks = [m for m in evidence[name]['items'] if m['kind']=='Instance']
         for key in ('panel','cabinet'):
             if name not in rows.get(key,{}):
@@ -262,6 +270,7 @@ def study(room):
             item = evaluate(views,key,model['top']-model['floor'])
             item['scores'] = summarize(item['tests'])
             studies[key] = item
+        studies['surround'] = try4_surround.evaluate(views,pair['panel']['rect'],model['top']-model['floor'])
         result.append((pair,views,studies))
     return model,plan,result
 
@@ -271,6 +280,9 @@ if __name__=='__main__':
     parser.add_argument('room',type=Path)
     for _,_,studies in study(parser.parse_args().room)[2]:
         for key,d in studies.items():
+            if key=='surround':
+                print(key,d['layout'],[t['errors'] for t in d['tests']])
+                continue
             print(key,d['layout'],d['scores'])
             for t in d['tests']:
                 print(t['name'],len(t['train']),[(round(c['at'],3),c['hit'],c['source']) for c in t['checks']])
