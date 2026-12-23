@@ -27,7 +27,7 @@ Use data/runs/<run_id>/output_try4/ for all generated results. Historical inputs
 
 ### Try 4 execution checkpoint
 
-Step 8 of 10 is active. Construct preview geometry only from accepted Step 7 records in the verified construction handoff. Keep provisional openings explicit and uncertain storage deferred. Retain Step 5 walls as provisional association supports. Do not assume a closed footprint or use agreement with a wall alone to establish identity. Step 4 development review permits diagnostic wall and floor fitting only. Use learned masks with geometric checks. Keep review answers, inferred openings and the ceiling template out of wall placement. Never promote raw detections or the review page's default selection. See docs/verification/room_001_try4.md for commands and evidence.
+Step 8 of 10 is active. The offline construction_review.html is ready for development review in output_try4. Keep the default tray separate because it conflicts with the shelving. Construct preview geometry only from accepted Step 7 records in the verified construction handoff. Keep provisional openings explicit and uncertain storage deferred. Retain Step 5 walls as provisional association supports. Do not assume a closed footprint or use agreement with a wall alone to establish identity. Step 4 development review permits diagnostic wall and floor fitting only. Use learned masks with geometric checks. Keep review answers, inferred openings and the ceiling template out of wall placement. Never promote raw detections or the review page's default selection. See docs/verification/room_001_try4.md for commands and evidence.
 
 #### Try 4 findings log
 
@@ -55,6 +55,8 @@ Step 8 of 10 is active. Construct preview geometry only from accepted Step 7 rec
 - Step 7 handoff — reviewer allows the provisional support and fused continuous window estimate for the Step 8 preview. Run `.venv-try4/bin/python scripts/try4_handoff.py data/runs/room_001 --provisional-openings`. Four supported and four provisional records pass. The monitor lacks reliable attachment evidence. The original 60 tests and three new gate checks passed. No accepted geometry for export.
 
 - Step 8 construction — run `.venv-try4/bin/python scripts/try4_construct.py data/runs/room_001` after the handoff. Eight approved previews yield 31 solids including four clear framed openings. All 465 solid pairs pass. Screen, backing and cabinet face offsets remain ordered. The optional ceiling default collides with the shelving and stays separate. A misplaced synthetic frame exposed a missing reveal check. Added section containment and complete coverage checks. All 71 tests passed. Inspect the resulting model before camera validation.
+
+- Step 8 visual review — run `.venv-try4/bin/python scripts/try4_construction_review.py data/runs/room_001`. Two cutaways, a horizontal section, wall elevations and a separate tray study are available offline. Source crops are displayed for QA only. Chrome verified all eight presets and eight feature selections. All 72 tests passed. Construction input, solids and viewer reproduced byte-for-byte. Decision — retain the approximate preview for review. Dimensions, window extent and ceiling clearance remain uncertain. Step 9 camera validation is pending.
 
 ## Objective
 

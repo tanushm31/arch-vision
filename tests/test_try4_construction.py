@@ -119,3 +119,30 @@ class Construction(unittest.TestCase):
         validate(model)
         with self.assertRaises(jsonschema.ValidationError):
             validate(dict(model, confirmed_closed=True))
+
+
+class PreviewIntegrity(unittest.TestCase):
+    def test_tampered_or_outdated_approval_is_rejected(self):
+        try:
+            import jsonschema
+        except ImportError:
+            self.skipTest('Install requirements-try4.txt')
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        from try4_handoff import digests, resolve
+        with TemporaryDirectory() as folder:
+            out = Path(folder)
+            for key in ('surface_fusion.json', 'wall_plan.json'):
+                (out/key).write_text('{}')
+            plan = fixture()
+            data = dict(features=[feature(), dict(feature('display', name='uncertain'), flags=['depth_uncertain'])])
+            gate = handoff(plan, data, digests(out), False)
+            with patch('try4_handoff.sources', return_value=(plan, data)):
+                self.assertEqual(len(resolve(out, gate)[1]), 1)
+                gate['decisions'][1]['status'] = 'supported'
+                with self.assertRaises(ValueError):
+                    resolve(out, gate)
+                gate['decisions'][1]['status'] = 'defer'
+                (out/'surface_fusion.json').write_text('changed')
+                with self.assertRaises(ValueError):
+                    resolve(out, gate)

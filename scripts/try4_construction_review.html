@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room study · Construction review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10181e;color:#e9eff3;font:14px/1.5 system-ui,sans-serif;--mint:#85e3c9;--gold:#f5bc76;--line:#36434d;--muted:#a7b8c2}
+header,nav,.row,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{padding:19px 26px;border-bottom:1px solid var(--line);justify-content:space-between}
+h1,h2,h3,p{margin:0}h1{font-size:21px;letter-spacing:-.5px}h2{font-size:20px;letter-spacing:-.4px}
+h3,.cap{font-size:11px;color:var(--muted);letter-spacing:1.45px;text-transform:uppercase;font-weight:650}
+.cap{color:var(--mint)}.pill{color:var(--gold);font-size:12px;border-radius:25px;padding:5px 11px;border:1px solid #72563a;background:#332e28}
+.icon{height:36px;width:36px;margin-right:5px;color:var(--mint)}
+button,select{border:1px solid var(--line);color:#deeaef;background:#1c2932;border-radius:8px;padding:8px 13px;cursor:pointer;font:inherit;font-weight:500}
+button:hover,select:hover{border-color:var(--mint)}button[aria-pressed=true]{background:var(--mint);color:#0f2b29;border-color:var(--mint)}
+main{display:grid;grid-template-columns:minmax(0,1fr) 335px;min-height:calc(100dvh - 76px)}
+#work{display:flex;flex-direction:column;min-width:0}nav{padding:15px 22px;gap:6px}
+#scene{position:relative;flex:1;background:radial-gradient(ellipse at 48% 39%,#33424d 0%,#222f39 65%,#1d2932 100%);min-height:440px;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+#title{position:absolute;left:22px;top:20px;color:#f4f7f7;font-weight:600;font-size:16px;pointer-events:none}
+#title span{font-size:12px;display:block;color:#b7c6ce;font-weight:400;margin-top:2px}
+#controls{position:absolute;right:18px;bottom:18px}#controls button{background:#14232cd9;padding:6px 13px;font-size:16px}
+#hint{position:absolute;left:22px;bottom:22px;pointer-events:none;font-size:12px;color:#b7c6ce}
+footer{padding:15px 22px;gap:22px;color:var(--muted);font-size:13px}label{cursor:pointer}input{accent-color:var(--mint);vertical-align:middle}
+aside{border-left:1px solid var(--line);background:#15212a;padding:0 21px}
+section{padding:19px 0;border-bottom:1px solid var(--line)}section:last-child{border:0}section>*+*{margin-top:10px}
+p{color:#b8c7d0}b{font-weight:550}.muted,small{color:var(--muted)}.amber{color:var(--gold)}.mint{color:var(--mint)}
+#legend{display:flex;gap:16px;font-size:12px}.dot:before{content:' ';display:inline-block;width:7px;height:7px;background:currentColor;margin-right:6px;border-radius:50%}
+#layers{display:flex;flex-wrap:wrap;gap:6px}#layers button{font-size:12px;padding:5px 10px}
+#info{font-size:13px}#info p{margin-top:10px}.stat{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:4px 0;color:var(--muted)}.stat b{color:#e9f0f3;text-align:right;font-variant-numeric:tabular-nums}
+#review{font-size:12px;display:flex;gap:6px;flex-wrap:wrap}#review>*{padding:7px 9px}summary{cursor:pointer;color:var(--mint)}details p{margin:9px 0;font-size:13px}
+#pick{width:100%}#evidence{width:100%;height:166px;object-fit:contain;background:#10191f;display:block;border-radius:8px;cursor:pointer;margin:10px 0 4px}
+#evidence:focus-visible{outline:2px solid var(--mint)}#save{color:var(--mint)}#modelTag{margin-left:auto}#modelTag,#count{font-variant-numeric:tabular-nums}
+@media(min-width:940px){aside{max-height:calc(100dvh - 76px);overflow:auto}}
+@media(max-width:939px){main{grid-template-columns:1fr}#scene{min-height:58dvh}header{padding:12px 16px}nav,footer{padding:10px}#hint{display:none}nav button{font-size:12px;padding:6px 10px}#modelTag{display:none}aside{border:none}#title{left:12px;top:10px}}
+</style></head>
+<body><header><div class="row">
+<svg class="icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 2 37 11 37 29 20 38 3 29 3 11Z M3 11 20 20 37 11M20 20V38M3 29 12 24V16M28 16V24L37 29"/></svg>
+<div><div class="cap">Try 4 &nbsp; / &nbsp; Step 08</div><h1>Room construction</h1></div></div>
+<div class="row"><span id="count" class="muted"></span><span class="pill">Provisional model</span></div></header>
+<main><div id="work">
+<nav id="modes" aria-label="View"></nav>
+<div id="scene">
+<canvas id="view" aria-label="Depth-tested model. Drag to rotate, scroll to zoom and select a feature to inspect it."></canvas>
+<div id="title"></div><div id="hint">Drag to orbit &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Select a surface</div>
+<div id="controls"><button id="minus" aria-label="Zoom out">−</button> <button id="plus" aria-label="Zoom in">+</button> <button id="reset">Reset</button></div>
+</div>
+<footer><label><input type="checkbox" id="cut" checked> Cutaway</label>
+<label><input type="checkbox" id="features" checked> Attachments</label>
+<label><input type="checkbox" id="tint"> Show uncertainty</label><span id="modelTag">Relative scale</span></footer>
+</div>
+<aside>
+<section><h3>Inspect geometry</h3><select id="pick" aria-label="Inspect geometry"></select>
+<div id="legend"><span class="mint dot">Supported</span><span class="amber dot">Provisional</span></div>
+<div id="info"></div><div id="review"><select id="vote" aria-label="Review decision"><option value="">Unreviewed</option><option>Keep estimate</option><option>Revise</option><option>Defer</option></select><button id="save">Save QA file</button></div>
+</section>
+<section><h3>Wall views</h3><div id="layers"></div><p id="support"></p></section>
+<section><h3>Geometry checks</h3><div id="checks"></div><p id="ceilingNote"></p></section>
+<section><details><summary>Assumptions and limits</summary><div id="notes"></div></details></section>
+</aside></main>
+<script>
+'use strict';
+const {model:m,digest,deferred,examples}=/*DATA*/;
+const el=id=>document.getElementById(id), canvas=el('view'), ctx=canvas.getContext('2d');
+const nodes=m.nodes, walls=nodes.filter(n=>n.kind==='wall'), parts=nodes.filter(n=>n.tracks);
+const byId=new Map(nodes.map(n=>[n.id,n]));
+const H=m.top-m.floor, [x0,y0,x1,y1]=m.bounds, width=x1-x0, length=y1-y0;
+const num=(v,n=2)=>v.toFixed(n), clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
+const names={door_candidate:'Doorway',window_area:'Continuous window',shelving:'Shelving face',tv_backing:'Display backing',display:'Display',cabinet:'Cabinet',floor:'Floor reference',wall:'Wall'};
+const name=n=>n.kind==='frame'?name(byId.get(n.parent)):names[n.kind]||n.kind;
+const percent=v=>Math.round(v*100)+'%';
+const colors={floor:[207,196,174],wall:[243,241,232],frame:[106,124,131],tv_backing:[202,192,172],cabinet:[175,166,150],display:[41,54,63],shelving:[125,140,140],tray:[234,231,221],soffit:[186,191,187]};
+const study=m.ceiling_study;
+const slab={id:'soffit',kind:'soffit',boxes:[[x0,y0,m.top,x1,y1,m.top+.028*H]]};
+const tray={id:'tray',kind:'tray',boxes:study.boxes};
+const studyNodes=[slab,tray];
+const votes={};
+let mode='orbit',yaw,pitch,zoom,selected=null,picking=[],ids=[],pending=0,drag=null,after;
+const candidates=walls.map(w=>{
+ const d=[0,0];d[w.axis]=-w.side;
+ const weight=(w.stable?3:0)+parts.filter(n=>n.wall===w.id).length;
+ return {d,weight};
+});
+const direction=[0,1].map(k=>candidates.reduce((a,b)=>a+b.d[k]*b.weight,0));
+const initial=Math.atan2(Math.sign(direction[1])||-1, Math.sign(direction[0])||1);
+function camera(a,p){
+ const ca=Math.cos(a),sa=Math.sin(a),cp=Math.cos(p),sp=Math.sin(p);
+ return [[-sa,ca,0],[-ca*sp,-sa*sp,cp],[ca*cp,sa*cp,sp]];
+}
+function corners(b){
+ const vs=[];
+ for(let i=0;i<8;i++)vs.push([b[i&1?3:0],b[i&2?4:1],b[i&4?5:2]]);
+ return vs;
+}
+function dot(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2]}
+function visible(n,D){
+ if(n.kind==='floor')return true;
+ const wall=byId.get(n.wall);
+ if(!el('features').checked && n.depth)return false;
+ if(byId.has(mode))return n.wall===mode;
+ if(mode==='plan')return true;
+ return !el('cut').checked||D[wall.axis]*wall.side<1e-6;
+}
+// Orthographic software rasterizer. Each pixel stores the nearest face and its
+// parent identifier. Hit testing uses this same depth buffer, including holes.
+function render(fast=false){
+ const ratio=fast ? .68 : 2;
+ const W=Math.max(1,Math.round(canvas.clientWidth*ratio)),V=Math.max(1,Math.round(canvas.clientHeight*ratio));
+ canvas.width=W;canvas.height=V;
+ const [R,U,D]=camera(yaw,pitch), studyMode=mode==='study';
+ const items=studyMode?studyNodes:nodes.filter(n=>visible(n,D));
+ const boxes=items.flatMap(n=>n.boxes.map(b=>({n,b}))).filter(o=>{
+  if(mode!=='plan')return true;
+  // A horizontal section, including lower faces and open reveals below the cut.
+  const cut=m.floor+.48*H;
+  if(o.b[2]>=cut)return false;
+  o.b=o.b.slice();o.b[5]=Math.min(o.b[5],cut);
+  return true;
+ });
+
+ const scene=boxes.flatMap(({b})=>corners(b));
+ const bounds=vec=>{const v=scene.map(p=>dot(vec,p));return [Math.min(...v),Math.max(...v)]};
+ const [l,r]=bounds(R),[b,t]=bounds(U);
+ const S=Math.min(W*.89/(r-l),V*.81/(t-b))*zoom;
+ const X=W*.5-S*(l+r)/2,Y=V*.5+S*(t+b)/2;
+ const project=p=>[X+S*dot(p,R),Y-S*dot(p,U),dot(p,D)];
+ const zbuf=new Float32Array(W*V).fill(-Infinity);
+ const index=new Uint16Array(W*V);
+ const faces=[null];
+ for(const {n,b:box} of boxes){
+  for(let k=0;k<3;k++){
+   if(Math.abs(D[k])<.000001)continue;
+   const sign=Math.sign(D[k]), i=(k+1)%3,j=(k+2)%3;
+   const base=box.slice(0,3); base[k]=box[k+(sign>0?3:0)];
+   const [x,y,z]=project(base), a=box[i+3]-box[i],c=box[j+3]-box[j];
+   const ax=R[i]*S,ay=-U[i]*S,cx=R[j]*S,cy=-U[j]*S,det=ax*cy-ay*cx;
+   const left=Math.max(0,Math.floor(x+Math.min(0,ax*a)+Math.min(0,cx*c)));
+   const right=Math.min(W,Math.ceil(x+Math.max(0,ax*a)+Math.max(0,cx*c)));
+   const up=Math.max(0,Math.floor(y+Math.min(0,ay*a)+Math.min(0,cy*c)));
+   const down=Math.min(V,Math.ceil(y+Math.max(0,ay*a)+Math.max(0,cy*c)));
+   // Only boxes in front of this face contribute contact shading.
+   const blockers=[];
+   for(const {b:q} of boxes){
+    const depth=(q[k+(sign>0?3:0)]-base[k])*sign;
+    if(depth<1e-6)continue;
+    const gap=Math.max(0,(q[k+(sign>0?0:3)]-base[k])*sign);
+    if(gap>.35*H)continue;
+    blockers.push([q[i],q[j],q[i+3],q[j+3],gap,Math.min(.14*H,depth*.9),Math.min(1,depth/(.04*H))]);
+   }
+   let target=n.kind==='frame'?byId.get(n.parent):n;
+   const color=(el('tint').checked&&!studyMode&&target.kind!=='floor')?
+    (target.status==='provisional'?[243,182,102]:[117,210,186]):colors[n.kind];
+   const light=[.93,.84,1.055][k]+(k===2?(sign<0?-.12:0):.025*sign);
+   const id=faces.length;
+   faces.push({n,target,k,i,j,sign,base,box,blockers,color,light});
+   const stepA=cy/det,stepB=-ay/det;
+   for(let sy=up;sy<down;sy++){
+    const dy=sy+.5-y;
+    let u=(left+.5-x)*stepA-cx*dy/det,v=(left+.5-x)*stepB+ax*dy/det;
+    for(let sx=left,p=sy*W+left;sx<right;sx++,p++,u+=stepA,v+=stepB){
+     if(u<0||v<0||u>a||v>c)continue;
+     const d=z+u*D[i]+v*D[j];
+     if(d>zbuf[p]){zbuf[p]=d;index[p]=id}
+    }
+   }
+  }
+ }
+ const image=ctx.createImageData(W,V),out=image.data, h=1/H;
+ const selectedId=selected?.id;
+ for(let y=0,p=0;y<V;y++){
+  const ry=(Y-y-.5)/S;
+  for(let x=0;x<W;x++,p++){
+   if(!index[p])continue;
+   const f=faces[index[p]],z=zbuf[p],q=p*4,rx=(x+.5-X)/S;
+   const i=f.i,j=f.j,u=rx*R[i]+ry*U[i]+z*D[i],v=rx*R[j]+ry*U[j]+z*D[j];
+   let ambient=0;
+   if(!fast)for(const blk of f.blockers){
+    const dx=Math.max(blk[0]-u,0,u-blk[2]),dy=Math.max(blk[1]-v,0,v-blk[3]);
+    const ds=dx*dx+dy*dy+blk[4]*blk[4];
+    if(ds>.16*H*H)continue;
+    const rad=blk[5]+.012*H;
+    const shade=blk[6]*(.135/(1+ds/(rad*rad))+.135/(1+ds*2100*h*h));
+    ambient=Math.max(ambient,shade*(1-ds/(.16*H*H)));
+   }
+   const high=(rx*R[2]+ry*U[2]+z*D[2]-m.floor)*h;
+   let shade=f.light*(.955+.062*high)*(1-ambient);
+   const edge=Math.min(u-f.box[i],f.box[i+3]-u,v-f.box[j],f.box[j+3]-v);
+   if(f.n.depth||f.n.kind==='frame')shade*=edge<.0035*H?1.14:1;
+   if(f.n.kind==='display')shade*=.68+.38*high+.09*rx*h;
+   const active=selectedId===f.target.id, boost=active ? .32 : 0;
+   const col=f.color;
+   out[q]=col[0]*shade*(1-boost)+boost*50;
+   out[q+1]=col[1]*shade*(1-boost)+boost*240;
+   out[q+2]=col[2]*shade*(1-boost)+boost*204;
+   out[q+3]=255;
+  }
+ }
+ ctx.putImageData(image,0,0);
+ // A transparent pick plane inside the opening. Visible geometry still wins in front.
+ if(!studyMode&&mode!=='plan')for(const n of items.filter(n=>n.void)){
+  const w=byId.get(n.wall),k=w.axis;
+  if(Math.abs(D[k])<.0001)continue;
+  const f=faces.length;faces.push({target:n});
+  const pts=corners(n.void).map(project);
+  const range=(j,limit)=>[Math.max(0,Math.floor(Math.min(...pts.map(v=>v[j])))),Math.min(limit,Math.ceil(Math.max(...pts.map(v=>v[j]))))];
+  const [l,r]=range(0,W),[a,b]=range(1,V);
+  for(let y=a;y<b;y++)for(let x=l;x<r;x++){
+   const rx=(x+.5-X)/S,ry=(Y-y-.5)/S;
+   const depth=(w.offset-rx*R[k]-ry*U[k])/D[k];
+   const u=rx*R[1-k]+ry*U[1-k]+depth*D[1-k],z=rx*R[2]+ry*U[2]+depth*D[2];
+   const c=n.clear,p=y*W+x;
+   if(depth>zbuf[p] && u>=c[0]&&u<=c[2]&&z>=c[1]&&z<=c[3]){index[p]=f;zbuf[p]=depth}
+  }
+ }
+ if(mode==='plan'){
+  ctx.font='600 '+Math.round(13*ratio)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const w of walls){
+   const p=[(x0+x1)/2,(y0+y1)/2,m.floor];p[w.axis]=w.offset;
+   const [x,y]=project(p);
+   const a=x+R[w.axis]*w.side*ratio*29,b=y-U[w.axis]*w.side*ratio*30;
+   ctx.fillStyle=w.stable?'#85e3c9':'#f5bc76';ctx.fillText(w.id,a,b);
+  }
+ }
+ picking=index;ids=faces;
+}
+function redraw(fast=false){
+ cancelAnimationFrame(pending);clearTimeout(after);
+ pending=requestAnimationFrame(()=>render(fast));
+ if(fast)after=setTimeout(()=>redraw(),130);
+}
+function element(tag,text,host,cls=''){
+ const node=document.createElement(tag);node.textContent=text;node.className=cls;host.append(node);return node;
+}
+function stat(host,label,value){
+ const row=element('div',label,host,'stat');element('b',value,row);return row;
+}
+function button(host,title,action){
+ const b=element('button',title,el(host));b.onclick=action;return b;
+}
+const modes=new Map();
+for(const [id,title] of [['orbit','Cutaway'],['opposite','Reverse'],['plan','Plan'],['study','Ceiling study']])
+ modes.set(id,button('modes',title,()=>go(id)));
+for(const w of walls)modes.set(w.id,button('layers',w.id,()=>go(w.id)));
+const pick=el('pick');
+pick.add(new Option('Model overview',''));
+for(const w of walls){
+ pick.add(new Option(w.id+'   /   Wall',w.id));
+ for(const n of parts.filter(n=>n.wall===w.id))pick.add(new Option(w.id+'   /   '+name(n)+'  ·  '+n.id,n.id));
+}
+pick.onchange=()=>{
+ const n=byId.get(pick.value);
+ if(n && (mode==='study'||!visible(n,camera(yaw,pitch)[2]))){
+  if(n.depth)el('features').checked=true;
+  go(n.wall);
+ }
+ inspect(n);
+};
+function inspect(n){
+ selected=n||null;pick.value=n?.id||'';
+ const info=el('info');info.replaceChildren();
+ const studyMode=mode==='study';
+ el('vote').value=votes[n?.id||mode]||'';
+ if(studyMode){
+  stat(info,'Profile','Illustrative only');
+  stat(info,'Outer band',percent(study.profile.rim_fraction)+' of short span');
+  stat(info,'Open band',percent(study.profile.gap_fraction)+' of short span');
+  element('p','View from below. The exposed band separates the parallel inner panel from the perimeter. This default profile is excluded from the room.',info);
+ }else if(!n){
+  stat(info,'Reference span',num(width)+' × '+num(length));
+  stat(info,'Reference height',num(H));
+  stat(info,'Estimated features',parts.length);
+  stat(info,'Provisional features',parts.filter(p=>p.status==='provisional').length);
+  element('p','Wall thickness and frame sections are illustrative. Openings remain empty. Select a surface or a frame to inspect its evidence.',info);
+ }else{
+  stat(info,'Status',n.status);
+  if(n.rect)stat(info,'Width × height',num(n.rect[2]-n.rect[0])+' × '+num(n.rect[3]-n.rect[1]));
+  if(n.kind==='wall'){
+   stat(info,'Position',n.stable?'Repeats in subsets':'Unstable');
+   for(const f of parts.filter(p=>p.wall===n.id))stat(info,name(f),f.id);
+  }
+  if(n.tracks){
+   stat(info,'Attached to',n.parent);
+   if(n.depth)stat(info,'Visible face offset',num(n.depth[1],3));
+   stat(info,'Mask edge agreement',percent(n.score));
+   stat(info,'Withheld views',n.checked);
+   if(n.shift)stat(info,'Largest side shift',num(Math.max(...n.shift),3));
+   if(n.sources.outline)stat(info,'Outline source',n.sources.outline);
+   if(examples[n.id]){
+    const pics=examples[n.id],image=element('img','',info);
+    image.id='evidence';image.alt='Outline view for '+name(n);image.src=pics.fit;
+    image.tabIndex=0;image.role='button';
+    const help=element('small','Mint mask · blue fit. Select to see the original.',info);
+    let raw=false;
+    image.onclick=()=>{raw=!raw;image.src=raw?pics.photo:pics.fit;help.textContent=raw?'Original crop · select for overlay.':'Mint mask · blue fit. Select to see the original.'};
+    image.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();image.click()}};
+   }
+   if(n.flags.length)element('p',n.flags.map(s=>s.replaceAll('_',' ')).join(' · '),info,'amber');
+   if(n.kind==='window_area')element('p','One continuous estimate. The wider outline crosses the provisional wall end.',info);
+   if(n.kind==='shelving')element('p','Only the front extent is supported. Shelf depths and divisions remain unresolved.',info);
+  }
+ }
+ redraw();
+}
+function go(id){
+ mode=id;zoom=1;yaw=initial;pitch=.52;
+ if(id==='opposite')yaw+=Math.PI;
+ if(id==='plan'){yaw=-Math.PI/2;pitch=Math.PI/2}
+ if(id==='study'){yaw+=Math.PI;pitch=-.92}
+ const w=walls.find(n=>n.id===id);
+ if(w){yaw=w.axis===0?(w.side===1?Math.PI:0):(w.side===1?-Math.PI/2:Math.PI/2);pitch=0}
+ for(const [key,b] of modes)b.setAttribute('aria-pressed',key===id);
+ for(const k of ['features','tint'])el(k).disabled=id==='study';
+ el('cut').disabled=!!w||id==='study'||id==='plan';
+ if(!el('cut').disabled)el('cut').checked=true;
+ el('title').textContent=w?w.id+'   /   Inside elevation':({orbit:'Room cutaway',opposite:'Reverse cutaway',plan:'Overhead plan',study:'Ceiling underside'})[id];
+ element('span',w?(w.stable?'Repeated wall position':'Provisional wall position'):id==='study'?'Default illustration · isolated from the room':id==='plan'?'Section at 48% of reference height':'Orthographic projection · relative units',el('title'));
+ inspect(w);
+}
+canvas.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,a:yaw,p:pitch,moved:false};canvas.setPointerCapture(e.pointerId)};
+canvas.onpointermove=e=>{
+ if(!drag)return;
+ const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.moved && Math.hypot(dx,dy)<3)return;
+ drag.moved=true;
+ if(mode==='plan'||byId.has(mode)){mode='orbit';for(const [id,b] of modes)b.setAttribute('aria-pressed',id===mode);
+  el('cut').disabled=false;el('cut').checked=true;el('title').textContent='Room cutaway';inspect(null)}
+ yaw=drag.a-dx*.008;
+ pitch=mode==='study'?clamp(drag.p+dy*.006,-1.57,-.08):clamp(drag.p+dy*.006,.01,1.57);
+ redraw(true);
+};
+canvas.onpointerup=e=>{
+ if(!drag)return;
+ const box=canvas.getBoundingClientRect();
+ if(!drag.moved&&mode!=='study'){
+  const x=Math.floor((e.clientX-box.left)*canvas.width/box.width),y=Math.floor((e.clientY-box.top)*canvas.height/box.height);
+  const n=ids[picking[y*canvas.width+x]]?.target;
+  inspect(n?.kind==='floor'?null:n);
+ }
+ drag=null;redraw();
+};
+canvas.onpointercancel=()=>{drag=null;redraw()};
+function adjust(r){zoom=clamp(zoom*r,.55,3.8);redraw(true)}
+canvas.onwheel=e=>{e.preventDefault();adjust(Math.exp(-e.deltaY*.001))};
+el('plus').onclick=()=>adjust(1.17);el('minus').onclick=()=>adjust(1/1.17);
+el('reset').onclick=()=>go(mode);
+for(const k of ['features','cut','tint'])el(k).onchange=()=>redraw();
+el('count').textContent=walls.length+' walls  ·  '+m.checks.clear_openings+' openings  ·  '+parts.filter(n=>n.depth).length+' attachments';
+el('support').textContent='Provisional positions — '+(walls.filter(w=>!w.stable).map(w=>w.id).join(', ')||'none')+'. Wall ends and concealed corners remain unresolved.';
+stat(el('checks'),'Clear framed openings',m.checks.clear_openings);
+stat(el('checks'),'Solid pairs checked',m.checks.pairs_checked);
+stat(el('checks'),'Room intersections',m.checks.collisions).lastChild.className='mint';
+el('ceilingNote').textContent=study.conflicts.length?'Ceiling study only. The default tray intersects '+study.conflicts.map(k=>name(byId.get(k)).toLowerCase()+' '+k).join(', ')+'.':'The default ceiling study is illustrative only.';
+for(const message of m.assumptions)element('p',message,el('notes'));
+element('p','Survey scale is unavailable. Edge scores compare projections with withheld masks. Shape and class remain provisional.',el('notes'));
+for(const row of deferred)element('p','Deferred '+row.tracks.join(' + ')+' · '+row.reason.replaceAll('_',' '),el('notes'));
+el('vote').onchange=()=>{const key=selected?.id||mode;if(el('vote').value)votes[key]=el('vote').value;else delete votes[key]};
+el('save').onclick=()=>{
+ const data={schema_version:'try4.construction_qa.1',evaluation_only:true,source:digest,answers:votes};
+ const a=document.createElement('a');a.download='construction_qa.json';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+new ResizeObserver(()=>redraw()).observe(el('scene'));
+go(modes.has(location.hash.slice(1))?location.hash.slice(1):'orbit');
+</script></body></html>
