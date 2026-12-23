@@ -70,6 +70,8 @@ Step 9.1 is active as a reviewer-requested experiment within Step 9. Fit paramet
 
 - Step 9.1 tray — grouped predictions on 16 cameras matched both edges at 61 of 265 common stations versus 69 for the default. Outer and inner corner tests had seven and eight usable views respectively. Neither radius is resolved. Preserve the rounded default as a separate design study. All six targeted checks passed. No change to accepted geometry or export status.
 
+- Step 9.1 review — run `.venv-try4/bin/python -W error scripts/try4_architecture_review.py data/runs/room_001`. Open `output_try4/architecture_review.html` locally. Chrome exercised all six shelf views, 16 tray views, overlays, alternatives and review serialization. All 88 tests passed with existing synthetic camera warnings. The studies JSON reproduced exactly and all seven frozen Step 8 and Step 9 hashes passed. Retain shelf detail for review, defer physical placement and keep the rounded tray illustrative. Step 9 remains revise.
+
 ## Objective
 
 Build a deliberately small technical POC that proves this workflow:

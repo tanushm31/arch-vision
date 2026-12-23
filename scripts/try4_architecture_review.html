@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Assembly studies · Step 9.1</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f3f2;color:#192c34;font:15px/1.48 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{max-width:1430px;padding:26px 36px;margin:auto}header,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:20px}small,.tag,figcaption{font:600 11px/1.3 ui-monospace,monospace;letter-spacing:1.25px;text-transform:uppercase}
+small{color:#377164}h1,h2,p{margin:0}h1{font-size:33px;letter-spacing:-1.2px}h2{font-size:23px;letter-spacing:-.6px}
+.tag{background:#d6eee4;color:#14604d;padding:6px 9px;border-radius:5px}.amber{color:#89591b;background:#f6eace}
+.grid{display:grid;grid-template-columns:1fr 1.14fr;gap:19px}section,details{background:white;border:1px solid #d8dfdf;border-radius:15px;min-width:0;padding:20px}
+.tools{margin:13px 0;min-height:31px;gap:7px}button,select{font:inherit;font-size:13px;border:1px solid #cdd6d7;background:#fff;padding:6px 9px;border-radius:7px;color:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#234951;color:white;border-color:#234951}label{font-size:13px;cursor:pointer}input{accent-color:#256c64;vertical-align:middle}
+.duo{height:484px;display:grid;grid-template-columns:1fr 1fr;gap:8px}.stack{height:484px;display:grid;grid-template-rows:252px 224px;gap:8px}
+figure{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 60%,#485863,#1b2a36);margin:0;border-radius:9px;min-height:0;min-width:0;display:grid;place-items:center}
+figure:has(img) figcaption{background:#1b2a36cc;padding:4px;border-radius:3px}figcaption{position:absolute;top:12px;left:13px;color:#d7e6ec;pointer-events:none;font-size:10px}
+canvas{display:block;position:absolute;height:100%;width:100%;cursor:grab;touch-action:none}canvas:active{cursor:grabbing}
+.photo{position:relative;line-height:0;max-width:100%;max-height:100%}img{width:100%;display:block}.photo canvas{top:0;cursor:default;touch-action:auto}
+.metric{margin:14px 0 7px;display:flex;align-items:center;gap:19px;font-size:13px;color:#48606b}
+b{color:#203b44;font-size:23px;margin-right:5px;letter-spacing:-.6px}p,footer,details{color:#516570;font-size:14px}
+.caption{font-size:12px;color:#61737a;margin-top:8px}footer{margin:15px 2px}summary{cursor:pointer;font-weight:600}
+details{margin-top:12px}details p{margin-top:12px}table{width:100%;margin:12px 0;border-collapse:collapse}td,th{padding:5px;text-align:left;border-bottom:1px solid #dae1e3}
+@media(max-width:1060px){.grid{grid-template-columns:1fr}main{max-width:760px;padding:15px}}@media(max-width:560px){section{padding:12px}.duo{height:370px}.stack{height:390px;grid-template-rows:210px 172px}.metric{gap:8px}b{font-size:18px}details{overflow:auto}}
+</style>
+<main>
+<header><div><small>Try 4 &nbsp; / &nbsp; Step 9.1 &nbsp; / &nbsp; Camera checks</small><h1>Bookshelf &amp; false ceiling</h1></div>
+<div><p>Drag either model to rotate &nbsp; · &nbsp; Relative scale</p></div></header>
+<div class="grid">
+<section id="left">
+<div class="row"><h2>Bookshelf</h2><span class="tag">Fitted layout</span></div>
+<div class="row tools"><select id="sView" aria-label="Bookshelf photograph"></select><label><input id="sTrace" type="checkbox" checked> Predicted axes</label><button id="shell">Frame only</button></div>
+<div class="duo">
+<figure><div class="photo"><img id="sImg" alt="Rectified bookshelf"><canvas id="sMark"></canvas></div><figcaption>Rectified photo</figcaption></figure>
+<figure><canvas id="sCanvas"></canvas><figcaption>All views · 3D</figcaption></figure>
+</div>
+<p class="caption" id="sDetail"></p><div class="metric" id="sStats"></div><p id="sText"></p>
+</section>
+<section>
+<div class="row"><h2>False ceiling</h2><span class="tag amber" id="status">Design default</span></div>
+<div class="row tools"><select id="cView" aria-label="Ceiling photograph"></select><label><input id="cTrace" type="checkbox" checked> Overlay</label><button id="profile">Test fit</button><button id="sharp">Square corners</button></div>
+<div class="stack">
+<figure><canvas id="cCanvas"></canvas><figcaption>Underside · Blue shows exposed ceiling</figcaption></figure>
+<figure><div class="photo"><img id="cImg" alt="Original view cropped to ceiling"><canvas id="cMark"></canvas></div></figure>
+</div>
+<p class="caption" id="cDetail"></p><div class="metric" id="cStats"></div><p id="cText"></p>
+</section>
+</div>
+<footer><span id="warning"></span><span>Review only &nbsp; / &nbsp; Room model unchanged</span></footer>
+<details><summary>How the comparisons work &nbsp; · &nbsp; All camera results</summary>
+<p>Each photograph and its nearby poses were left out of the internal fit. The original envelope, wall planes and calibration are shared. Shelf scores measure local contrast along predicted axes after allowing small shifts and tilts. The control uses equally spaced axes of matching thickness and polarity. The photo overlay shows the prediction before that local search. The 3D model uses the combined fit.</p>
+<p>Ceiling scores count both straight borders matching oriented lines at common visible stations. Cyan marks the outer edge of the exposed band and amber the inner edge. The test fit uses the selected fold in both the render and overlay. The drop in the render is illustrative. Corner tests use a separate comparison against nearby image edges. Empty entries lack coverage.</p>
+<div id="scores"></div><p id="coverage"></p>
+<div class="row tools"><label>Bookshelf <select id="sReview"></select></label><label>Ceiling <select id="cReview"></select></label><button id="download">Save review JSON</button></div>
+</details></main>
+<script>
+const data=__STUDIES__, $=id=>document.getElementById(id)
+const pct=x=>x==null?'—':(100*x).toFixed(1)+'%', avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:null
+const available=data.shelving.filter(x=>x.assembly), c=data.ceiling
+const chosen=new URLSearchParams(location.hash.slice(1)).get('shelf')
+const s=available[Number(chosen)]||available[0]
+if(available.length>1){
+  const picker=document.createElement('select')
+  picker.setAttribute('aria-label','Shelf assembly')
+  available.forEach((item,i)=>picker.add(new Option(item.tracks.join(' + '),i)))
+  picker.selectedIndex=available.indexOf(s)
+  picker.onchange=()=>{location.hash='shelf='+picker.selectedIndex;location.reload()}
+  $('left').firstElementChild.append(picker)
+}
+const enabled=id=>$(id).getAttribute('aria-pressed')==='true'
+function ring(rect,r){
+  const [x,y,u,v]=rect,points=[]
+  for(const [i,[a,b]] of [[x+r,y+r],[u-r,y+r],[u-r,v-r],[x+r,v-r]].entries()){
+    for(let j=0;j<=20;j++){
+      const t=Math.PI*(1+(i+j/20)/2)
+      points.push([a+r*Math.cos(t),b+r*Math.sin(t)])
+    }
+  }
+  return points
+}
+function outlines(shape){
+  return ['band_outer','band_inner'].map(k=>{
+    const r=shape[k],span=Math.min(r[2]-r[0],r[3]-r[1])
+    return ring(r,enabled('sharp')?0:c.corners[k].radius_fraction*span)
+  })
+}
+function shelfMesh(){
+  const faces=[]
+  for(const p of s.assembly.pieces){
+    if(enabled('shell')&&['shelf','divider'].includes(p.kind))continue
+    const [x,y,z,u,v,w]=p.box
+    const a=[[x,y,z],[u,y,z],[u,v,z],[x,v,z]],b=a.map(([X,Y])=>[X,Y,w])
+    faces.push([a,[137,131,116]],[b,[248,237,211]])
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4
+      faces.push([[a[i],a[j],b[j],b[i]],[[247,233,198],[190,174,146],[210,194,166],[216,203,177]][i]])
+    }
+  }
+  return faces
+}
+const trayRow=()=>c.tests[$('cView').selectedIndex]
+const shape=()=>enabled('profile')?(trayRow().prediction||c.default):c.default
+function trayMesh(){
+  const t=shape(), [hole,island]=outlines(t), edge=ring(t.wall_box,0),faces=[]
+  const lower=p=>[...p,-c.drop],upper=p=>[...p,0]
+  function bridge(a,b,color){
+    for(let i=0;i<a.length;i++){
+      const j=(i+1)%a.length
+      faces.push([[a[i],a[j],b[j],b[i]],typeof color==='function'?color(i,j):color])
+    }
+  }
+  // The upper plane remains visible through the opening between the two solids.
+  const [x,y,u,v]=t.wall_box,center=[(x+u)/2,(y+v)/2]
+  const cap=edge.map(()=>center)
+  bridge(edge.map(upper),cap.map(upper),[85,157,188])
+  bridge(edge.map(lower),hole.map(lower),[237,232,214])
+  bridge(island.map(lower),cap.map(lower),[255,249,230])
+  for(const path of [edge,hole,island]){
+    bridge(path.map(upper),path.map(lower),(i,j)=>{
+      const dx=path[j][0]-path[i][0],dy=path[j][1]-path[i][1]
+      const k=159+(path===hole?-1:1)*(35*dy-17*dx)/(Math.hypot(dx,dy)||1)
+      return [k+8,k+3,k-8]
+    })
+  }
+  return faces
+}
+// Orthographic triangle rasterizer. A per-pixel depth buffer keeps thin dividers visible.
+function mount(id,mesh,yaw,pitch,below){
+  const el=$(id),ctx=el.getContext('2d')
+  function draw(){
+    const W=el.width=Math.round(el.clientWidth*2),H=el.height=Math.round(el.clientHeight*2)
+    if(!W||!H)return
+    const image=ctx.createImageData(W,H),z=new Float32Array(W*H).fill(-Infinity)
+    const co=Math.cos(yaw),si=Math.sin(yaw),u=Math.cos(pitch),v=Math.sin(pitch)
+    function project([x,y,h]){
+      const d=si*x-co*y
+      return [co*x+si*y,v*d-u*h,u*d+v*h]
+    }
+    const faces=mesh().map(([points,color])=>[points.map(project),color])
+    const all=faces.flatMap(f=>f[0]),xs=all.map(p=>p[0]),ys=all.map(p=>p[1])
+    const a=Math.min(...xs),b=Math.min(...ys),w=Math.max(...xs)-a,h=Math.max(...ys)-b
+    const k=Math.min(.9*W/w,(H-94)/h),ox=(W-k*w)/2-a*k,oy=(H-k*h)/2-b*k+22
+    function tri([x,y,d],[X,Y,D],[p,q,r],rgb){
+      const A=X-x,B=Y-y,C=p-x,E=q-y,det=A*E-B*C
+      if(Math.abs(det)<1e-7)return
+      for(let j=Math.max(0,Math.floor(Math.min(y,Y,q)));j<=Math.min(H-1,Math.ceil(Math.max(y,Y,q)));j++){
+        for(let i=Math.max(0,Math.floor(Math.min(x,X,p)));i<=Math.min(W-1,Math.ceil(Math.max(x,X,p)));i++){
+          const m=((i-x)*E-(j-y)*C)/det,n=((j-y)*A-(i-x)*B)/det
+          if(m<-.00001||n<-.00001||m+n>1.00001)continue
+          const t=j*W+i,depth=d+m*(D-d)+n*(r-d)
+          if(depth<z[t])continue
+          z[t]=depth
+          for(let l=0;l<3;l++)image.data[t*4+l]=rgb[l]*(1.035-.105*j/H)
+          image.data[t*4+3]=255
+        }
+      }
+    }
+    for(const [points,rgb] of faces){
+      const p=points.map(([x,y,d])=>[x*k+ox,y*k+oy,d])
+      for(let i=2;i<p.length;i++)tri(p[0],p[i-1],p[i],rgb)
+    }
+    ctx.putImageData(image,0,0)
+  }
+  let last
+  el.onpointerdown=e=>{el.setPointerCapture(e.pointerId);last=e}
+  el.onpointermove=e=>{
+    if(!last)return
+    yaw+=(e.clientX-last.clientX)*.009
+    pitch=Math.max(below?-1.57:-1.2,Math.min(below?-.18:1.2,pitch+(e.clientY-last.clientY)*.009))
+    last=e;draw()
+  }
+  el.onlostpointercapture=()=>last=null
+  new ResizeObserver(draw).observe(el)
+  draw()
+  return draw
+}
+function options(id,items,label){
+  items.forEach((row,i)=>$(id).add(new Option(label(row,i),i)))
+}
+function photo(prefix,url,paint){
+  const img=$(prefix+'Img'),el=$(prefix+'Mark')
+  img.onload=()=>{
+    const w=el.width=img.naturalWidth,h=el.height=img.naturalHeight
+    function size(){
+      const box=img.parentNode.parentNode
+      img.parentNode.style.width=Math.min(box.clientWidth,box.clientHeight*w/h)+'px'
+    }
+    size()
+    img.parentNode.resizer?.disconnect()
+    img.parentNode.resizer=new ResizeObserver(size)
+    img.parentNode.resizer.observe(img.parentNode.parentNode)
+    const ctx=el.getContext('2d')
+    if(!$(prefix+'Trace').checked)return
+    function path(points,color){
+      ctx.beginPath()
+      let start=true
+      for(const pt of points){
+        if(!pt){start=true;continue}
+        if(start)ctx.moveTo(...pt);else ctx.lineTo(...pt)
+        start=false
+      }
+      ctx.lineWidth=w*.005+1.6;ctx.strokeStyle='#002532a8';ctx.stroke()
+      ctx.lineWidth=w*.003+1;ctx.strokeStyle=color;ctx.stroke()
+    }
+    paint(path,w,h)
+  }
+  img.src=url
+}
+function toggle(id,refresh){
+  $(id).setAttribute('aria-pressed','false')
+  $(id).onclick=()=>{$(id).setAttribute('aria-pressed',String(!enabled(id)));refresh()}
+}
+const cyan='#59fff0',amber='#ffbf57'
+if(s){
+  options('sView',s.tests,t=>t.name)
+  const draw=mount('sCanvas',shelfMesh,.47,.18,false)
+  toggle('shell',draw)
+  function update(){
+    const i=$('sView').selectedIndex,t=s.tests[i]
+    photo('s',s.photos[i],(path,w,h)=>{
+      if(!t.prediction)return
+      const {horizontal,vertical}=t.prediction,cuts=[0,...horizontal.map(b=>b.at),1]
+      for(const b of horizontal)path([[0,h*b.at],[w,h*b.at]],cyan)
+      for(const b of vertical)b.bays.forEach((bay,k)=>{
+        if(bay.active)path([[w*b.at,h*cuts[k]],[w*b.at,h*cuts[k+1]]],amber)
+      })
+    })
+    $('sDetail').textContent='Selected photo   ·   Predicted '+pct(t.normalized)+'   /   Equal spacing '+pct(t.uniform)
+  }
+  $('sView').onchange=$('sTrace').onchange=update
+  update()
+  const scored=s.tests.filter(t=>t.status==='scored')
+  const mean=k=>pct(avg(scored.map(t=>t[k])))
+  $('sStats').innerHTML='<span><b>'+mean('normalized')+'</b> fitted</span><span><b>'+mean('uniform')+'</b> even spacing</span><span><b>'+scored.length+'</b> views</span>'
+  const axes=s.layout.vertical.map(b=>pct(b.at)).join(', ')
+  $('sText').textContent=s.layout.horizontal.length+' interior shelves. '+(axes?(s.layout.vertical.length===1?'One divider axis at ':'Divider axes at ')+axes+' of the width. ':'')+'Frame and depth are illustrative. Scores measure contrast along predicted board positions.'
+}else $('left').textContent='Insufficient recurring shelf evidence.'
+options('cView',c.tests,t=>t.name)
+$('cView').selectedIndex=c.tests.reduce((a,t,i)=>(t.matched?.eligible||0)>(c.tests[a].matched?.eligible||0)?i:a,0)
+const drawTray=mount('cCanvas',trayMesh,1.34,-.62,true)
+function ceiling(){
+  const t=trayRow(),f=shape(),P=t.camera,m=t.matched
+  drawTray()
+  $('status').textContent=enabled('profile')?'Held-out candidate':'Design default'
+  photo('c',t.photo,path=>{
+    for(const [i,row] of outlines(f).entries()){
+      const pixels=[]
+      for(let j=0;j<row.length;j++){
+        const a=row[j],b=row[(j+1)%row.length]
+        for(let k=0;k<32;k++){
+          const [x,y]=a.map((v,l)=>v+(b[l]-v)*k/32)
+          const [X,Y,Z]=P.map(([u,v,w,r])=>u*x+v*y+w*f.projection_z+r)
+          pixels.push(Z>.01?[X/Z,Y/Z]:null)
+        }
+      }
+      pixels.push(pixels[0])
+      path(pixels,[cyan,amber][i])
+    }
+  })
+  $('cDetail').textContent='Selected photo   ·   '+(m?.eligible?'Both edges match at '+m[enabled('profile')?'estimate':'default'][2]+' / '+m.eligible+' shared stations':'No shared stations')+'   ·   Rim '+pct(f.rim_fraction)+'   /   Gap '+pct(f.gap_fraction)
+}
+toggle('sharp',ceiling);toggle('profile',ceiling)
+$('cView').onchange=$('cTrace').onchange=ceiling
+ceiling()
+const n=c.matched.eligible,rate=k=>pct(n?c.matched[k][2]/n:null)
+$('cStats').innerHTML='<span><b>'+rate('estimate')+'</b> test fit</span><span><b>'+rate('default')+'</b> default</span><span><b>'+n+'</b> shared stations</span>'
+$('cText').textContent='Both tray edges must align at each station. '+(c.profile_source==='default'?'Rim and gap remain uncertain. ':'')+'The drop is illustrative. '+(Object.values(c.corners).every(k=>k.source==='default')?'Both corner radii remain unverified.':'Review corner evidence below.')
+$('warning').textContent=c.baseline_conflicts.length?'The baseline tray intersects existing geometry. These studies stay separate.':'These studies are shown separately.'
+function table(headers,rows){
+  const table=document.createElement('table')
+  for(const row of [headers,...rows]){
+    const tr=table.insertRow()
+    for(const val of row)tr.insertCell().textContent=val
+  }
+  $('scores').append(table)
+}
+table(['Photo','Shelf','Even','Shared','Fit hits','Default hits','Outer turns','Inner turns'],c.tests.map((t,i)=>{
+  const b=s?.tests.find(q=>q.name===t.name)
+  return [t.name,pct(b?.normalized),pct(b?.uniform),t.matched?.eligible,t.matched?.estimate[2],t.matched?.default[2],
+    ...Object.values(c.corners).map(k=>k.views.find(v=>v.name===t.name)?.corners.length||0)]
+}))
+table(['Gap boundary','Views','Fitted arc','Sharp','Default arc'],Object.values(c.corners).map((r,i)=>[i?'Inner':'Outer',r.scored,...['rounded','square','default'].map(k=>pct(r.means[k]))]))
+$('coverage').textContent='Unsupported cameras excluded — '+data.excluded.map(r=>r.name).join(', ')+'.'
+for(const id of ['sReview','cReview'])options(id,['Pending','Plausible','Revise','Unclear'],x=>x)
+$('download').onclick=()=>{
+  const record={schema_version:'try4.architecture.review.1',study_sha256:data.digest,evaluation_only:true,
+    tracks:s?.tracks,shelving:$('sReview').selectedOptions[0].text,ceiling:$('cReview').selectedOptions[0].text,
+    tray:enabled('profile')?'test':'default',sharp:enabled('sharp'),camera:trayRow().name}
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(record,null,2)],{type:'application/json'}))
+  a.download='architecture_feedback.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+</script></html>
