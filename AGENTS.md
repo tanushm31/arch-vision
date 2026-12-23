@@ -82,6 +82,8 @@ Step 9.3 is active within Step 9. Combine reviewed assemblies in a separate diag
 
 - Step 9.3 handoff — one development room only. Recorded the proposed multi-home evaluation split, alternatives and deployment gates in docs/decisions/try4_generalization.md. All 13 baseline digests and 97 tests passed. Combine reviewed details only in a diagnostic variant. Keep the shelf and tray conflict explicit.
 
+- Step 9.3 geometry — integrated_preview.json holds the combined review variant. The tray remains at its default height. Lowering the shelf cap by 4.0% of room height and shortening the sides clears it without moving interior levels. This is a display assumption. All 1,128 box pairs and four opening checks passed with no remaining tray clearance flags. Test the illustrative and fused shelf depths separately.
+
 ## Objective
 
 Build a deliberately small technical POC that proves this workflow:

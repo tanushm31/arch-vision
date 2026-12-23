@@ -415,3 +415,9 @@ Decision — retain the TV and cabinet studies for review. The matches test visi
 ### Step 9.3 · Generalization and integration handoff
 
 Reviewed the current sources and checked the construction, alignment, architecture and media checksum lists under `output_try4/checks/` with `shasum -a 256 -c`. All 13 matched and `.venv-try4/bin/python -m unittest discover -s tests` passed 97 tests with the known camera warnings. See `docs/decisions/try4_generalization.md`. The next experiment tests the four assemblies with shared cameras. It cannot establish performance on other homes.
+
+### Step 9.3 · Combined geometry
+
+Run `.venv-try4/bin/python -W error scripts/try4_integrate.py data/runs/room_001` and `.venv-try4/bin/python -W error -m unittest discover -s tests -p test_try4_integrate.py`. Verified the study contracts and source hashes and mapped local pieces to their supporting walls. Two synthetic tests passed for both wall axes and signs, cap clearance, unsafe top-bay rejection and rounded loop closure.
+
+The unchanged rounded tray interfered with the original shelving at the top by 0.1181 relative units, or 4.0% of the reference height. In this preview only, the cap meets the underside and the sides terminate there. All seven interior levels and divider placements remain fixed. The nominal shelf depth of 0.2955 differs sharply from the fused face offset of 0.0064. Keep that assumption visible. The cabinet uses the estimated face height and three observed seams. The surround and seams are surface marks. No unconfirmed seam, wardrobe or hidden parts were added. The box audit checked 48 solids, 1,128 pairs, contact and four openings. No overlap or conservative tray clearance risk remains. Tray polygons are checked separately by height. Decision — test against fixed cameras. Keep outside accepted construction.

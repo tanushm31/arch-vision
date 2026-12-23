@@ -1,0 +1,17 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "type":"object",
+  "required":["schema_version","decision","sources","units","floor","top","bounds","nodes","faces","details","adjustments","tray","audit","original_conflicts","clearance_risks"],
+  "properties":{
+    "schema_version":{"const":"try4.integrated.1"},
+    "decision":{"const":"review_only"},
+    "units":{"const":"relative"},
+    "sources":{"type":"object","required":["construction.json","architecture_studies.json","media_studies.json"],"additionalProperties":{"type":"string","pattern":"^[0-9a-f]{64}$"}},
+    "nodes":{"type":"array","minItems":1,"items":{"type":"object","required":["id","parent","boxes","kind"],"properties":{"boxes":{"type":"array","items":{"type":"array","minItems":6,"maxItems":6,"items":{"type":"number"}}}}}},
+    "faces":{"type":"array","items":{"type":"object","required":["wall","kind","points"],"properties":{"points":{"type":"array","minItems":3,"items":{"$ref":"#/$defs/point"}}}}},
+    "details":{"type":"object","additionalProperties":{"type":"object","required":["kind","parent","edges"],"properties":{"edges":{"type":"object","additionalProperties":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/point"}}}}}},
+    "tray":{"type":"object","required":["profile","radii","source"],"properties":{"source":{"const":"default"}}},
+    "audit":{"type":"object","required":["pairs_checked","collisions","clear_openings"],"properties":{"collisions":{"const":0}}}
+  },
+  "$defs":{"point":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number"}}}
+}
