@@ -20,7 +20,7 @@ input{accent-color:#4ce0bf}section .row{margin-bottom:12px}section p{margin-top:
 @media(max-width:950px){main{grid-template-columns:1fr}body{padding:10px}aside{order:2}}
 </style>
 <header><h1>05 &nbsp; / &nbsp; Wall and floor review</h1><nav id="tabs">
-<button data-mode="plan">Floor plan</button><button data-mode="elevations">Wall elevations</button><button data-mode="orbit">3D evidence</button>
+<button data-mode="plan">Floor plan</button><button data-mode="elevations">Wall elevations</button><button data-mode="orbit">3D estimate</button>
 <button data-mode="photo">Camera overlay</button></nav></header>
 <main><div><img id="plan" alt="Top-down floor and wall evidence with competing boundaries and unresolved corners">
 <section id="inspect" hidden>
@@ -28,7 +28,8 @@ input{accent-color:#4ce0bf}section .row{margin-bottom:12px}section p{margin-top:
 <button id="prev">Previous</button><button id="next">Next</button></div>
 <div class="row" id="orbit"><button id="reset">Reset view</button>
 <label>Zoom <input type="range" id="zoom" min="55" max="200" value="100"></label>
-<label><input type="checkbox" id="points" checked> Depth samples</label></div>
+<label><input type="checkbox" id="surfaces" checked> Estimated planes</label>
+<label><input type="checkbox" id="points"> Depth samples</label></div>
 <div class="row"><label><input type="checkbox" id="frame" checked> Envelope</label>
 <label><input type="checkbox" id="alt" checked> Competing planes</label></div>
 <canvas id="stage"></canvas><p id="caption"></p>
@@ -46,7 +47,7 @@ const el=id=>document.getElementById(id),ctx=el('stage').getContext('2d');
 const low=data.floor,high=data.ceiling_reference,env=data.envelope;
 const mid=env?env.vertices.reduce((s,p)=>s.map((a,i)=>a+p[i]/env.vertices.length),[0,0]):[0,0];
 const span=env?Math.hypot(...env.span):2*(high-low);
-let mode='plan',selected=null,yaw=.65,pitch=.63,photo=null,serial=0;
+let mode='plan',selected=null,yaw=-2.45,pitch=.57,photo=null,serial=0;
 const num=(x,n=2)=>x==null?'n/a':x.toFixed(n);
 el('plan').src=plan;
 el('summary').textContent=(env?env.span.map(x=>num(x)).join(' × ')+' relative units. ':'Incomplete perimeter. ')+data.junctions.filter(j=>j.status==='supported').length+' of '+data.junctions.length+' junctions have surface and line support.';
@@ -64,6 +65,15 @@ function wall(w){
  const item=document.createElement('span');item.textContent=value;info.appendChild(item)}
  d.appendChild(info);
  const p=document.createElement('p');p.textContent=w.beyond.length?'Floor continues beyond this candidate. Passage or misalignment unresolved.':'No repeated floor continuation detected.';d.appendChild(p);
+ const context=w.window_context;
+ if(context.views.length>=2){
+  const h=document.createElement('h3');h.textContent='Wall beside window areas';d.append(h);
+  const detail=document.createElement('p');detail.textContent=context.views.length+' cameras · median differs by '+num(Math.abs(context.delta),3)+' units. Range across views '+num(context.spread)+'. '+(context.status==='mixed'?'Mixed evidence.':'Consistent with the estimate.');d.append(detail)
+ }
+ const shifts=w.alternatives.map(a=>a.relative_shift).filter(Number.isFinite);
+ if(shifts.length){
+  const detail=document.createElement('p');detail.textContent='Largest alternative shift along this axis is '+(Math.max(...shifts)*100).toFixed(1)+'% of the room span. This is a local comparison.';d.append(detail)
+ }
  const b=document.createElement('button');b.textContent='View supporting photo';b.onclick=()=>{el('camera').value=sources.findIndex(s=>s.name===w.views[0]);switchMode('photo')};d.appendChild(b);
  if(mode==='plan'||mode==='elevations')switchMode('orbit');
  }
@@ -107,7 +117,27 @@ function draw(){
  ctx.setLineDash(dashed?[9,8]:[]);ctx.lineWidth=width;ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();
  }
  if(orbit){
- el('caption').textContent='Drag to orbit. Blue samples show the floor. Grey samples show vertical surfaces. This wireframe has no inferred solid faces.';
+ el('caption').textContent='Drag to rotate. Amber planes are tentative. Teal planes have repeatable positions. Near walls are cut away. The preview shows plane extents only. Openings and unseen structure are unresolved.';
+ if(el('surfaces').checked && env){
+  function fill(points,color){
+   ctx.beginPath();points.forEach((p,i)=>{const q=project(p);if(i===0)ctx.moveTo(...q);else ctx.lineTo(...q)});
+   ctx.closePath();ctx.fillStyle=color;ctx.fill()
+  }
+  fill(env.vertices.map(p=>[...p,low]),'#365064');
+  const bounds=[0,1].map(i=>Math.min(...env.vertices.map(p=>p[i])));
+  for(let k=0;k<2;k++){
+   for(let t=data.cell_size*2;t<env.span[k];t+=data.cell_size*2){
+    const a=[...bounds,low];a[k]+=t;const b=[...a];b[1-k]+=env.span[1-k];edge(a,b,'#466076',1)
+   }
+  }
+  for(const w of data.walls){
+   if(selected&&selected!==w)continue;
+   const near=[Math.sin(yaw),-Math.cos(yaw)][w.axis]*w.side>0;
+   if(!selected&&near)continue;
+   const color=w.stable?['#327e78','#326763']:['#986e3b','#805b35'];
+   fill([[...w.a,low],[...w.b,low],[...w.b,high],[...w.a,high]],color[w.axis]);
+  }
+ }
  if(el('points').checked)for(const s of sources)for(let i=0;i<2;i++){
  ctx.fillStyle=i?'#afc7d450':'#63abfa99';for(const p of s.cloud[i]){const [x,y]=project(p);ctx.fillRect(x,y,2.6,2.6)}}
  }else{
@@ -136,9 +166,9 @@ let drag;
 el('stage').onpointerdown=e=>{if(mode==='orbit'){drag=[e.clientX,e.clientY,yaw,pitch];e.target.setPointerCapture(e.pointerId)}};
 el('stage').onpointermove=e=>{if(drag){yaw=drag[2]+(e.clientX-drag[0])*.009;pitch=Math.min(1.57,Math.max(.02,drag[3]+(e.clientY-drag[1])*.008));draw()}};
 el('stage').onlostpointercapture=()=>drag=null;
-el('reset').onclick=()=>{yaw=.65;pitch=.63;el('zoom').value=100;draw()};
-for(const k of ['zoom','points','frame','alt'])el(k).oninput=draw;
+el('reset').onclick=()=>{yaw=-2.45;pitch=.57;el('zoom').value=100;draw()};
+for(const k of ['zoom','surfaces','points','frame','alt'])el(k).oninput=draw;
 el('camera').onchange=loadPhoto;
 for(const [id,d] of [['prev',-1],['next',1]])el(id).onclick=()=>{el('camera').value=(+el('camera').value+d+sources.length)%sources.length;loadPhoto()};
-wall(null);switchMode('plan')
+wall(null);switchMode(env?'orbit':'plan')
 </script></html>

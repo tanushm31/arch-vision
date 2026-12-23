@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
+from try4_wall_context import compare
 from try4_wall_visibility import combine, inspect, trace
 from try4_walls import (alternatives, continuation, levels, peaks,
                         reconstruct, runs, seam_lines)
@@ -98,6 +99,19 @@ class Walls(unittest.TestCase):
         votes = np.array([[[3,3,3,5,1,2,0,5]],[[1,3,5,5,1,1,0,0]]])
         np.testing.assert_array_equal(combine(votes),[[3,4,6,5,1,2,0,7]])
 
+    def test_window_context_is_a_cross_check_only(self):
+        views = fixture()
+        data = reconstruct(views)
+        original = [w["offset"] for w in data["walls"]]
+        for v,d in zip(views,[.99,1.01,.98,1.6]):
+            v["window_adjacent"] = [(0,np.tile([d,0,0],(40,1)))]
+        compare(views,data)
+        self.assertEqual(original,[w["offset"] for w in data["walls"]])
+        checks = [w["window_context"] for w in data["walls"] if w["window_context"]["views"]]
+        self.assertEqual(len(checks),1)
+        self.assertEqual(checks[0]["status"],"mixed")
+        self.assertAlmostEqual(checks[0]["median_offset"],1)
+
     def test_contract(self):
         try:
             import jsonschema
@@ -109,6 +123,7 @@ class Walls(unittest.TestCase):
                     sources={k:"a"*64 for k in schema["properties"]["sources"]["required"]},
                     origin=[0,0,0],basis_rows=np.eye(3).tolist(),excluded=[],limitations=["synthetic"],
                     **reconstruct(fixture()))
+        compare(fixture(),data)
         inspect(fixture(),data["walls"],data["floor"],data["ceiling_reference"],data["cell_size"])
         jsonschema.validate(data,schema)
         data["envelope"]["confirmed_closed"] = True

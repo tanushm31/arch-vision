@@ -4,7 +4,7 @@
   "required":["schema_version","decision","sources","units","basis_rows","origin","floor","ceiling_reference","cell_size","walls","junctions","envelope","views","excluded","folds","held_out","limitations"],
   "properties":{
     "schema_version":{"const":"try4.walls.1"},"decision":{"const":"review_required"},
-    "sources":{"type":"object","required":["camera_calibration.json","image_transforms.json","plane_candidates.json","segmentation_evidence.json"],"additionalProperties":{"type":"string","pattern":"^[0-9a-f]{64}$"}},
+    "sources":{"type":"object","required":["camera_calibration.json","image_transforms.json","plane_candidates.json","segmentation_evidence.json","consensus.json"],"additionalProperties":{"type":"string","pattern":"^[0-9a-f]{64}$"}},
     "units":{"type":"string"},"floor":{"type":"number"},"ceiling_reference":{"type":"number"},"cell_size":{"type":"number","exclusiveMinimum":0},
     "walls":{"type":"array","items":{"$ref":"#/$defs/wall"}},
     "junctions":{"type":"array","items":{"type":"object","required":["xy","adjacent","vertical_support","status"],"properties":{"xy":{"$ref":"#/$defs/xy"},"status":{"enum":["supported","unresolved"]}}}},
@@ -25,8 +25,10 @@
         "grid":{"type":"array","minItems":1,"items":{"type":"array","minItems":1,"items":{"type":"integer","minimum":0,"maximum":7}}},
         "counts":{"type":"object","additionalProperties":{"type":"integer","minimum":0}},
         "per_view":{"type":"array","items":{"type":"object","required":["name","nearer","other","wall","beyond"]}}}},
-    "wall":{"type":"object","required":["id","axis","side","offset","a","b","span","cells","repeated_fraction","views","line_views","alternatives","beyond","stable","spread","visibility"],
-      "properties":{"visibility":{"$ref":"#/$defs/visibility"},"id":{"type":"string","pattern":"^W[1-9][0-9]*$"},"axis":{"enum":[0,1]},"side":{"enum":[-1,1]},"offset":{"type":"number"},
+    "wall":{"type":"object","required":["id","axis","side","offset","a","b","span","cells","repeated_fraction","views","line_views","alternatives","beyond","stable","spread","visibility","window_context"],
+      "properties":{"window_context":{"type":"object","required":["views","status"],"properties":{
+          "status":{"enum":["consistent","mixed","insufficient"]},"views":{"type":"array","items":{"type":"object","required":["name","samples","offset"]}}}},
+        "visibility":{"$ref":"#/$defs/visibility"},"id":{"type":"string","pattern":"^W[1-9][0-9]*$"},"axis":{"enum":[0,1]},"side":{"enum":[-1,1]},"offset":{"type":"number"},
         "a":{"$ref":"#/$defs/xy"},"b":{"$ref":"#/$defs/xy"},"span":{"type":"number","exclusiveMinimum":0},
         "views":{"$ref":"#/$defs/names"},"line_views":{"$ref":"#/$defs/names"},"stable":{"type":"boolean"},"spread":{"type":["number","null"]},
         "repeated_fraction":{"type":"number","minimum":0,"maximum":1},

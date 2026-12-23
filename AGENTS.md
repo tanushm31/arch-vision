@@ -38,6 +38,8 @@ Step 5 of 10 is active. Step 4 development review permits diagnostic wall and fl
 
 - Step 5 visibility check — inspect the wall elevations in the same offline viewer. W1 has 40% conflicting elevation cells. A second offset improves agreement locally but lacks connecting return faces. W2 has only 1% repeated, uncontradicted wall surface support. Do not infer a recess, solid faces or closed footprint. Next investigate cross-camera depth drift before Step 6. All 38 tests passed and the four wall outputs reproduced byte-for-byte.
 
+- Step 5 rough preview — retain tentative planes in the cutaway. W1's local alternatives differ by 6.44% of the room span. On W2, seven camera medians on wall pixels outside window regions give a median 1.66% of the room width from the fitted position, with wide scatter. Treat this as a cross-check only. Never equate blind or glass depth with wall placement. All 39 tests passed. Geometric uncertainty remains explicit.
+
 ## Objective
 
 Build a deliberately small technical POC that proves this workflow:

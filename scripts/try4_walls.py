@@ -17,6 +17,8 @@ def measurements(room):
     out = room/"output_try4"
     validate(out,4)
     f = read(out/"plane_candidates.json")
+    from try4_wall_context import window_regions, adjacent_samples
+    windows = window_regions(out)
     cameras = read(out/"camera_calibration.json")["cameras"]
     masks = read(out/"segmentation_evidence.json")["images"]
     basis = np.array(f["basis_rows"])
@@ -63,11 +65,13 @@ def measurements(room):
         axes = np.full(len(p),-1,np.int8)
         for axis in (0,1):
             axes[vertical & (abs(n[:,axis])>.9)] = axis
+        nearby = adjacent_samples(out,[i for i in rec["items"] if i["kind"]=="Instance"],
+                                  sem.shape,windows[name],x,y,p,axes)
         img = cv.cvtColor(rgb,cv.COLOR_RGB2BGR)
         lines = cv.createLineSegmentDetector().detect(cv.cvtColor(img,cv.COLOR_BGR2GRAY))[0]
         lines = np.empty((0,2,2)) if lines is None else lines.reshape(-1,2,2)
         lines = lines[np.linalg.norm(lines[:,1]-lines[:,0],axis=1)>.025*min(sem.shape)]
-        views.append(dict(name=name,P=P,C=C,rays=(p,axes),img=img,lines=lines,wall=wall&~veto,floor=floor,
+        views.append(dict(name=name,P=P,C=C,rays=(p,axes),window_adjacent=nearby,img=img,lines=lines,wall=wall&~veto,floor=floor,
                           ceiling=ceiling,xy=p[vertical],normals=n[vertical],floor_xyz=p[horizontal&floor[y,x]],
                           ceiling_xyz=p[horizontal&ceiling[y,x]],vetoed=int((veto[y,x]&wall[y,x]).sum())))
     return views,f
@@ -425,7 +429,7 @@ def run(room):
     from try4_wall_review import render
     out = room/"output_try4"
     sources = {k:sha(out/k) for k in ("image_transforms.json","camera_calibration.json",
-                                     "plane_candidates.json","segmentation_evidence.json")}
+                                     "plane_candidates.json","segmentation_evidence.json","consensus.json")}
     views,frame = measurements(room)
     data = dict(schema_version="try4.walls.1",decision="review_required",sources=sources,
                 units="Relative. Recovered cameras, Step 3 local basis. No metric scale.",
@@ -436,6 +440,8 @@ def run(room):
                              "Plane evidence at any height does not establish a solid wall or door positions.",
                              "Shared recovered poses, orientation and masks. Fold scores are internal diagnostics."],
                 **reconstruct(views))
+    from try4_wall_context import compare
+    compare(views,data)
     from try4_wall_visibility import inspect
     inspect(views,data["walls"],data["floor"],data["ceiling_reference"],data["cell_size"])
     validate(data,read(Path(__file__).resolve().parents[1]/"src/schemas/try4_walls.schema.json"))
