@@ -27,7 +27,7 @@ Use data/runs/<run_id>/output_try4/ for all generated results. Historical inputs
 
 ### Try 4 execution checkpoint
 
-Step 7 of 10 is active. Open output_try4/fusion_review.html for the withheld projections. Resolve or explicitly defer the window extent and other disagreements before Step 8. Retain supported shared window hypotheses and defer unresolved storage. No Step 8 promotion without verification. Retain Step 5 walls as provisional association supports. Do not assume a closed footprint or use agreement with a wall alone to establish identity. Step 4 development review permits diagnostic wall and floor fitting only. Use learned masks with geometric checks. Keep review answers, inferred openings and the ceiling template out of wall placement. Never promote raw detections or the review page's default selection. See docs/verification/room_001_try4.md for commands and evidence.
+Step 8 of 10 is active. Construct preview geometry only from accepted Step 7 records in the verified construction handoff. Keep provisional openings explicit and uncertain storage deferred. Retain Step 5 walls as provisional association supports. Do not assume a closed footprint or use agreement with a wall alone to establish identity. Step 4 development review permits diagnostic wall and floor fitting only. Use learned masks with geometric checks. Keep review answers, inferred openings and the ceiling template out of wall placement. Never promote raw detections or the review page's default selection. See docs/verification/room_001_try4.md for commands and evidence.
 
 #### Try 4 findings log
 
@@ -51,6 +51,8 @@ Step 7 of 10 is active. Open output_try4/fusion_review.html for the withheld pro
 - Step 7 fusion — run `.venv-try4/bin/python scripts/try4_fuse.py data/runs/room_001`. Nine diagnostic wall-relative estimates cover ten tracks. Six other tracks and all 40 singletons stay out of fitting. The window is one continuous hypothesis. Its width varies substantially and the wide mask extends past the candidate corner. The wardrobe is deferred. Holding out nearby cameras together exposes optimistic scores from overlapping viewpoints. All 59 tests passed. Inspect projections before geometry. These findings do not supply parameters.
 
 - Step 7 visual review — run `.venv-try4/bin/python scripts/try4_fusion_review.py data/runs/room_001` after fusion. The screen and backing reach 100% and 98% median projected edge agreement with withheld masks. The wood door and shelving reach 78% and 77%. The continuous window scores 14% and the fitted extent cuts into a blind. A per-view depth alternative performed worse. Preserve both width hypotheses and defer the wardrobe. The full 60-test suite passed with existing camera warnings. Three outputs reproduced byte-for-byte. Decision — keep the review open and leave geometry unchanged.
+
+- Step 7 handoff — reviewer allows the provisional support and fused continuous window estimate for the Step 8 preview. Run `.venv-try4/bin/python scripts/try4_handoff.py data/runs/room_001 --provisional-openings`. Four supported and four provisional records pass. The monitor lacks reliable attachment evidence. The original 60 tests and three new gate checks passed. No accepted geometry for export.
 
 ## Objective
 
