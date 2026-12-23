@@ -49,3 +49,73 @@ class Handoff(unittest.TestCase):
         jsonschema.validate(gate, schema)
         with self.assertRaises(jsonschema.ValidationError):
             jsonschema.validate(dict(gate, purpose='accepted_geometry'), schema)
+
+
+from try4_construct import check, construct, frame, intersects, slab, subtract, validate
+
+
+class Construction(unittest.TestCase):
+    def test_stacked_openings_and_frame_clearance(self):
+        rect = [0, 0, 5, 5]
+        holes = [[1, 0, 3, 2], [1, 3, 4, 4]]
+        pieces = list(subtract(rect, holes))
+        self.assertEqual(sum((u-x)*(v-y) for x,y,u,v in pieces), 18)
+        self.assertFalse(any(intersects(p,h) for h in holes for p in pieces))
+        clear, jambs = frame(holes[0], True, 5)
+        self.assertEqual(clear[1], 0)
+        self.assertFalse(any(intersects(clear,j) for j in jambs))
+
+    def test_sides_face_inward(self):
+        for w in fixture()['walls']:
+            k = w['axis']
+            block = slab(w, [0, .5, 1, 2], 0, .25)
+            self.assertAlmostEqual((w['offset']-(block[k]+block[k+3])/2)*w['side'], .125)
+
+    def test_conflicts_fail_closed(self):
+        for other in [feature(rect=[1.9,0,3,2],name='second'),
+                      feature(kind='cabinet', rect=[1,1,3,2],offset=.2,name='second')]:
+            with self.assertRaises(ValueError):
+                construct(fixture(), [feature(), other])
+        with self.assertRaises(ValueError):
+            construct(fixture(), [feature(rect=[1,.2,2,2])])
+
+    def test_approved_only(self):
+        with self.assertRaises(ValueError):
+            construct(fixture(), [dict(feature(), approval='defer')])
+        with self.assertRaises(ValueError):
+            construct(fixture(), [dict(feature(), wall='unknown')])
+
+    def test_nested_layers_and_order(self):
+        screen = feature('display',[2,1,3,2],.2,'s')
+        board = feature('tv_backing',[1,.5,4,2.5],.1,'b')
+        model = construct(fixture(), [screen,board])
+        self.assertIn(['s','b'], model['checks']['contacts'])
+        with self.assertRaises(ValueError):
+            construct(fixture(), [screen,dict(board,offset=.21,surface=.21)])
+        with self.assertRaises(ValueError):
+            construct(fixture(), [screen])
+
+    def test_separate_ceiling_study(self):
+        model = construct(fixture(), [feature('shelving',[1,0,2,2.98],.1)])
+        self.assertEqual(model['ceiling_study']['conflicts'], ['test'])
+        self.assertEqual(model['checks']['collisions'], 0)
+
+    def test_provisional_window_is_one_void(self):
+        model = construct(fixture(), [dict(feature('window_area',[.3,1,4.5,2.5]), approval='provisional')])
+        self.assertEqual(model['checks']['clear_openings'], 1)
+        frames = [n for n in model['nodes'] if n['kind']=='frame']
+        self.assertEqual(len(frames[0]['boxes']), 4)
+        frames[0]['boxes'] = [[0.,0.,.1,.1,.1,.2]]
+        with self.assertRaises(ValueError):
+            check(model['nodes'],model['bounds'],0,3)
+
+    def test_preview_contract(self):
+        try:
+            import jsonschema
+        except ImportError:
+            self.skipTest('Install requirements-try4.txt')
+        model = construct(fixture(), [feature()])
+        model['sources'] = {k+'.json':'a'*64 for k in ['surface_fusion','wall_plan','construction_input']}
+        validate(model)
+        with self.assertRaises(jsonschema.ValidationError):
+            validate(dict(model, confirmed_closed=True))

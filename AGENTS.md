@@ -54,6 +54,8 @@ Step 8 of 10 is active. Construct preview geometry only from accepted Step 7 rec
 
 - Step 7 handoff — reviewer allows the provisional support and fused continuous window estimate for the Step 8 preview. Run `.venv-try4/bin/python scripts/try4_handoff.py data/runs/room_001 --provisional-openings`. Four supported and four provisional records pass. The monitor lacks reliable attachment evidence. The original 60 tests and three new gate checks passed. No accepted geometry for export.
 
+- Step 8 construction — run `.venv-try4/bin/python scripts/try4_construct.py data/runs/room_001` after the handoff. Eight approved previews yield 31 solids including four clear framed openings. All 465 solid pairs pass. Screen, backing and cabinet face offsets remain ordered. The optional ceiling default collides with the shelving and stays separate. A misplaced synthetic frame exposed a missing reveal check. Added section containment and complete coverage checks. All 71 tests passed. Inspect the resulting model before camera validation.
+
 ## Objective
 
 Build a deliberately small technical POC that proves this workflow:
