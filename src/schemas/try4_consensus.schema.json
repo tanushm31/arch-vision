@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["schema_version","decision","sources","summary","rows"],
+  "properties": {
+    "schema_version": {"const":"try4.consensus.1"},
+    "decision": {"const":"review_required"},
+    "sources": {
+      "type":"object",
+      "required":["image_transforms.json","camera_calibration.json","segmentation_evidence.json"],
+      "additionalProperties":{"type":"string","pattern":"^[0-9a-f]{64}$"}
+    },
+    "summary":{"type":"object","additionalProperties":{"type":"integer","minimum":0}},
+    "rows":{"type":"array","items":{"$ref":"#/$defs/row"}}
+  },
+  "$defs": {
+    "ratio":{"type":"number","minimum":0,"maximum":1},
+    "ids":{"type":"array","uniqueItems":true,"items":{"type":"integer","minimum":1}},
+    "scores":{"type":"object","additionalProperties":{"$ref":"#/$defs/ratio"}},
+    "vote":{
+      "type":"object","required":["name","ids","samples","scores","semantic"],
+      "properties":{
+        "name":{"type":"string","minLength":1},
+        "ids":{"$ref":"#/$defs/ids"},
+        "samples":{"type":"integer","minimum":0},
+        "scores":{"$ref":"#/$defs/scores"},
+        "semantic":{"$ref":"#/$defs/scores"},
+        "coverage":{"$ref":"#/$defs/ratio"},
+        "iou":{"$ref":"#/$defs/ratio"}
+      }
+    },
+    "row":{
+      "allOf":[{"$ref":"#/$defs/vote"}],
+      "required":["representative","labels","connected","others","hardware","result","reason"],
+      "properties":{
+        "representative":{"type":"integer","minimum":1},
+        "labels":{"type":"array","items":{"type":"string"},"minItems":1},
+        "connected":{"type":"boolean"},
+        "others":{"type":"array","items":{"allOf":[{"$ref":"#/$defs/vote"}],"required":["coverage","iou"]}},
+        "hardware":{"type":"object","additionalProperties":{
+          "type":"object","required":["local","remote"],
+          "properties":{"local":{"$ref":"#/$defs/ids"},"remote":{"$ref":"#/$defs/ids"}}
+        }},
+        "result":{"enum":["display","window_area","tv_backing","storage_likely","ceiling_only","door_area","unresolved","unsupported"]},
+        "reason":{"type":"string","minLength":1}
+      }
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["schema_version","decision"],
+  "properties": {
+    "schema_version": {"const":"try4.1"},
+    "decision": {"enum":["revise","proceed","review_required"]},
+    "input_hash":{"$ref":"#/$defs/hash"},
+    "transforms_hash":{"$ref":"#/$defs/hash"},
+    "calibration_hash":{"$ref":"#/$defs/hash"}
+  },
+  "$defs": {
+    "hash":{"type":"string","pattern":"^[a-f0-9]{64}$"},
+    "v3":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number"}},
+    "matrix":{"type":"array","minItems":3,"maxItems":3,"items":{"$ref":"#/$defs/v3"}},
+    "file":{"type":"object","required":["file","sha256"],"properties":{"file":{"type":"string","minLength":1},"sha256":{"$ref":"#/$defs/hash"}}}
+  },
+  "oneOf": [
+    {"required":["images","archive_hash","camera_hash"],"properties":{
+      "archive_hash":{"$ref":"#/$defs/hash"},"camera_hash":{"$ref":"#/$defs/hash"},
+      "images":{"type":"array","minItems":1,"items":{"type":"object","required":["name","source_wh","map_wh","transport_wh","source_hash","points_hash","transport_hash","original_to_map","map_to_original","valid"],
+        "properties":{"valid":{"type":"integer","minimum":1},"original_to_map":{"$ref":"#/$defs/matrix"},"map_to_original":{"$ref":"#/$defs/matrix"},"source_hash":{"$ref":"#/$defs/hash"},"transport_hash":{"$ref":"#/$defs/hash"},"points_hash":{"$ref":"#/$defs/hash"}}}}}},
+    {"required":["cameras","transforms_hash","frame"],"properties":{
+      "cameras":{"type":"array","minItems":1,"items":{"type":"object","required":["name","connected","K","rotation","center","correction","raw_center"],
+        "properties":{"connected":{"type":"boolean"},"K":{"$ref":"#/$defs/matrix"},"rotation":{"$ref":"#/$defs/matrix"},"center":{"$ref":"#/$defs/v3"},"correction":{"$ref":"#/$defs/matrix"},"raw_center":{"$ref":"#/$defs/v3"}}}}}},
+    {"required":["calibration_hash","origin","basis_rows","planes","splits","corners"],"properties":{
+      "origin":{"$ref":"#/$defs/v3"},"basis_rows":{"$ref":"#/$defs/matrix"},
+      "planes":{"type":"array","items":{"type":"object","required":["axis","side","offset","views","repeatable"],
+        "properties":{"axis":{"enum":[0,1,2]},"side":{"enum":[-1,1]},"offset":{"type":"number"},"repeatable":{"type":"boolean"}}}}}},
+    {"required":["images","input_hash","models","thresholds","artifacts"],"properties":{
+      "decision":{"const":"review_required"},
+      "images":{"type":"array","minItems":1,"items":{"type":"object","required":["name","connected","source_wh","transport_wh","items","no_evidence","semantic_map","confidence_map"],
+        "properties":{"semantic_map":{"$ref":"#/$defs/file"},"confidence_map":{"$ref":"#/$defs/file"},
+          "items":{"type":"array","items":{"type":"object","required":["kind","category","raw","pixels","role"],"properties":{
+            "pixels":{"type":"integer","minimum":0},"kind":{"enum":["Semantic","Instance"]},"role":{"enum":["exclude","unverified"]},"mask":{"$ref":"#/$defs/file"}},
+            "if":{"properties":{"kind":{"const":"Instance"}}},"then":{"required":["score","mask","mask_quality","box"]},"else":{"required":["index","mean_score"]}}}}}}}}
+  ]
+}

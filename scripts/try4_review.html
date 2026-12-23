@@ -1,0 +1,76 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Try 4 · Photo evidence</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e141b;color:#e5eaf2;font:15px/1.5 system-ui}
+header{background:#131d27;padding:18px 3vw;border-bottom:1px solid #314154}
+h1{margin:0;font-size:23px}small,p{color:#a9bed2;margin:4px 0 10px}nav,#tools{display:flex;gap:7px;flex-wrap:wrap}
+button,select{cursor:pointer;background:#202e3c;border:1px solid #405468;border-radius:7px;color:inherit;padding:7px 12px;font:inherit}
+button[aria-pressed=true]{background:#b9f2de;color:#0e2424;border-color:#b9f2de}button:hover{border-color:white}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin:18px 3vw}
+article{background:#15202b;border-radius:12px;padding:14px;min-width:0}h2{font-size:17px;margin:0}
+figure{position:relative;width:fit-content;max-width:100%;margin:10px auto}
+img{display:block;max-width:100%;max-height:62vh}figure img+img{position:absolute;inset:0;width:100%;height:100%}
+#tools{align-items:center;margin-top:10px}label{display:flex;align-items:center;gap:4px;cursor:pointer}
+input{accent-color:#91e3cb}.box{position:absolute;border:2px dashed}
+.details{font-size:13px;display:grid;gap:3px}#jump{min-width:12em}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+</style>
+<header><h1 id="title"></h1>
+<p id="help"></p><nav></nav>
+<div id="tools"><select id="jump" aria-label="Jump to photo"></select>
+<label><input id="sem" type="checkbox" checked>Semantic</label>
+<label><input id="inst" type="checkbox" checked>Instance</label>
+<label><input id="boxes" type="checkbox">Detector boxes</label>
+<label><input id="all" type="checkbox">All instances</label>
+<button id="bare">Hide overlays</button></div>
+<small id="status"></small></header><main></main>
+<script>
+const data=/*__REVIEW__*/null;
+if(!data){
+  document.querySelector('header').innerHTML='<h1>Try 4 · Photo review</h1><p>Opening the latest generated review…</p><a style="color:#b9f2de" href="../data/try4_latest.html">Open photo review</a>';
+  location.replace('../data/try4_latest.html');
+}else{
+const $=s=>document.querySelector(s);
+const make=(el,tag,text)=>{const t=document.createElement(tag);el.append(t);if(text!=null)t.textContent=text;return t};
+let group=Object.keys(data.groups)[0],bare=false;
+data.groups.Other=[];
+$('#title').textContent=data.title+'  /  Step 4 of 10';
+$('#help').textContent='Compare all full photos. Each layer can be switched off. Scores describe the semantic pixels or detector box. A missing mask is inconclusive.'+data.threshold;
+if(!data.threshold){$('#inst').checked=false;$('#inst').disabled=true;$('#boxes').disabled=true;$('#all').disabled=true}
+else{$('#sem').checked=false;$('#help').textContent+=' Initially showing the highest detector score per photo in this group. Tick extra rows for alternatives. Mixed labels are tentative.'}
+for(const key of Object.keys(data.groups)){const b=make($('nav'),'button',key);b.onclick=()=>{group=key;render()}}
+$('#jump').onchange=()=>document.getElementById('view'+$('#jump').value)?.scrollIntoView({block:'start'});
+for(const id of ['#sem','#inst','#boxes','#all'])$(id).onchange=render;
+$('#bare').onclick=()=>{bare=!bare;$('#bare').textContent=bare?'Show overlays':'Hide overlays';document.querySelectorAll('figure img+img,.box').forEach(e=>e.style.visibility=bare?'hidden':'visible')};
+function render(){
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(group===b.textContent));
+  const main=$('main'), jump=$('#jump');main.replaceChildren();jump.replaceChildren();make(jump,'option','Jump to photo').value='';
+  let count=0;
+  data.pages.forEach((p,i)=>{
+    const items=p.layers.filter(l=>l.topics.includes(group)&&(l.kind==='Semantic'?$('#sem'):$('#inst')).checked).sort((a,b)=>b.score-a.score);
+    const found=items.some(l=>l.area>0);count+=Number(found);
+    make(jump,'option',p.name+(found?' •':'')).value=i;
+    const article=make(main,'article');article.id='view'+i;
+    make(article,'h2',p.name+(p.connected?'':' · 2D only'));
+    make(article,'small',found?'Candidate evidence · unverified':'No visible mask in selected layers');
+    const f=make(article,'figure'),img=make(f,'img');img.src=p.photo;img.alt=p.name;
+    const details=make(article,'div');details.className='details';
+    for(const l of items){
+      const layer=make(f,'img');layer.src=l.data;layer.alt='';layer.style.visibility=bare?'hidden':'visible';
+      let box;
+      if(l.box&&$('#boxes').checked){
+        const [x,y,u,v]=l.box;box=make(f,'div');box.className='box';
+        Object.assign(box.style,{left:x*100+'%',top:y*100+'%',width:(u-x)*100+'%',height:(v-y)*100+'%',borderColor:l.color,visibility:layer.style.visibility});
+      }
+      const label=make(details,'label'),cb=make(label,'input');cb.type='checkbox';cb.checked=l.kind==='Semantic'||$('#all').checked||l.primary.includes(group);
+      cb.onchange=()=>{layer.style.display=cb.checked?'block':'none';if(box)box.style.display=layer.style.display};
+      cb.onchange();
+      const name=(l.ambiguous?'Mixed · ':'')+l.cat+(l.raw.trim()===l.cat?'':' ('+l.raw+')');
+      make(label,'span',(l.number?'#'+l.number+' ':'')+name+' · '+l.kind+' '+l.score+' · '+l.area+'% of image'+(l.quality==null?'':' · SAM '+l.quality.toFixed(2))+(l.similar?' · Similar to #'+l.similar:'')).style.color=l.color;
+    }
+  });
+  $('#status').textContent=count+' of '+data.pages.length+' photos have a visible candidate in this selection. All photos shown.';
+}
+render();
+}
+</script>

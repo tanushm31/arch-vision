@@ -1,0 +1,83 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Ceiling template review</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1320px;padding:3vw;background:#101921;color:#edf4f8;font:16px/1.55 system-ui}
+h1,h2{letter-spacing:-.035em;margin:.2em 0}p{max-width:86ch;color:#bacbd6}
+section,aside{padding:20px;border-radius:14px;background:#1b2833}main{display:grid;grid-template-columns: minmax(270px,1fr) 2.4fr;gap:18px;margin:24px 0}
+label{display:block;margin:18px 0}select,button{color:inherit;background:#273b49;border:1px solid #587184;padding:10px;border-radius:8px;font:inherit}
+button{cursor:pointer}button[aria-pressed=true]{background:#e6f4fe;color:#0b2435}
+input[type=range]{width:100%;accent-color:#79c9ff}output{float:right}canvas{display:block;width:100%;margin:16px 0}
+small{color:#99bacc}#key span{display:inline-block;margin-right:20px}#key span:before{content:'';display:inline-block;width:14px;height:14px;background:var(--c);margin-right:8px}
+td,th{text-align:left;padding:8px 16px 8px 0;border-bottom:1px solid #384e60}
+@media(max-width:840px){main{display:flex;flex-direction:column}aside canvas{max-width:280px}body{font-size:14px}}
+</style>
+<small>STEP 4 &nbsp; / &nbsp; DEVELOPMENT REVIEW</small><h1>Ceiling template</h1>
+<p id="intro"></p><div id="key"><span style="--c:#1e975d">Perimeter tray</span><span style="--c:#1793e9">Exposed ceiling</span><span style="--c:#c75051">Inner panel</span></div>
+<main><aside>
+<button id="fallback">Default</button> <button id="estimate">Photo fit</button>
+<canvas id="plan" width="520"></canvas>
+<label>Perimeter width <output id="ro"></output><input type="range" id="rim" min="2" max="22"></label>
+<label>Exposed gap <output id="go"></output><input type="range" id="gap" min="2" max="22"></label>
+<small>Both widths use the shorter wall span. Changes affect this preview only. Wall positions are provisional.</small>
+</aside><section>
+<select id="view" aria-label="Camera"></select> <button id="previous">Previous</button> <button id="next">Next</button>
+<canvas id="image"></canvas>
+<label>Overlay opacity <output id="oo"></output><input id="opacity" type="range" min="0" max="85" value="42"></label>
+<div id="metric"></div>
+<p>The overlay covers visible ceiling pixels in the upper photo crop. A paired sample needs two separate parallel image lines near the projected boundaries. Counts use the full view. Positions too close to distinguish are excluded.</p>
+</section></main>
+<h2>Held-out views</h2><div style="overflow:auto"><table><thead><tr><th>Test group</th><th>Fitted perimeter</th><th>Fitted gap</th><th>Paired / eligible, fit</th><th>Paired / eligible, default</th></tr></thead><tbody id="folds"></tbody></table></div>
+<p>Alternating photos are withheld from each fit. Calibration and plane references are shared. The projection level helps align the preview and does not measure construction depth. Corner shape, drop, fan attachments and unseen surfaces remain unknown.</p>
+<p id="excluded"></p>
+<script>
+const {report,views}=/*PAYLOAD*/;
+const el=id=>document.getElementById(id), pct=x=>Math.round(100*x)+'%',colors=['#1e975d','#1793e9','#c75051'];
+let mode=report.preview, loaded, request=0;
+el('intro').textContent=(mode==='default'?'Default selected. The photo fit did not pass all support and stability checks.':'Photo fit selected for review.')+' Both versions assume a rectangular tray. No geometry has been accepted.';
+el('excluded').textContent='Disconnected cameras excluded from the fit — '+(report.excluded.join(', ')||'none');
+views.forEach((v,i)=>el('view').add(new Option(v.name,i)));
+function count(s){return s.eligible?s.paired+' / '+s.eligible+' ('+pct(s.joint)+')':'No separable samples'}
+for(const f of report.held_out){
+ const row=el('folds').insertRow();
+ for(const value of [f.test_parity+1,pct(f.params[0]),pct(f.params[1]),count(f.fit),count(f.default)])row.insertCell().textContent=value;
+}
+function draw(){
+ const model=report.modes[mode],s=model.shape,[a,b,c,d]=s.wall_box,L=Math.min(c-a,d-b);
+ const r=+el('rim').value/100,g=+el('gap').value/100,t=+el('opacity').value/100;
+ const manual=Math.abs(r-s.rim_fraction)+Math.abs(g-s.gap_fraction)>1e-6;
+ el('ro').value=pct(r);el('go').value=pct(g);el('oo').value=pct(t);
+ const plan=el('plan'),ctx=plan.getContext('2d');plan.height=Math.round(plan.width*L/Math.max(c-a,d-b));
+ [0,r,r+g].forEach((v,i)=>{let m=v*plan.height;ctx.fillStyle=colors[i];ctx.fillRect(m,m,plan.width-2*m,plan.height-2*m)});
+ if(!loaded)return;
+ const {photo,mask,index}=loaded,canvas=el('image'),p=canvas.getContext('2d'),H=views[index].inverse[mode];
+ const w=canvas.width=photo.width,h=canvas.height=photo.height;
+ p.drawImage(mask,0,0);const m=p.getImageData(0,0,w,h).data;p.drawImage(photo,0,0);
+ const pic=p.getImageData(0,0,w,h),rgb=colors.map(v=>v.slice(1).match(/../g).map(x=>parseInt(x,16)));
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const k=4*(y*w+x);if(!m[k])continue;
+  const z=H[6]*x+H[7]*y+H[8];if(z<=0)continue;
+  const u=(H[0]*x+H[1]*y+H[2])/z,v=(H[3]*x+H[4]*y+H[5])/z;
+  const dist=Math.min(u-a,c-u,v-b,d-v)/L;if(dist<0)continue;
+  const col=rgb[dist<r?0:dist<r+g?1:2];
+  for(let j=0;j<3;j++)pic.data[k+j]=pic.data[k+j]*(1-t)+col[j]*t;
+ }
+ p.putImageData(pic,0,0);
+ el('metric').textContent=manual?'Manual preview · no measured score':'Paired edge support · '+count(model.per_view[index]);
+}
+function choose(key){
+ mode=key;const s=report.modes[key].shape;
+ el('rim').value=Math.round(s.rim_fraction*100);el('gap').value=Math.round(s.gap_fraction*100);
+ el('fallback').setAttribute('aria-pressed',key==='default');el('estimate').setAttribute('aria-pressed',key==='estimated');draw()
+}
+async function display(){
+ const index=+el('view').value,v=views[index],id=++request;
+ const photo=new Image(),mask=new Image();photo.src=v.photo;mask.src=v.mask;
+ await Promise.all([photo.decode(),mask.decode()]);if(id!==request)return;
+ loaded={photo,mask,index};draw()
+}
+el('fallback').onclick=()=>choose('default');el('estimate').onclick=()=>choose('estimated');
+for(const id of ['rim','gap','opacity'])el(id).oninput=draw;
+el('view').onchange=display;
+for(const [id,step] of [['previous',-1],['next',1]])el(id).onclick=()=>{el('view').value=(+el('view').value+step+views.length)%views.length;display()};
+choose(mode);display();
+</script></html>

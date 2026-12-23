@@ -1,0 +1,164 @@
+# Room 001 Try 4 validation
+
+All commands run at the repository root. Run python3 -m unittest discover -s tests -v for fixtures. Inputs are frozen. Generated files stay in data/runs/room_001/output_try4/.
+
+## Step 1 of 10 — pixel mapping
+
+Run `python3 scripts/try4_pixels.py data/runs/room_001`. Inspect pixel_review.html and image_transforms.json. All 18 working hashes matched. Minimum original to transport thumbnail correlation was 0.99998. Maximum transform round-trip error was below 1e-6 pixels. Direct inspection of all saved depth masks against raw arrays confirmed zero placeholders excluded. 3,425,993 valid samples, 229,015 rejected before semantic filtering. Three synthetic tests passed.
+
+Map grids are 392 by 518. The recovered landscape crop removes 149 resized pixels on each side. The fraction of depth-mask boundary pixels within two pixels of Canny edges rose from 0.643 to 0.899 and 0.412 to 0.919 on the landscape views. This checks crop plausibility only. The old processing revision was unavailable. Proceed to independent cross-view checks with estimated transforms. No depth is claimed outside the crop.
+
+## Step 2 of 10 — camera agreement
+
+Run `python3 scripts/try4_cameras.py data/runs/room_001`. Inspect correspondence_review.html and correspondence_report.json. The worst per-camera median ray fit was 1.38 map pixels. Only six views initially formed a connected group. After regularized pose correction the median of pair medians on reserved matches fell from 16.86 to 2.09 map pixels across 32 matchable pairs out of 153. Thirty pairs passed the span, calibration and error limits. Sixteen cameras connected. Exclude views 006 and 012 from plane voting. Keep every image for segmentation.
+
+The matches share the same patch selection and initial alignment. The 005–014 link has only three reserved matches and 11.17 px error, while 008–014 has five and 4.61 px. Visibility of the window in other views still needs testing. Five tests passed including synthetic pose recovery. The combined command succeeded and replaying refinement produced identical camera file bytes. Proceed only to provisional plane discovery. No claim of metric accuracy or reliable per-object alignment.
+
+## Step 3 of 10 — candidate planes
+
+Run `python3 scripts/try4_planes.py data/runs/room_001`. Inspect plane_review.html and plane_candidates.json. Six tests passed including rotated axes, single-view rejection and missing junctions. The fourth angular moment magnitude was 0.732. In alternating groups of eight cameras the largest axis difference from the combined frame was 1.53 degrees. The six strongest offsets repeated within three bins (0.138 relative units) in both groups using shared axes and camera bounds. These are diagnostics on a shared reconstruction.
+
+Visual check of plane_density.png shows competing surfaces along the right and lower edges. Only two of four candidate intersections had any same-view support for both adjacent planes nearby. No corners, footprint, ceiling profile or dimensions accepted. Proceed to full-frame segmentation to distinguish structural surfaces from occluders. Revisit the competing offsets during wall fitting.
+
+## Step 4 of 10 — partial outline review complete
+
+Steps 1–3 used system Python 3.14, NumPy 2.5.3 and OpenCV 5.0.0. Step 4 ran locally on CPU with Python 3.12 and PyTorch 2.8. No hosted inference. The model runner uses the complete uncropped transport frames. The original files retain their original resolution. Reproduce from the repository root with the following commands.
+
+```sh
+uv venv --python 3.12 .venv-try4
+uv pip install --python .venv-try4/bin/python -r requirements-try4.txt
+python3 scripts/try4_weights.py
+.venv-try4/bin/python scripts/try4_validate.py data/runs/room_001 --through 3
+.venv-try4/bin/python scripts/try4_segment.py data/runs/room_001 semantic --device cpu
+.venv-try4/bin/python scripts/try4_segment.py data/runs/room_001 detector --device cpu
+.venv-try4/bin/python scripts/try4_segment.py data/runs/room_001 mask --device cpu
+python3 scripts/try4_review.py data/runs/room_001
+.venv-try4/bin/python scripts/try4_validate.py data/runs/room_001
+python3 scripts/try4_checks.py data/runs/room_001 --compare image_013.jpg/doors image_015.jpg/doors image_014.jpg/window image_017.jpg/panel
+.venv-try4/bin/python -m unittest discover -s tests -v
+```
+
+The last comparison arguments select examples after inference. They have no effect on geometry, category assignment, thresholds, view ranking or model input. Review checks/comparison.jpg first. The four panels show door proposals with horizontally separated boxes, the widest window box and the highest-scoring panel proposal. See segmentation_review.html for all alternatives. It starts with the top box score per group and view. Use Semantic for pixel classes and All instances for additional candidates. A high detector score can correspond to the wrong object. A high SAM score can coincide with a wrong category.
+
+All four JSON contracts passed validation. Ten tests passed. The step 4 environment emitted NumPy matrix multiplication warnings during synthetic camera tests. The native geometry environment ran those checks without warnings. The SAM checkpoint declares a video architecture. The image model loaded with zero missing, unexpected or mismatched keys and recovered two synthetic rectangles of 6,390 and 6,299 pixels against 6,390 and 6,300 expected. Review generation verified hashes, class IDs, shapes, mask areas and one-to-one proposal coverage. The review script passed a Node DOM smoke test across all eight groups and 18 photos. Browser layout was not tested. Visual checks used the rendered contact sheets. The Try 3 viewer and model hashes were unchanged.
+
+### Findings
+
+- All 18 views have semantic maps, per-pixel winning scores and instance evidence. 416 per-view class layers and 632 nonempty SAM masks were recorded. The box threshold was 0.22 and the text threshold was 0.20. Among detector labels, 201 did not exactly match an expected category after normalization. The review groups mixed phrases by prompt vocabulary and preserves each raw string.
+- In a 256 by 256 comparison, 128 proposals overlapped a higher-ranked representative by at least 90% IoU, including 115 with differing label strings. This includes synonyms. Candidate counts do not measure accuracy. Both window and door groups have suggestions in all 18 views, including obvious false positives.
+- Photo 013 shows a good outer frame with a fragmented leaf and a false detection on a drawer. Photo 015 has separate visible door outlines. Occluded portions remain unknown. Photo 014 has a wide candidate over the blind assembly, partial glass and a competing wardrobe-as-door prediction. The visible surface cannot establish the full concealed aperture. Photo 017 isolates the smaller board around the TV and misses the larger backing. The same area also has a window label. The screen itself received overlapping window and television proposals in 017 and 018. The ceiling candidates merge levels and do not demonstrate tray depth.
+- **Initial decision — review required.** Preserve conflicting classes. Do not lift these masks into walls. During development check the visible extent of the window assembly against the actual opening and record unknown parts. Keep confirmed feedback as evaluation data only. Before accepting evidence, separate door leaves, frames, room openings, coverings and cabinet fronts. Test candidate boundaries against surrounding wall evidence, independent views and occlusion. Keep ceiling levels unresolved until supported by independent edges and depth. No new render or manual corrective geometry has been generated.
+
+### Development review of the four comparison panels
+
+The reviewer found the main visible outlines usable in 013, 015, 014 and 017. Minor deviations around wires are acceptable for this purpose. The reviewer confirms one continuous window opening behind the three blinds in 014. This is an evaluation target only. The review covers neither every proposal nor the precise concealed sill or jambs. Feedback is stored in `output_try4/checks/outline_review.json`. Keep it out of inference.
+
+I inspected the comparison sheet and checked the saved full-resolution masks against the semantic maps. In 014 the semantic model labels about 96% of the widest window mask as blinds. In 017 both the window and television proposals cover a region labeled about 73% television. In 018 both are about 94% fireplace. These are pixel fractions, not confidence or accuracy. A vote from the semantic baseline alone would be unreliable.
+
+Recheck from the repository root with the following diagnostic. The proposal numbers select evaluation examples only.
+
+```sh
+PYTHONPATH=scripts python3 - <<'PY'
+from pathlib import Path
+import numpy as np
+from try4_review import load_layer, read
+out = Path("data/runs/room_001/output_try4")
+examples = {"image_014.jpg":[17], "image_017.jpg":[2,11], "image_018.jpg":[1,10]}
+for row in read(out/"segmentation_evidence.json")["images"]:
+    shape = tuple(reversed(row["transport_wh"]))
+    labels = load_layer(out, row["semantic_map"], shape)
+    classes = {i["index"]:i["category"] for i in row["items"] if i["kind"]=="Semantic"}
+    instances = [i for i in row["items"] if i["kind"]=="Instance"]
+    for number in examples.get(row["name"], []):
+        item = instances[number-1]
+        counts = np.bincount(labels[load_layer(out,item["mask"],shape)>0])
+        print(row["name"], number, item["category"], classes[counts.argmax()], round(counts.max()/counts.sum(), 2))
+PY
+```
+
+**Decision — revise Step 4.** Retain visible contours for validation. Keep conflicting identities unresolved until other views and surrounding surface evidence support their architectural role. No geometry promoted.
+
+### Step 4 development validator — multi-view classification
+
+**Input and purpose.** Compare possible windows, doors and false ceilings to competing labels before any wall fitting. The validator reads verified transforms, camera calibration, the Step 4 evidence and masks, raw alignment points, valid depth, and frozen photos. It checks the four existing contracts. No feedback, QA selections, historical geometry or room-specific constants enter the rules. The camera frame is recovered and scale remains relative.
+
+**Run and inspect** from the repository root.
+
+```sh
+.venv-try4/bin/python -m unittest discover -s tests -v
+.venv-try4/bin/python -W error scripts/try4_consensus.py data/runs/room_001
+python3 scripts/try4_consensus_review.py data/runs/room_001 image_018.jpg/1 image_014.jpg/17 image_008.jpg/7 image_015.jpg/1
+```
+
+The last command selects review examples after inference using original proposal numbers. Open `output_try4/consensus_review.html` offline, or inspect `consensus_gallery.jpg` and `consensus_examples.jpg`. Gold marks the selected source mask. Cyan dots are projections, including points where target labels disagree. Cyan boxes compare hardware appearance only. `consensus.json` references one-based instance IDs from the segmentation evidence and stores votes, exclusions, sensitivity and input hashes. All results are diagnostic. Only unambiguous prompt families seed queries. Mixed phrases such as a doorway combined with a window do not seed a query alone. Other proposals remain in the upstream evidence.
+
+**Method.** Collapse near duplicates at 90% mask IoU on the review grid, keeping rival scores. Sample every other depth pixel along each axis and correct points using the recovered camera transform. Compare all ordered pairs of connected cameras. Require forward rays, valid depth in both views, depth disagreement within 6%, return error within eight map pixels, at least 80 samples and 80 distinct target pixels, and at least 18% of sampled valid source support. Target detector votes require 0.55 mask IoU on shared rays. Semantic fractions still describe shared pixels below this threshold. Shared rays do not validate a complete outline. Treat screen and backing separately by checking containment and low mask intersection. Withhold aperture topology and ceiling height changes.
+
+The fallback compares pairs of aligned elongated pulls in original photographs, requiring storage proposals in both views and reciprocal SIFT matches spaced along each pull. This is a style comparison. Individual pulls cannot be identified reliably. During development the initial minimum feature separation of 35% of pull height rejected all pairs. At 25% one pair of photos passed. This sensitivity and the conflicting depth make these storage flags tentative. All thresholds are development heuristics evaluated on this room. No independent generalization result.
+
+**Verification.** All 17 tests passed in the Step 4 environment. Existing synthetic camera tests still emitted numerical warnings. The validator itself ran with warnings treated as errors. Two runs produced byte-identical JSON, HTML and gallery. Node smoke testing matched all 138 cards and filter counts to JSON. No browser layout test. Checked camera attribution and inspected the gallery of all 53 class suggestions plus the four paired examples. The 138 groups include 212 proposals out of 632. They are repeated per-photo regions and can overlap. They do not measure object count or accuracy.
+
+| Candidate family | Multi-view result | Unresolved | Disconnected camera |
+| --- | --- | ---: | ---: |
+| 45 window | 17 window areas, 5 TV screens, 3 TV backings | 16 | 4 |
+| 70 door | 3 door areas, 7 likely storage | 47 | 13 |
+| 23 false ceiling | 18 generic ceiling areas, zero profiles | 3 | 2 |
+
+Of 53 suggestions, 35 retained their class after dropping any one other camera's vote while holding poses fixed. These include all 5 screens, 3 backings, 10 window areas, 2 door areas and 15 ceilings. All 7 storage flags rely on one pair. This is a sensitivity check on shared model outputs. It cannot detect systematic misclassification. Of 66 unresolved groups, 43 had conflicting or insufficient class evidence, 18 lacked another visible view and 5 had too few depth samples.
+
+**Visual findings and impact.** The five TV screen groups in 002, 003, 011, 017 and 018 agree visually. Their 20 directed mask comparisons on shared rays range from 0.922 to 0.987 IoU. The detector already scored television above window in all five, so this corroborates an existing alternative. In 018 the semantic baseline called 94.4% of valid sampled pixels fireplace. The smaller backing is distinguished in 011, 017 and 018. The full wall finish remains unknown.
+
+In 014 the wide window proposal has 2,066 of 8,325 valid samples corroborated geometrically in 007. Its best shared mask IoU is 0.381, so only semantic evidence supports the class there. The known continuous opening remains an evaluation answer only. The three door-area suggestions in 011 include fragments of the same doorway. Storage flags in 008 and 014 agree visually with tall shutters. Both principal outlines in 015 remain unresolved despite good alignment because door and storage votes conflict. Ceiling masks still cross levels.
+
+**Decision — revise Step 4.** Keep these class suggestions separate from architectural evidence. Before promotion, test jamb, hinge, handle and floor-transition evidence for passages and independently verify the extent of assemblies. No geometry, inferred apertures, or ceiling profiles were produced.
+
+### Step 4 development pass — rectangular outline hypotheses
+
+**Purpose and inputs.** Test whether ordinary geometric constraints explain partial masks without silently treating occluded areas as observations. Read the Step 4 consensus, verified photos, segmentation, calibrated cameras, raw points and repeatable Step 3 offsets. No feedback files, expected counts, named walls or room-specific positions enter the fitter. Grounding and segmentation are unchanged. All distances use recovered relative scale.
+
+**Run** from the repository root.
+
+```sh
+.venv-try4/bin/python -W error scripts/try4_outlines.py data/runs/room_001
+python3 scripts/try4_outline_review.py data/runs/room_001 image_014.jpg/17 image_015.jpg/16,1 image_013.jpg/1 image_009.jpg/3 image_017.jpg/c3 image_008.jpg/c3
+.venv-try4/bin/python -m unittest discover -s tests -v
+```
+
+The second command selects examples after fitting. See `output_try4/outline_review.html` for all proposed outlines, `outline_examples.jpg` for the evaluation sheet and `outline_hypotheses.json` for numeric evidence. The JSON Schema fixes the decision at review required. The output does not modify camera, segmentation, consensus or geometry files.
+
+**Method.** Select a provisional vertical plane by robust distance to points at the mask rim. Fit a rectangle in plane coordinates, keep the observed vertical extent and test a floor-based bottom for door hypotheses. Compare plane rectangles in different cameras before any local line adjustment. A repeated shape needs at least 60% intersection over union and a top difference within 6% of the floor-to-ceiling reference. The floor is a shared assumption, so overlap does not independently verify bottom edges. Keep different heights and competing masks. Project outlines into photos and refine against long lines at the mask boundary. Mint marks nearby parallel segments after masking known foreground categories. Door bases additionally require floor proximity. Amber dashes mark estimates. Blue marks interior line clusters covering at least half the rectified height. These could be blind edges. The two-dimensional corrections do not change the provisional world coordinates.
+
+For ceilings, intersect image lines inside semantic ceiling regions with trial horizontal planes. Seek nested rectangular alternatives with line support on each side. Score circular corners against sharp ones in the photos. Compare fan box tops to the projected regions as a weak diagnostic only. Fit lines independently on alternating connected-camera subsets and evaluate on the opposite subset using projected length near parallel image segments. Both use shared calibration and reference planes.
+
+**Verification.** The runner finished with warnings treated as errors. All 23 tests passed in the Step 4 environment, with the existing numerical warnings in earlier synthetic camera tests. New fixtures include variable divider counts, mismatched heights, perspective, foreground masking, missing ceiling support, circular arcs and a diagnostic-only contract. Reviewed the paired example sheet against the photos. There are 15 door hypotheses (11 repeating shapes) and 7 window hypotheses (2 repeating shapes) in 12 views. Four connected views yielded no eligible opening, two disconnected views abstained. Counts include repeated and partial proposals. Storage-likely candidates are excluded. No unique object count or accuracy estimate is implied.
+
+- Photos 009 and 013 show a plausible matching outer doorway frame at 81.6% overlap and estimated heights 77.5% and 77.4% of the reference gap. In 015, the left and right candidates measure 73.7% and 89.6%. In 016 they measure 73.5% and 89.6%. The outlines repeat, but the base of the taller candidate is mostly obscured. Floor proximity in 015 covers 23% of that base. A rectangle can also fit a storage front.
+- The wide proposal in 014 gives two divider candidates without a prescribed count. Its best plane overlap is 39% with 007. The narrower competing two-section proposal reaches 70%. This supports a possible three-section assembly and leaves the full aperture, blind identities, concealed sill and exact divisions unresolved. Some apparent line support along the bottom may come from the headboard.
+- The three full-data ceiling proposals are competing fits, not levels. The same outer candidate has 77% parallel line support in 017 and 16% in 008. One training subset found four alternatives with median held-out support about 13–21%. The other found none. No radius beat a sharp corner by the required margin in two views of the same corner. Fan box tops can land inside several alternatives and do not establish attachment or profile.
+
+**Decision — revise Step 4.** Keep the masks, observed boundaries and geometric guesses separate. Do not create openings or tray solids. More work is needed on occlusion, identifying door leaves versus storage, continuity between sections and resolving ceiling edge heights independently. Camera angles for additional capture remain deferred.
+
+### Step 4 — wall-relative ceiling template
+
+**Input and purpose.** The requested design family has a full perimeter, a strip of exposed ceiling and a parallel central panel. This is an explicit template assumption for a diagnostic preview. Dimensions come from a generic search or fallback. No image-specific placements, design proportions from the sketch or review answers enter the search. Inputs are the verified photos, learned ceiling regions, recovered cameras and candidate plane frame via the existing outline loader. The strongest repeatable offset on each side provides a tentative rectangular envelope. Its corners are unverified. Rooms without four repeatable directions cannot use this template as implemented.
+
+**Run and inspect** after the Step 4 consensus command.
+
+```sh
+.venv-try4/bin/python -W error scripts/try4_ceiling.py data/runs/room_001
+.venv-try4/bin/python -m unittest discover -s tests -v
+```
+
+Open `output_try4/ceiling_review.html` offline to switch presets, inspect the 16 supported camera crops or vary the two widths. Manual changes are local preview controls only. The plan rotates the longer span horizontally. See `ceiling_comparison.jpg` for selected high, middle and low paired support views and `ceiling_template.json` for all scores and the selected preview. The two unsupported cameras do not vote.
+
+**Method and impact.** Search 1,470 combinations of uniform perimeter (4–18% of short span), gap (3–16%) and shared projection drop (0–12% of reference height in two-point steps). Project both edges at corresponding cross sections. Measure distance to interior ceiling lines consistent with each vanishing direction. Require separation exceeding twice the 1.2% short-image-side tolerance along both projected normals. Score paired hits at 60% weight and each individual boundary at 20%, with a small-coverage penalty and equal camera weights. Lighting and moulding can give spurious support. No thickness is inferred.
+
+The configurable fallback uses 10% of the short span for each width and a projection plane 5% of the reference height below the top. These are design defaults. Use a fitted preview only when the alternating fits agree within three percentage points per parameter, both test groups show at least 25% paired hits and more than 0.02 score improvement, and each side has at least five paired hits per group. These are development heuristics. A preview never establishes tray presence or alters accepted architecture.
+
+**Results.** All-view search chose 5% perimeter, 12% exposed band, zero projection drop. The two training halves chose 9% / 8% and 5% / 10% respectively, both at the top reference. Their held-out paired hits were 74/204 (36.3%) and 57/198 (28.8%), versus 36/168 (21.4%) and 44/162 (27.2%) for the fallback. Eligible samples differ by projection. These are alignment statistics, not accuracy. One test side had only three paired hits and perimeter estimates differed by four points. Cameras and provisional planes are shared across groups. The full-data fit aligned well in 017 and missed the inner edge in 003. Neither version had separable samples in 014. Visual inspection also showed drift near the corner in 001.
+
+**Verification and decision — revise.** Keep the fallback selected as an approximation. Do not promote the fitted geometry. Square corners and a shared projection plane simplify the preview. Corner rounding, heights, fan attachment and actual exposed area remain uncertain. The offline page loaded in headless Chrome and the comparison sheet was visually checked. All six new tests and the runner passed with warnings treated as errors. All 29 tests passed in the Step 4 environment with existing warnings in earlier synthetic camera tests. No edits to the 3D render.
+
+### Step 4 development gate for wall fitting
+
+**Proceed to Step 5 for wall and floor evidence only.** The reviewer accepted the current ceiling approximation for now and requested wall reconstruction. The four source contracts validated and all 29 tests passed again, with the existing synthetic camera warnings. Use learned wall and floor regions as noisy measurements subject to depth, orientation, image-line and multi-camera checks. Other classes can exclude samples. Keep door, window, storage and ceiling hypotheses out of positive wall votes. No opening, tray, wall placement or physical scale accepted by this review.

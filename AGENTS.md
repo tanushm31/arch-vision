@@ -1,5 +1,39 @@
 # Home Renovation AI POC — Execution Guide
 
+**Try 4 is the active frozen reconstruction plan.** Its step numbers and gates below supersede historical plans and completion claims.
+
+## Try 4 — Wall-centric reconstruction from ordinary photos
+
+Recover editable, approximate architecture and durable attached assemblies from unordered RGB photos. Keep a separate appearance layer. No new capture, LiDAR, measured scale or human editing required for the experiment. Defer materials, quantities and design until geometry passes. Preserve uncertainty and report missing coverage. No room-specific coordinates, filenames, counts, named wall assignments, old model placements or user descriptions as inference inputs. Room 001 feedback is evaluation only.
+
+### Why Try 3 failed
+
+Try 3 failed the generalized geometry objective. Its gallery and export worked, but the current masks came from fixed bands, dark boxes and filename hints. Registration masks were packaged but unused. The alignment adapter lost crop transforms, camera intrinsics and validity masks. Finite checks retained zero placeholders. PCA followed point spread diagonally across the room. The fitter assigned openings to nearest box faces and reused scaled Try 2 placements for all eight interior features. Tracks never drove fitting. The TV and board coincided, and feature rendering disabled depth tests. Surface proximity against coarse bands could not verify projected boundaries. File existence and segmentation scores were mistaken for validation. See docs/decisions/try4_reset.md.
+
+### Frozen ten-step sequence
+
+1. Verify original and transport images. Recover pixel transforms and valid depth masks. Check crop boundaries, round trips and independent edge agreement.
+2. Recover camera calibration and test shared geometry using matched features in different photos. Flag unsupported views. Rerun alignment if the evidence is inadequate.
+3. Estimate vertical and dominant plane directions from surface normals. Inspect top-down support, floor, ceiling and candidate corners. Test on disjoint view subsets. Allow alternatives to a rectangular shell.
+4. Run real structural and instance segmentation on every full view. Evaluate Grounding DINO with SAM 2 and a semantic baseline. Preserve pixel masks, confidence, model provenance, explicit misses and exclusions. Development review of evidence before promotion.
+5. Refine connected wall segments and floor plan against planes, image lines and architectural masks. Separate clutter and occlusions. Validate junctions, recesses and unresolved boundaries.
+6. Associate instances across cameras via supporting planes, projected boundaries, feature matches and visibility. Test for wrong merges and missed identities.
+7. Rank views independently for outlines, depth and appearance. Fuse in surface coordinates. Preserve contradictions and uncertainty. Verify on alternate views.
+8. Construct hierarchical geometry with openings, frames, layered attachments and ceiling profiles. Check contact, containment, intersections and physical ordering. Consume accepted fused records only.
+9. Render geometry through source cameras and measure boundary errors against independent image evidence. Report visibility, coverage and failures per feature. Reject inconsistent models.
+10. Export versioned structured JSON and a neutral, depth-tested editable browser model. Verify offline inspection, references and known limitations. Validate generalization on another room before claiming it.
+
+Use data/runs/<run_id>/output_try4/ for all generated results. Historical inputs allowed for migration are the frozen manifest, original photos, transport images and raw alignment with camera metadata. Discard old semantic masks, tracks, shell and geometry priors. Explicitly label recovered calibration and scale assumptions. Use local deterministic checks first and portable Colab adapters when needed. For each step give the input, output, purpose, impact, verification and decision. Record runnable checks and a written verification result before advancing. Human review is internal development QA. Continue autonomously until genuine visual ambiguity or a required cloud action. No inferred hidden structure or promotion based solely on a file being present.
+
+### Try 4 execution checkpoint
+
+Step 5 of 10 is active. Step 4 development review permits diagnostic wall and floor fitting only. Use learned masks with geometric checks. Keep review answers, inferred openings and the ceiling template out of wall placement. Never promote raw detections or the review page's default selection. See docs/verification/room_001_try4.md for commands and evidence.
+
+#### Try 4 findings log
+
+- Steps 1–3 verified the pixel transforms and depth exclusions for 18 photos. Recovered calibration supports 16 views for geometry. Dominant plane directions repeat across subsets, but plane offsets and junctions still compete. Scale is relative.
+- Step 4 produced full-view learned masks. Cross-view evidence distinguishes the television from window proposals. Door and storage identities remain uncertain. Ceiling fits do not transfer reliably between view groups. The fallback is for illustration only. The four input contracts and 29 tests passed on resume, with numerical warnings in the existing synthetic camera tests. Proceed to diagnostic wall fitting.
+
 ## Objective
 
 Build a deliberately small technical POC that proves this workflow:
