@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object", "additionalProperties": false,
+  "required": ["schema_version","decision","sources","observations","tracks","pairs","singletons","possible_splits","assemblies","omitted","excluded"],
+  "properties": {
+    "schema_version": {"const":"try4.associations.1"},
+    "decision": {"const":"review_required"},
+    "sources": {
+      "type":"object", "required":["camera_initial.json","correspondence_report.json","camera_calibration.json","image_transforms.json","segmentation_evidence.json","consensus.json","outline_hypotheses.json","wall_plan.json"],
+      "additionalProperties":{"type":"string","pattern":"^[0-9a-f]{64}$"}
+    },
+    "observations": {"type":"array","items":{
+      "type":"object","required":["id","name","representative","ids","kind","decision","labels","samples","walls","semantic","outline"],
+      "properties":{
+        "id":{"$ref":"#/$defs/index"},"name":{"type":"string"},"kind":{"type":"string"},
+        "representative":{"type":"integer","minimum":1},"ids":{"$ref":"#/$defs/indices"},
+        "labels":{"type":"array","items":{"type":"string"}},"decision":{"type":["string","null"]},
+        "samples":{"type":"integer","minimum":1},"semantic":{"type":"object","additionalProperties":{"$ref":"#/$defs/fraction"}},
+        "walls":{"type":"object","additionalProperties":{"type":"object","required":["stable","rect"],
+          "properties":{"stable":{"type":"boolean"},"rect":{"type":"array","items":{"type":"number"},"minItems":4,"maxItems":4}}}},
+        "outline":{"type":["string","null"]}
+      }
+    }},
+    "tracks": {"type":"array","items":{
+      "type":"object","required":["id","kind","members","wall_votes","links","weak_edges","sift_links","bridges"],
+      "properties":{"id":{"type":"string"},"kind":{"type":"string"},"members":{"$ref":"#/$defs/indices","minItems":2},
+        "wall_votes":{"type":"object","additionalProperties":{"$ref":"#/$defs/index"}},
+        "bridges":{"$ref":"#/$defs/indices"},"links":{"type":"integer","minimum":1},
+        "weak_edges":{"$ref":"#/$defs/index"},"sift_links":{"$ref":"#/$defs/index"}}
+    }},
+    "pairs": {"type":"array","items":{
+      "type":"object","required":["a","b","forward","reverse","planes","sift","edge","reason","score","cue"],
+      "properties":{
+        "a":{"$ref":"#/$defs/index"},"b":{"$ref":"#/$defs/index"},"sift":{"$ref":"#/$defs/index"},
+        "forward":{"$ref":"#/$defs/direction"},"reverse":{"$ref":"#/$defs/direction"},
+        "planes":{"type":"object","additionalProperties":{"$ref":"#/$defs/fraction"}},
+        "edge":{"$ref":"#/$defs/fraction"},"score":{"$ref":"#/$defs/fraction"},
+        "cue":{"enum":[null,"overlap","opening_rim","corroborated_partial","local_features"]},
+        "reason":{"enum":["linked","visible_disagreement","incompatible_planes","weak_overlap","low_visibility","same_photo_collision","ambiguous_neighbor","contradictory_chain"]}
+      }
+    }},
+    "singletons":{"$ref":"#/$defs/indices"},
+    "possible_splits":{"type":"array","items":{"$ref":"#/$defs/indices","minItems":2,"maxItems":2}},
+    "assemblies":{"type":"array","items":{
+      "type":"object","required":["status","name","proposal","tracks","support","wall"],
+      "properties":{"status":{"const":"possible_shared_opening"},"name":{"type":"string"},"wall":{"type":"string"},
+        "proposal":{"type":"integer","minimum":1},"tracks":{"type":"array","items":{"type":"string"},"minItems":2,"maxItems":2,"uniqueItems":true},
+        "support":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":2}}}
+    }},
+    "omitted":{"type":"object","additionalProperties":{"type":"array","items":{"type":"object","required":["ids","reason"]}}},
+    "excluded":{"type":"array","items":{"type":"string"},"uniqueItems":true}
+  },
+  "$defs":{
+    "fraction":{"type":"number","minimum":0,"maximum":1},
+    "index":{"type":"integer","minimum":0},
+    "indices":{"type":"array","items":{"$ref":"#/$defs/index"},"uniqueItems":true},
+    "direction":{"type":"object","required":["visible","shared","coverage","iou","edge_samples","edge_hit"],
+      "properties":{"visible":{"$ref":"#/$defs/index"},"shared":{"$ref":"#/$defs/index"},
+        "coverage":{"$ref":"#/$defs/fraction"},"iou":{"$ref":"#/$defs/fraction"},
+        "edge_samples":{"$ref":"#/$defs/index"},"edge_hit":{"$ref":"#/$defs/index"}}}
+  }
+}

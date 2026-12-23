@@ -42,6 +42,8 @@ Step 6 of 10 is active. Retain Step 5 walls as provisional association supports.
 
 - Step 5 review — proceed to cross-camera association with all four estimated walls for this evaluation. Preserve competing offsets and unidentified surfaces. All 39 tests passed on resume. No feature identities or geometry accepted.
 
+- Step 6 association — run `.venv-try4/bin/python scripts/try4_associate.py data/runs/room_001`. The 16 connected views yielded 95 observations, 81 links and 16 provisional tracks covering 55 observations. Forty remain singletons. The 459 comparisons include 29 visible disagreements and 116 incompatible support pairs. No track includes two observations from one camera or a vetoed pair. Twelve potential splits warrant review. A wider window mask suggests a shared opening across two tracks without merging them. All 48 tests passed. Decision — inspect masks and missed associations before fusion. Never use these room results as priors.
+
 ## Objective
 
 Build a deliberately small technical POC that proves this workflow:

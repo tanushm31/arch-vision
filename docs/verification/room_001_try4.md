@@ -217,3 +217,21 @@ Cell support may come from points above an opening. No closure or solid-wall inf
 ### Step 5 development gate for association
 
 **Proceed to Step 6 for diagnostic association.** The reviewer asked to retain all four candidate walls. The 39 fixtures passed again on resume with existing synthetic camera warnings. The Step 5 plan remains provisional, including alternative offsets, gaps, unsupported corner closures and depth conflicts. Use wall support as a conditional cue for attachment, never as proof of object identity. No measured scale or feature placement accepted.
+
+### Step 6 — cross-camera identity candidates
+
+**Purpose and input.** Associate visible instances before selecting measurements. Retain the Step 5 candidate walls as finite, relative-scale supports, including unstable ones. Use the current transforms, valid raw depths, recovered camera calibration, supported Step 2 feature pairs, full learned masks, Step 4 consensus and outline hypotheses. The run checks the input contracts and source hashes. No feedback, photo assignments, old feature locations, ceiling templates or target count enters matching.
+
+```sh
+.venv-try4/bin/python -W error scripts/try4_associate.py data/runs/room_001
+.venv-try4/bin/python -W error -m unittest discover -s tests -p 'test_try4_associate.py'
+.venv-try4/bin/python -m unittest discover -s tests
+```
+
+**Method.** Retain one primary per highly nested same-family set, preferring a repeated outline. Keep suppressed proposal IDs. Require at least 60 sampled depth pixels. Match within candidate families across connected cameras. Use mutual projection with depth within 6% and return within eight map pixels. Record both directions, visible-mask IoU, contour hits within four map pixels per axis, common wall rectangle overlap, and supported SIFT correspondences inside both masks. These feature matches overlap the calibration data. They are corroboration only.
+
+The usual link needs at least 40 shared samples each way, at least 12% coverage, minimum IoU 0.48 and supporting contour, feature or plane evidence. Partial masks can link via local features. An opening rim can compensate for different mask fill with strong bilateral edges and plane agreement. A clipped mask can join via two mutually linked views with high overlap. Require reciprocal best matches and a score margin of 0.045 over competitors. Exclude incompatible planes, strong visible disagreement and duplicate cameras throughout each chain. Panel labels alone cannot establish a TV backing. A larger nested window outline spanning complementary tracks with a supported divider can suggest a shared assembly. Require at least two other camera rectangles per group with at least 70% of their area inside. Keep this separate from identity links and any geometry.
+
+**Verification and output.** The schema-checked `output_try4/associations.json` records 95 observations from 16 connected photos, 459 comparisons and 81 links. Of the links, 74 passed the standard overlap check, four used multiple corroborating views, two relied on local features and one on the opening rim. Twenty-eight links have at least three matched features. The other comparisons include 223 low-visibility pairs, 116 incompatible planes, 29 visible disagreements and ten weak overlaps. No track crosses an explicit veto or repeats a camera. There are 16 tracks covering 55 observations, 40 singletons and 12 possible splits. Counts refer to observations after filtering, not all objects or all detections. The split list highlights high plane overlap or partial mask agreement between disjoint groups. Six tracks have only two views. Deleting one observation from the link graph can fragment two more. This is a connectivity check on existing links, not independent accuracy validation.
+
+**Decision — review required.** All nine association fixtures and the room run passed with warnings treated as errors. The full 48-test suite passed with the previously recorded synthetic calibration warnings. Tests cover a near tie, duplicate-camera chain, conflicting chain, clipped mask rescue, different frame fill, missing visibility, label ambiguity, divider support, diagnostics and invalid promotions. No observations are accepted for fusion or geometry.
