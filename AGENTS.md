@@ -27,7 +27,7 @@ Use data/runs/<run_id>/output_try4/ for all generated results. Historical inputs
 
 ### Try 4 execution checkpoint
 
-Step 5 of 10 is active. Step 4 development review permits diagnostic wall and floor fitting only. Use learned masks with geometric checks. Keep review answers, inferred openings and the ceiling template out of wall placement. Never promote raw detections or the review page's default selection. See docs/verification/room_001_try4.md for commands and evidence.
+Step 6 of 10 is active. Retain Step 5 walls as provisional association supports. Do not assume a closed footprint or use agreement with a wall alone to establish identity. Step 4 development review permits diagnostic wall and floor fitting only. Use learned masks with geometric checks. Keep review answers, inferred openings and the ceiling template out of wall placement. Never promote raw detections or the review page's default selection. See docs/verification/room_001_try4.md for commands and evidence.
 
 #### Try 4 findings log
 
@@ -39,6 +39,8 @@ Step 5 of 10 is active. Step 4 development review permits diagnostic wall and fl
 - Step 5 visibility check — inspect the wall elevations in the same offline viewer. W1 has 40% conflicting elevation cells. A second offset improves agreement locally but lacks connecting return faces. W2 has only 1% repeated, uncontradicted wall surface support. Do not infer a recess, solid faces or closed footprint. Next investigate cross-camera depth drift before Step 6. All 38 tests passed and the four wall outputs reproduced byte-for-byte.
 
 - Step 5 rough preview — retain tentative planes in the cutaway. W1's local alternatives differ by 6.44% of the room span. On W2, seven camera medians on wall pixels outside window regions give a median 1.66% of the room width from the fitted position, with wide scatter. Treat this as a cross-check only. Never equate blind or glass depth with wall placement. All 39 tests passed. Geometric uncertainty remains explicit.
+
+- Step 5 review — proceed to cross-camera association with all four estimated walls for this evaluation. Preserve competing offsets and unidentified surfaces. All 39 tests passed on resume. No feature identities or geometry accepted.
 
 ## Objective
 
