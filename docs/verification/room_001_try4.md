@@ -429,3 +429,19 @@ Run `.venv-try4/bin/python -W error scripts/try4_integrated_alignment.py data/ru
 Median agreement over scored views, with missed edge stations counted as misses, was 58.0% for the shelf outline (7 views) and 89.2% for board centerlines. The corresponding shallow variant scores 92.6% and 92.5%. The single alternate camera is contradictory, with only 3% board agreement at the illustrative depth and 17% at the fused depth. The cabinet outline changes from 78.9% to 86.2% across eight views, though it worsens on some cameras. Cabinet seams score 91.6% across six views. The TV panel and screen retain 94.6% and 98.3% across seven views each. On two views outside fitting the backing scores only about 44–45%. Three scored backing seam views all contributed to fitting. The surround sides score 36.6%, below displaced controls. Reject their exact placement.
 
 The rounded tray scores 42.9% median single-edge agreement across 16 views. This metric differs from the simultaneous paired edge checks in Step 9.1. New detail records have no Step 8 counterparts. Image agreement is conditional on visibility, pose and shared fitting evidence. No whole-room accuracy is implied. Decision — revise. Keep the default ceiling illustrative, expose the failures and do not advance to Step 10.
+
+### Step 9.3 · Integrated review
+
+Run the following from the repository root with the verified studies present.
+
+```sh
+.venv-try4/bin/python -W error scripts/try4_integrate.py data/runs/room_001
+.venv-try4/bin/python -W error scripts/try4_integrated_review.py data/runs/room_001
+.venv-try4/bin/python -m unittest discover -s tests
+```
+
+The second command runs both fixed-camera checks and writes `integrated_review.html` and `integrated_cameras.jpg` under `output_try4/`. The offline review supports a cutaway from both sides, plan and underside views, two shelf depths, the Step 8 baseline, a camera blend, visibility-aware error overlays, feature filtering, weakest scored camera and local QA download. Opening camera selection prioritizes fitted feature coverage. The all-camera sheet follows manifest order.
+
+Inspected the cutaway, tray underside and camera pairs. Frontal photographs show the TV assembly well. Oblique views expose major errors, particularly the predicted extent of the surround and screen. The median backing agreement declines from 97.0% across fitting views to 44.3% in the two other views. Detail fit alone cannot establish reliable placement. The shelf cap adjustment keeps the seven interior levels, though the top gap is small. No movable furniture or appearance reconstruction is included.
+
+Chrome exercised all 48 combinations of model and camera, four orbit presets, overlay, filter, weakest case, expansion, blending and review serialization. All 101 tests passed. Older synthetic camera tests still emit numerical warnings. The integrated JSON results reproduced identically and all 13 earlier artifact checksums passed. The shared orbit helper now exposes camera orientation to the cutaway. No earlier generated viewer was overwritten. Decision — revise. Test camera and plane consistency before promoting this model or advancing to Step 10.

@@ -1,0 +1,237 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Room alignment · Step 9.3</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f3f1;color:#19303b;font:14px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{max-width:1640px;margin:auto;padding:24px 32px}header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+header{margin-bottom:18px}h1,h2,p{margin:0}h1{font-size:32px;letter-spacing:-1px}h2{font-size:18px;letter-spacing:-.4px}
+small,.label,figcaption{color:#24725e;font:600 11px/1.35 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.1px}
+.label{border-radius:7px;background:#fbedd6;color:#8c540d;padding:6px 10px}button,select{border-radius:7px;border:1px solid #cad6d4;background:white;color:#143741;padding:8px 11px;font:500 13px system-ui;cursor:pointer}
+button:hover,select:hover{border-color:#3a8077}button[aria-pressed=true]{color:white;background:#1e5453;border-color:#1e5453}
+.grid{display:grid;grid-template-columns:minmax(0,1.42fr) minmax(0,1fr);gap:16px;margin:15px 0}
+section,details,.stats{min-width:0;padding:16px;border-radius:14px;background:white;border:1px solid #d3dedb}
+figure{margin:12px 0 10px;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#485963,#172633);border-radius:9px;height:clamp(410px,50vh,640px)}
+canvas,img{position:absolute;inset:0;object-fit:contain;width:100%;height:100%;display:block}
+#room{cursor:grab;touch-action:none}#room:active{cursor:grabbing}
+figcaption{position:absolute;top:13px;left:14px;color:#cce0e6;pointer-events:none}
+.row>div,nav>div{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+p,footer,details{font-size:14px;color:#526670}.note{font-size:13px}
+#pair{display:flex;gap:3px}#pair>div{position:relative;flex:1;min-width:0}
+#pair figcaption{background:#132831d9;padding:4px 7px;color:white;border-radius:4px;top:8px;left:8px;font-size:10px}
+#blend{width:106px;accent-color:#1d635b}#wide .grid{grid-template-columns:1fr}
+[hidden]{display:none!important}.stats{display:grid;grid-template-columns:repeat(6,1fr);padding:15px 4px}
+.stats div{padding:0 16px;border-left:1px solid #dde5e2}.stats div:first-child{border-left:0}
+b{font-size:23px;letter-spacing:-.6px;display:block}.weak{color:#a65a20}
+footer{margin:12px 3px}details{margin-top:14px;overflow:auto}summary{cursor:pointer;font-weight:650}details p{margin:12px 0}
+table{border-collapse:collapse;text-align:left;width:100%;font-variant-numeric:tabular-nums}th,td{border-bottom:1px solid #dbe2df;padding:6px}
+#wide #pair{height:68vh}#wide #modelCard{display:none}#wide #sourceCard{grid-column:1/-1}
+#wide img,#wide #lines{object-fit:contain}
+#buttons{margin:0 auto}#why{color:#884816}#legend{font-size:13px}
+@media(max-width:1140px){main{padding:14px}.grid{grid-template-columns:1fr}.stats{grid-template-columns:repeat(3,1fr);row-gap:15px}figure{height:55vh}}
+@media(max-width:600px){.stats{grid-template-columns:1fr 1fr}main{padding:9px}section{padding:10px}#pair{height:330px}button,select{padding:6px;font-size:12px}#pair figcaption{font-size:8px;left:3px}#wide #pair{height:50vh}}
+</style>
+<main>
+<header><div><small>Try 4 &nbsp; / &nbsp; Step 9.3 &nbsp; / &nbsp; Relative scale</small><h1>Room reconstruction</h1></div>
+<div class="row"><span id="coverage"></span><span class="label">Review only · Revise</span></div></header>
+<nav><div id="variants"><button data-key="full">Combined room</button><button data-key="thin">Shallow shelf</button><button data-key="baseline">Step 8 baseline</button></div>
+<div><select id="filter" aria-label="Feature"></select><button id="weak" hidden>Weakest view</button><button id="expand">Expand photos</button></div></nav>
+<div class="grid">
+<section id="modelCard">
+<div class="row"><h2>3D cutaway</h2><div id="camera"><button data-key="main">Main</button><button data-key="reverse">Reverse</button><button data-key="below">Ceiling</button><button data-key="plan">Plan</button></div></div>
+<figure><canvas id="room"></canvas><figcaption id="tag"></figcaption></figure>
+<p class="note" id="caption"></p>
+</section>
+<section id="sourceCard">
+<div class="row"><h2>Camera check</h2><div><button id="prev" aria-label="Previous photograph">‹</button><select id="photo" aria-label="Photo"></select><button id="next" aria-label="Next photograph">›</button></div></div>
+<figure id="pair">
+<div><img id="picture" alt="Source photo"><img id="mix" alt="Projected model blend"><canvas id="lines"></canvas><figcaption>Photograph</figcaption></div>
+<div><img id="projection" alt="Projected room"><figcaption>Model</figcaption></div>
+</figure>
+<div class="row"><div><button id="edges">Edge errors</button><label>Blend <input id="blend" type="range" min="0" max="100" value="0"></label></div><span class="note" id="metric"></span></div>
+</section></div>
+<div class="stats" id="metrics"></div>
+<footer><span id="why"></span><span id="legend">Median visible edge agreement · 1% short-side tolerance</span></footer>
+<details id="measurements"><summary>Results by feature, source coverage and limitations</summary>
+<p>Green marks match a photo edge. Orange marks fall outside tolerance. Pink marks have no reliable edge. Hidden and cropped samples are excluded. The model has no movable furniture. The original photos are resized here for display. Measurements use original image pixels.</p>
+<table><thead><tr><th>Boundary</th><th>Step 8</th><th>Combined</th><th>Shallow</th><th>Scored views</th><th>Other views</th><th>Median error</th><th>Control gain</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table>
+<p>The opening photograph prioritizes coverage of fitted features. Select a boundary to inspect its weakest scored view. The last five columns describe the selected variant. Other views exclude photos used for fitting this feature, but share camera calibration and room planes. Errors use matched stations. Unmatched stations still lower agreement. Gain compares predictions against shifted controls on common samples. A dash means the comparison is unavailable.</p>
+<p id="assumptions"></p><p id="excluded"></p>
+<div class="row"><label>Selected view <select id="decision"><option>Unreviewed</option><option>Plausible</option><option>Revise</option><option>Unclear</option></select></label><button id="save">Save QA file</button></div>
+</details></main>
+<script>
+const data=__DATA__,$=id=>document.getElementById(id)
+__ORBIT__
+const {variants,bodies,images}=data
+const titles={tv_backing:'TV backing',display:'Screen',tv_backing_seams:'Backing seam',shelving:'Shelf outline',shelf_boards:'Shelf boards',
+ cabinet:'Cabinet',cabinet_seams:'Cabinet seams',surround_sides:'Surround sides',tray_edges:'Tray edges',door_candidate:'Doorway',window_area:'Window',floor_joint:'Floor joint',wall_joint:'Wall joint',wall_top:'Wall top'}
+const primary=['shelving','shelf_boards','tv_backing','cabinet','tray_edges','surround_sides']
+const show=n=>n==null?'—':(n*100).toFixed(1)+'%'
+const preset=location.hash.slice(1)
+let variant='full',mode=['below','reverse','plan'].includes(preset)?preset:'main',camera=0
+const ordered=[...variants.full.records].sort((a,b)=>(primary.includes(b.kind)?1:0)-(primary.includes(a.kind)?1:0))
+const record=(key,id)=>variants[key].records.find(r=>r.id===id)
+const walls=bodies.full.filter(n=>n.kind==='wall')
+const weights=[0,0]
+for(const w of walls)weights[w.axis]-=w.side*bodies.full.filter(n=>n.wall===w.id&&n.depth).length
+const angle=Math.atan2(Math.sign(weights[0])||1,-Math.sign(weights[1])||1)
+const nodes=()=>bodies[variant]
+const itemName=r=>titles[r.kind]+' · '+r.id
+function boxes(n,faces){
+  for(const b of n.boxes){
+    const [x,y,z,u,v,t]=b
+    const bottom=[[x,y,z],[u,y,z],[u,v,z],[x,v,z]],top=bottom.map(([a,c])=>[a,c,t])
+    const shade=f=>data.colors[n.kind].map(c=>f*c)
+    faces.push([bottom,shade(.66)],[top,shade(1.08)])
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4
+      faces.push([[bottom[i],bottom[j],top[j],top[i]],shade([.86,.93,1,.83][i])])
+    }
+  }
+}
+function mesh(yaw,pitch){
+  const D=[Math.sin(yaw),-Math.cos(yaw)]
+  const allowed=new Set(walls.filter(w=>mode==='plan'||w.side*D[w.axis]<.00001).map(w=>w.id))
+  const faces=[]
+  for(const n of nodes()){
+    if(n.kind==='floor'?mode==='below':!allowed.has(n.wall))continue
+    boxes(n,faces)
+  }
+  if(variant!=='baseline')for(const f of data.faces){
+    if(f.wall?!allowed.has(f.wall):mode!=='below')continue
+    const side=f.kind==='tray'&&f.points.some(p=>p[2]!==f.points[0][2])
+    // Small visual bias for coplanar surface annotations only.
+    const w=walls.find(w=>w.id===f.wall)
+    const points=f.points.map(p=>{
+      const q=p.slice()
+      if(w)q[w.axis]-=w.side*(f.kind==='stripe'?.0002:.0001)*data.height
+      return q
+    })
+    faces.push([points,data.colors[f.kind].map(c=>c*(side?.68:1))])
+  }
+  return faces
+}
+const draw=mount('room',mesh,angle,.45,false)
+function controls(id,current){
+  for(const b of $(id).children)b.setAttribute('aria-pressed',String(b.dataset.key===current))
+}
+function pose(){
+  controls('camera',mode)
+  draw.pose(mode==='plan'?0:angle+(mode==='reverse'?Math.PI:0),({plan:Math.PI/2,main:.43,reverse:.46,below:-.63})[mode],mode==='below')
+  $('tag').textContent=mode==='below'?'From below · Floor hidden':mode==='plan'?'Plan · Roof hidden':'Drag to rotate · Roof hidden'
+  $('caption').textContent=variant==='baseline'?'Original envelopes without the tray and internal details.':mode==='below'?'Blue shows the exposed ceiling between the two rounded trays.':variant==='thin'?'The shallow variant preserves the fused front plane. Actual board depth is unknown.':'Shelf depth is illustrative. Choose Ceiling to inspect the underside.'
+}
+function chooseView(){
+  const selected=$('filter').value
+  const ranked=variants[variant].views.map((v,i)=>{
+    const score=v.items.reduce((n,r)=>{
+      const kind=record(variant,r.id).kind
+      if(!r.scored)return n
+      if(selected)return n+(r.id===selected?r.visible:0)
+      return n+(['cabinet','tv_backing','shelving','display'].includes(kind)?Math.min(500,r.visible)+(r.used_in_fit?500:0):0)
+    },0)
+    return {i,score}
+  })
+  camera=ranked.sort((a,b)=>b.score-a.score)[0].i
+}
+function photo(){
+  const img=images[camera],view=variants[variant].views[camera]
+  $('decision').selectedIndex=0
+  $('photo').selectedIndex=camera
+  $('projection').src=$('mix').src=img[variant]
+  const chosen=$('filter').value
+  const entries=view.items.filter(r=>chosen?r.id===chosen:r.scored)
+  const valid=entries.filter(r=>r.scored)
+  $('metric').textContent=chosen?(valid.length?show(valid[0].agreement)+' · '+valid[0].visible+' samples'+(valid[0].used_in_fit===null?'':valid[0].used_in_fit?' · Fit view':' · Other view'):'Insufficient coverage'):valid.length+' boundaries scored'
+  const image=$('picture')
+  image.onload=()=>{
+    const el=$('lines'),ctx=el.getContext('2d')
+    el.width=image.naturalWidth;el.height=image.naturalHeight
+    for(const r of entries){
+      for(const {states,ends:[a,b]} of r.marks){
+        const x=(b[0]-a[0])/states.length,y=(b[1]-a[1])/states.length
+        for(let i=0;i<states.length;i++){
+          const state=+states[i]
+          if(state<2)continue
+          ctx.beginPath();ctx.moveTo(a[0]+i*x,a[1]+i*y);ctx.lineTo(a[0]+(i+1)*x,a[1]+(i+1)*y)
+          ctx.strokeStyle='#1428379f';ctx.lineWidth=7;ctx.stroke()
+          ctx.strokeStyle=['','','#ff538a','#ff9826','#3cffb7'][state];ctx.lineWidth=4;ctx.stroke()
+        }
+      }
+    }
+  }
+  image.src=img.photo
+}
+function refresh(){
+  controls('variants',variant)
+  const current=$('filter').value
+  $('filter').replaceChildren(new Option('All boundaries',''))
+  const rows=$('rows')
+  rows.replaceChildren()
+  for(const r of ordered){
+    const selected=record(variant,r.id)
+    if(selected)$('filter').add(new Option(itemName(r),r.id))
+    const tr=rows.insertRow(),s=selected?.overall
+    const med=key=>show(record(key,r.id)?.overall.median_agreement)
+    const alt=selected?.other
+    const more=alt?.scored?show(alt.median_agreement)+' ('+alt.scored+')':'—'
+    for(const val of [itemName(r),med('baseline'),med('full'),med('thin'),s?.scored??'—',more,
+        s?.median_error_px==null?'—':s.median_error_px+' px',show(s?.gain),selected?.result||'—']){
+      const cell=tr.insertCell();cell.textContent=val
+      if(val==='reject')cell.className='weak'
+    }
+  }
+  if(record(variant,current))$('filter').value=current
+  $('weak').hidden=!$('filter').value
+  const metrics=$('metrics')
+  metrics.replaceChildren()
+  for(const kind of primary){
+    const matching=variants[variant].records.filter(r=>r.kind===kind)
+    const s=matching.length===1?matching[0].overall:null
+    const box=document.createElement('div'),title=document.createElement('small'),value=document.createElement('b'),sub=document.createElement('p')
+    title.textContent=titles[kind];value.textContent=show(s?.median_agreement)
+    if(s?.median_agreement<.65)value.className='weak'
+    sub.textContent=s?s.scored+' scored views':matching.length>1?'See results table':'No baseline'
+    box.append(title,value,sub);metrics.append(box)
+  }
+  $('why').textContent=variant==='baseline'?'The baseline has no false ceiling.':data.risks.length?'Unresolved tray clearance.':'The default tray and surround edges remain uncertain.'
+  pose();photo()
+}
+for(const button of $('camera').children)button.onclick=()=>{mode=button.dataset.key;pose()}
+for(const button of $('variants').children)button.onclick=()=>{variant=button.dataset.key;refresh()}
+for(const img of images)$('photo').add(new Option(img.name))
+$('photo').onchange=()=>{camera=$('photo').selectedIndex;photo()}
+$('prev').onclick=()=>{camera=(camera+images.length-1)%images.length;photo()}
+$('next').onclick=()=>{camera=(camera+1)%images.length;photo()}
+$('filter').onchange=()=>{$('weak').hidden=!$('filter').value;chooseView();photo()}
+$('weak').onclick=()=>{
+  const id=$('filter').value
+  const candidates=variants[variant].views.map((v,i)=>({i,item:v.items.find(r=>r.id===id)})).filter(o=>o.item?.scored)
+  if(candidates.length){
+    camera=candidates.sort((a,b)=>a.item.agreement-b.item.agreement)[0].i
+    photo()
+  }
+}
+$('blend').oninput=()=>$('mix').style.opacity=$('blend').value/100
+$('blend').oninput()
+$('edges').onclick=()=>{
+  $('lines').hidden=!$('lines').hidden
+  $('edges').setAttribute('aria-pressed',String(!$('lines').hidden))
+  $('legend').textContent=$('lines').hidden?'Median visible edge agreement · 1% short-side tolerance':'Green matches · Orange displaced · Pink missing'
+}
+$('edges').click()
+$('expand').onclick=()=>{
+  const wide=!document.body.id
+  document.body.id=wide?'wide':''
+  $('expand').textContent=wide?'Show 3D room':'Expand photos'
+}
+$('coverage').textContent=images.length+' source cameras · '+data.excluded.length+' excluded'
+$('assumptions').textContent=data.adjustments.map(a=>'Shelf '+a.id+' uses an assumed depth. The upper cap is lowered by '+show(a.cap_lowered/data.height)+' of room height to fit below the default tray.').join(' ')+' Cabinet position is provisional. Screen depth comes from Step 8. The unverified extra cabinet seam is omitted. Colors and vertical repeats are illustrative.'
+$('excluded').textContent='Unsupported cameras — '+data.excluded.map(r=>r.name).join(', ')
+$('save').onclick=()=>{
+  const review={schema_version:'try4.integrated.review.1',study:data.digest,evaluation_only:true,
+    variant,view:images[camera].name,feature:$('filter').value,verdict:$('decision').value}
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(review,null,2)],{type:'application/json'}))
+  a.download='combined_feedback.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+chooseView();refresh()
+</script></html>

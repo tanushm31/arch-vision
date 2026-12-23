@@ -10,7 +10,7 @@ function mount(id,mesh,yaw,pitch,below){
       const d=si*x-co*y
       return [co*x+si*y,v*d-u*h,u*d+v*h]
     }
-    const faces=mesh().map(([points,color])=>[points.map(project),color])
+    const faces=mesh(yaw,pitch).map(([points,color])=>[points.map(project),color])
     const all=faces.flatMap(f=>f[0]),xs=all.map(p=>p[0]),ys=all.map(p=>p[1])
     const a=Math.min(...xs),b=Math.min(...ys),w=Math.max(...xs)-a,h=Math.max(...ys)-b
     const k=Math.min(.9*W/w,(H-94)/h),ox=(W-k*w)/2-a*k,oy=(H-k*h)/2-b*k+22
@@ -46,5 +46,6 @@ function mount(id,mesh,yaw,pitch,below){
   el.onlostpointercapture=()=>last=null
   new ResizeObserver(draw).observe(el)
   draw()
+  draw.pose=(a,p,underside=false)=>{yaw=a;pitch=p;below=underside;draw()}
   return draw
 }
