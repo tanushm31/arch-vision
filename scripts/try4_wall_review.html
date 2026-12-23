@@ -20,7 +20,7 @@ input{accent-color:#4ce0bf}section .row{margin-bottom:12px}section p{margin-top:
 @media(max-width:950px){main{grid-template-columns:1fr}body{padding:10px}aside{order:2}}
 </style>
 <header><h1>05 &nbsp; / &nbsp; Wall and floor review</h1><nav id="tabs">
-<button data-mode="plan">Floor plan</button><button data-mode="orbit">3D evidence</button>
+<button data-mode="plan">Floor plan</button><button data-mode="elevations">Wall elevations</button><button data-mode="orbit">3D evidence</button>
 <button data-mode="photo">Camera overlay</button></nav></header>
 <main><div><img id="plan" alt="Top-down floor and wall evidence with competing boundaries and unresolved corners">
 <section id="inspect" hidden>
@@ -41,7 +41,7 @@ input{accent-color:#4ce0bf}section .row{margin-bottom:12px}section p{margin-top:
 <h3>Reading the plan</h3><p>Each camera can vote once per wall patch. A stable position shifts by at most one sampling cell across four splits. Door identity, wall thickness and closed corners remain separate questions.</p>
 </aside></main>
 <script>
-const {data,plan,sources}=/*DATA*/;
+const {data,plan,elevations,sources}=/*DATA*/;
 const el=id=>document.getElementById(id),ctx=el('stage').getContext('2d');
 const low=data.floor,high=data.ceiling_reference,env=data.envelope;
 const mid=env?env.vertices.reduce((s,p)=>s.map((a,i)=>a+p[i]/env.vertices.length),[0,0]):[0,0];
@@ -60,12 +60,12 @@ function wall(w){
  if(!w){d.textContent='Select a wall to inspect its support in 3D or compare it with a source photo.'}
  else{
  const info=document.createElement('div');info.className='facts';
- for(const value of ['Candidate span',num(w.span),'Depth views',w.views.length,'Line views',w.line_views.length,'Repeated cells',Math.round(w.repeated_fraction*100)+'%','Split shift',num(w.spread,3),'Alternative runs',w.alternatives.length]){
+ for(const value of ['Candidate span',num(w.span),'Depth views',w.views.length,'Line views',w.line_views.length,'Repeated along span',Math.round(w.repeated_fraction*100)+'%','Repeated by area',Math.round(100*w.visibility.counts.repeated/w.visibility.grid.flat().length)+'%','Conflicting area',Math.round(100*w.visibility.counts.conflict/w.visibility.grid.flat().length)+'%','Split shift',num(w.spread,3),'Alternative runs',w.alternatives.length]){
  const item=document.createElement('span');item.textContent=value;info.appendChild(item)}
  d.appendChild(info);
  const p=document.createElement('p');p.textContent=w.beyond.length?'Floor continues beyond this candidate. Passage or misalignment unresolved.':'No repeated floor continuation detected.';d.appendChild(p);
  const b=document.createElement('button');b.textContent='View supporting photo';b.onclick=()=>{el('camera').value=sources.findIndex(s=>s.name===w.views[0]);switchMode('photo')};d.appendChild(b);
- if(mode==='plan')switchMode('orbit');
+ if(mode==='plan'||mode==='elevations')switchMode('orbit');
  }
  draw()
 }
@@ -74,7 +74,10 @@ for(const w of [null,...data.walls]){
 function switchMode(m){
  mode=m;
  for(const b of el('tabs').children)b.setAttribute('aria-pressed',m===b.dataset.mode);
- el('plan').hidden=m!=='plan';el('inspect').hidden=m==='plan';el('photos').hidden=m!=='photo';el('orbit').hidden=m!=='orbit';el('stage').className=m;
+ const flat=m==='plan'||m==='elevations';
+ el('plan').src=m==='elevations'?elevations:plan;
+ el('plan').alt=m==='elevations'?'Wall depth evidence by height and span':'Top-down plan and unresolved corners';
+ el('plan').hidden=!flat;el('inspect').hidden=flat;el('photos').hidden=m!=='photo';el('orbit').hidden=m!=='orbit';el('stage').className=m;
  if(m==='photo')loadPhoto();else draw()
 }
 for(const b of el('tabs').children)b.onclick=()=>switchMode(b.dataset.mode);
@@ -87,7 +90,7 @@ async function loadPhoto(){
  if(id===serial&&mode==='photo'){photo=im;draw()}
 }
 function draw(){
- if(mode==='plan'||(mode==='photo'&&!photo))return;
+ if(mode==='plan'||mode==='elevations'||(mode==='photo'&&!photo))return;
  const orbit=mode==='orbit',src=sources[+el('camera').value],canvas=el('stage');
  canvas.width=orbit?1100:photo.width;canvas.height=orbit?840:photo.height;
  const zoom=+el('zoom').value/100*900/span;

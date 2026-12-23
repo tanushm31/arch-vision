@@ -60,11 +60,14 @@ def measurements(room):
         clear = (confidence[y,x]>=.4*255)&~veto[y,x]
         horizontal = clear & (abs(n[:,2])>.9)
         vertical = clear & wall[y,x] & (abs(n[:,2])<.27)
+        axes = np.full(len(p),-1,np.int8)
+        for axis in (0,1):
+            axes[vertical & (abs(n[:,axis])>.9)] = axis
         img = cv.cvtColor(rgb,cv.COLOR_RGB2BGR)
         lines = cv.createLineSegmentDetector().detect(cv.cvtColor(img,cv.COLOR_BGR2GRAY))[0]
         lines = np.empty((0,2,2)) if lines is None else lines.reshape(-1,2,2)
         lines = lines[np.linalg.norm(lines[:,1]-lines[:,0],axis=1)>.025*min(sem.shape)]
-        views.append(dict(name=name,P=P,C=C,img=img,lines=lines,wall=wall&~veto,floor=floor,
+        views.append(dict(name=name,P=P,C=C,rays=(p,axes),img=img,lines=lines,wall=wall&~veto,floor=floor,
                           ceiling=ceiling,xy=p[vertical],normals=n[vertical],floor_xyz=p[horizontal&floor[y,x]],
                           ceiling_xyz=p[horizontal&ceiling[y,x]],vetoed=int((veto[y,x]&wall[y,x]).sum())))
     return views,f
@@ -433,6 +436,8 @@ def run(room):
                              "Plane evidence at any height does not establish a solid wall or door positions.",
                              "Shared recovered poses, orientation and masks. Fold scores are internal diagnostics."],
                 **reconstruct(views))
+    from try4_wall_visibility import inspect
+    inspect(views,data["walls"],data["floor"],data["ceiling_reference"],data["cell_size"])
     validate(data,read(Path(__file__).resolve().parents[1]/"src/schemas/try4_walls.schema.json"))
     save(out/"wall_plan.json",data)
     render(out,views,data)

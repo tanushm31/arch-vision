@@ -114,7 +114,8 @@ def image_uri(raw,mime):
 
 def render(out,views,data):
     plan(out,views,data)
-    payload = dict(data=data,plan=image_uri((out/"wall_plan.png").read_bytes(),"png"),sources=[])
+    elevations(out,data)
+    payload = dict(data=data,elevations=image_uri((out/"wall_elevations.png").read_bytes(),"png"),plan=image_uri((out/"wall_plan.png").read_bytes(),"png"),sources=[])
     for v in views:
         h,w = v["floor"].shape
         scale = min(1,900/max(w,h))
@@ -131,3 +132,35 @@ def render(out,views,data):
                                        P=(np.diag([scale,scale,1])@v["P"]).tolist()))
     page = Path(__file__).with_name("try4_wall_review.html").read_text()
     (out/"wall_review.html").write_text(page.replace("/*DATA*/",json.dumps(payload,allow_nan=False).replace("<",r"\u003c")))
+
+
+def elevations(out,data):
+    colors = ["#243848","#71554c","#5e798e","#36877f",MINT,BLUE,"#ef7597","#41426a"]
+    labels = ["Unseen","Nearer surface","Other surface at plane","One wall vote",
+              "Repeated wall","Deeper in 2+ views","Wall and deeper rays","One deeper vote"]
+    n = (len(data["walls"])+1)//2
+    page = Image.new("RGB",(1280,240+n*445),BG)
+    draw = ImageDraw.Draw(page)
+    def label(x,y,s,size=18,color=TEXT):
+        try:
+            font = ImageFont.truetype("/System/Library/Fonts/Supplemental/Arial.ttf",size)
+        except OSError:
+            font = ImageFont.load_default(size=size)
+        draw.text((x,y),s,fill=color,font=font,anchor="lm")
+    label(32,40,"Wall elevations   /   depth agreement",32)
+    label(32,84,"Top to bottom runs from upper reference to floor. Horizontal order follows increasing plan coordinates.",19,FAINT)
+    for i,(color,s) in enumerate(zip(colors,labels)):
+        x,y = 32+i%4*308,128+i//4*36
+        draw.rectangle([x,y-10,x+21,y+11],fill=color)
+        label(x+32,y,s)
+    for i,w in enumerate(data["walls"]):
+        x,y = 32+i%2*620,215+i//2*445
+        g = np.array(w["visibility"]["grid"])
+        size = min(575/g.shape[1],335/g.shape[0])
+        label(x,y,w["id"]+"    /    "+("Stable position" if w["stable"] else "Uncertain position"),22)
+        for (j,k),code in np.ndenumerate(g):
+            a,b = x+round(k*size),y+28+round(j*size)
+            draw.rectangle([a,b,max(a,x+round((k+1)*size)-2),max(b,y+28+round((j+1)*size)-2)],fill=colors[code])
+        label(x,y+388,f'{(g==4).mean():.0%} repeated wall support     /     {(g==6).mean():.0%} conflicting cells',18,FAINT)
+    label(32,page.height-29,"A deeper ray can indicate an opening, a different plane or camera drift. No openings are assigned.",18,FAINT)
+    page.save(out/"wall_elevations.png")

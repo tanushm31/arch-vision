@@ -36,6 +36,8 @@ Step 5 of 10 is active. Step 4 development review permits diagnostic wall and fl
 
 - Step 5 first fit — 16 connected cameras produce a provisional 4.59 × 5.40 relative envelope. W3 and W4 repeat under four held-out splits. W1 and W2 shift by 0.36 and 0.32 units. Only W3–W4 has shared adjacent surfaces and strong vertical support. Floor samples continue beyond W1. No return-face pair confirms a recess. Median held-out seam error is 21.8 transport pixels. All 36 tests passed. Run `.venv-try4/bin/python scripts/try4_walls.py data/runs/room_001` and inspect `output_try4/wall_review.html`. Decision — revise Step 5. These labels and values are evaluation results only.
 
+- Step 5 visibility check — inspect the wall elevations in the same offline viewer. W1 has 40% conflicting elevation cells. A second offset improves agreement locally but lacks connecting return faces. W2 has only 1% repeated, uncontradicted wall surface support. Do not infer a recess, solid faces or closed footprint. Next investigate cross-camera depth drift before Step 6. All 38 tests passed and the four wall outputs reproduced byte-for-byte.
+
 ## Objective
 
 Build a deliberately small technical POC that proves this workflow:

@@ -6,7 +6,8 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
-from try4_walls import (alternatives, continuation, junction, levels, peaks,
+from try4_wall_visibility import combine, inspect, trace
+from try4_walls import (alternatives, continuation, levels, peaks,
                         reconstruct, runs, seam_lines)
 
 
@@ -27,6 +28,7 @@ def fixture(missing=False):
                 normals.extend(np.tile(np.eye(3)[k],(len(p),1)))
         empty = np.zeros((64,64),bool)
         result.append(dict(name=f"synthetic-{i}",C=np.zeros(3),xy=np.array(xyz),normals=np.array(normals),
+                           rays=(np.array(xyz),np.argmax(np.array(normals)[:,:2],axis=1)),
                            P=np.array([[50.,0,32,0],[0,50,32,0],[0,0,1,0]]),
                            floor_xyz=np.tile([0.,0.,-1.],(40,1)),ceiling_xyz=np.tile([0.,0.,1.],(40,1)),
                            floor=empty,ceiling=empty,wall=empty,lines=np.empty((0,2,2)),vetoed=0))
@@ -85,6 +87,17 @@ class Walls(unittest.TestCase):
         views[1]["floor_xyz"][:,0] = 3
         self.assertEqual(len(continuation(views,0,1,1,-1,1,.25,-1)),1)
 
+    def test_ray_visibility(self):
+        wall = dict(axis=0,side=1,offset=2,a=[2,-1],span=2)
+        for distance,axis,expected in [(2,0,3),(2,-1,2),(1,0,1),(3,0,5),(-2,0,0)]:
+            rays = (np.tile([distance,0,0],(8,1)),np.full(8,axis))
+            vote = trace(dict(rays=rays,C=np.zeros(3)),wall,-1,1,.1,(1,1))
+            self.assertEqual(vote.item(),expected)
+
+    def test_occlusion_and_depth_conflict(self):
+        votes = np.array([[[3,3,3,5,1,2,0,5]],[[1,3,5,5,1,1,0,0]]])
+        np.testing.assert_array_equal(combine(votes),[[3,4,6,5,1,2,0,7]])
+
     def test_contract(self):
         try:
             import jsonschema
@@ -96,6 +109,7 @@ class Walls(unittest.TestCase):
                     sources={k:"a"*64 for k in schema["properties"]["sources"]["required"]},
                     origin=[0,0,0],basis_rows=np.eye(3).tolist(),excluded=[],limitations=["synthetic"],
                     **reconstruct(fixture()))
+        inspect(fixture(),data["walls"],data["floor"],data["ceiling_reference"],data["cell_size"])
         jsonschema.validate(data,schema)
         data["envelope"]["confirmed_closed"] = True
         with self.assertRaises(jsonschema.ValidationError):
