@@ -30,6 +30,7 @@ def write(room):
         test.update(photo=encoded(view['img'][:end]),camera=view['P'].tolist())
     data['digest'] = sha(path)
     html = Path(__file__).with_suffix('.html').read_text()
+    html = html.replace('__RENDERER__',Path(__file__).with_name('try4_orbit.js').read_text())
     (out/'architecture_review.html').write_text(html.replace('__STUDIES__',json.dumps(data).replace('<',r'\u003c')))
 
 

@@ -78,6 +78,8 @@ Step 9.2 is active within Step 9. Study the TV backing and cabinet using multi-v
 
 - Step 9.2 TV surround — repeated vertical marks appear on seven exposed side regions across five views. Median holdout disagreement was 4.2% of the measured spacing and 3.3% of panel width for side placement. Seven focused tests passed. Show a schematic surface pattern only. Groove depth, individual counts and hidden extents remain unresolved.
 
+- Step 9.2 offline review — run `.venv-try4/bin/python -W error scripts/try4_media_review.py data/runs/room_001` and open `output_try4/media_review.html`. Additional exposed strips below the panel support a longer surround. Chrome verified camera overlays, optional spacing, layer separation, comparison and QA. All 97 tests passed with existing synthetic camera warnings. All ten prior digests stayed unchanged. Keep cabinet placement provisional and the unconfirmed seam off by default. Step 9 remains revise.
+
 ## Objective
 
 Build a deliberately small technical POC that proves this workflow:

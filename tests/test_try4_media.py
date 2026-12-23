@@ -82,3 +82,41 @@ class SurroundTests(unittest.TestCase):
         self.assertIsNone(estimate([[a,dict(a,edge=3.,pitch=.06)]]*3,rect))
         result = estimate([[a,dict(a,edge=3.)]]*2,rect)
         self.assertEqual(result['rect'],[-1.,0.,3.,4.])
+
+
+class MediaContractTests(unittest.TestCase):
+    def test_versioned_study(self):
+        from try4_media import evaluate
+        from try4_media_review import check, geometry
+        views = [dict(name=str(i),panel=fixture(),C=np.array([i,0.,0.]),P=np.eye(3,4))
+                 for i in range(3)]
+        panel = evaluate(views,'panel',1.)
+        from try4_media import summarize
+        panel['scores'] = summarize(panel['tests'])
+        studies = dict(panel=panel,surround=dict(layout=None,tests=[]))
+        base = dict(panel=dict(rect=[0,0,4,3],depth=[0,.1],id='p',status='supported'),
+                    screen=dict(rect=[1,1,3,2],depth=[.1,.16],id='s',status='supported'))
+        item = dict(direction=1,wall='any',pieces=geometry(base,studies),studies=studies,base=base)
+        data = dict(schema_version='try4.media.1',decision='review_only',units='relative',limits=[],
+                    baseline='revise',sources={'camera_alignment.json':'0'*64,'construction.json':'1'*64},
+                    excluded=[],assemblies=[item])
+        check(data)
+        panel['tests'][0]['train'].append('0')
+        with self.assertRaises(ValueError):
+            check(data)
+        base['screen']['depth'] = [.08,.12]
+        with self.assertRaises(ValueError):
+            geometry(base,studies)
+
+    def test_lower_pattern_requires_exposed_strips(self):
+        from try4_surround import margins
+        img = np.zeros((460,900,3),np.uint8)
+        img[:420] = (150+40*np.cos(np.arange(900)*np.pi/4))[None,:,None]
+        img[80:320,160:740] = 160
+        mask = np.ones(img.shape[:2],bool)
+        mask[320:, :160] = mask[320:, 740:] = False
+        bounds = [0,0,900,460]
+        left,_ = margins(img,mask,bounds,[160,140,740,380])
+        mask[320:] = False
+        limited,_ = margins(img,mask,bounds,[160,140,740,380])
+        self.assertLess(left['bottom'],limited['bottom']-60)

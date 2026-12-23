@@ -1,0 +1,187 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TV panel &amp; cabinet · Step 9.2</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif;color:#172e36;background:#eff2f0}
+main{max-width:1500px;margin:auto;padding:29px 38px}header,.row,footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+h1,h2,p{margin:0}h1{font-size:34px;letter-spacing:-1.1px}h2{font-size:18px;letter-spacing:-.4px}
+small,.tag{font:600 11px/1.5 ui-monospace,monospace;text-transform:uppercase;letter-spacing:1.25px;color:#25715d}
+.tag{border:1px solid #ccc6a8;background:#faf1d8;padding:6px 11px;border-radius:6px;color:#835210}
+.grid,.results{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:16px 0}
+.results{grid-template-columns:1fr 1fr 1fr}section,details{padding:17px;background:#fff;border:1px solid #d4dddc;border-radius:14px;min-width:0}
+button,select{border:1px solid #c7d3d1;border-radius:7px;background:white;padding:7px 10px;color:#193942;font:500 13px -apple-system,Arial;cursor:pointer}
+button[aria-pressed=true]{background:#1c504c;color:#fff;border-color:#1c504c}button:disabled{opacity:.4}
+figure{margin:13px 0 10px;overflow:hidden;position:relative;aspect-ratio:4/3;background:radial-gradient(ellipse at 50% 50%,#445c66,#1a2833);border-radius:8px}
+canvas,img{position:absolute;width:100%;height:100%;object-fit:contain}#model{cursor:grab;touch-action:none}#model:active{cursor:grabbing}
+figcaption{position:absolute;top:12px;left:13px;color:#d1e6ea;font:600 11px ui-monospace,monospace;letter-spacing:1px}
+p,details,footer{color:#53666f;font-size:14px}.caption{font-size:13px}.results section{padding:18px 21px}.results h2{font-size:22px;margin:4px 0}
+details{margin-top:17px}summary{cursor:pointer;font-weight:600}details p{margin:12px 0}
+table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:7px;border-bottom:1px solid #dbe2e3}
+a{color:#16685c}#notice{color:#834d11}footer{padding:0 5px}.row>div{display:flex;gap:6px}
+@media(max-width:1080px){.grid,.results{grid-template-columns:1fr}main{padding:18px;max-width:800px}details{overflow:auto}}
+</style>
+<main><header><div><small>Try 4 &nbsp; / &nbsp; Step 9.2 &nbsp; / &nbsp; Camera checks</small><h1>TV panel &amp; cabinet</h1></div>
+<select hidden aria-label="Assembly" id="assembly"></select><span class="tag">Isolated study · Relative scale</span></header>
+<div class="grid">
+<section><div class="row"><h2>Source photograph</h2><div><select id="view" aria-label="Camera"></select><button id="full">Full photo</button><button id="overlay" aria-pressed="true">Seams</button></div></div>
+<figure><canvas id="photo" aria-label="Source photograph"></canvas><canvas id="marks"></canvas></figure>
+<p class="caption" id="counts"></p></section>
+<section><div class="row"><h2>3D assembly</h2><div><button id="old">Step 8</button><button id="explode">Separate layers</button><button id="guess">Spacing guess</button></div></div>
+<figure><canvas id="model"></canvas><figcaption id="mode">COMBINED FIT</figcaption></figure>
+<p class="caption" id="hint">Drag to rotate. Surface lines show estimated seams and pattern spacing.</p></section></div>
+<div class="results">
+<section><small>TV backing</small><h2 id="panelTitle"></h2><p id="panelText"></p></section>
+<section><small>Cabinet front</small><h2 id="cabTitle"></h2><p id="cabText"></p></section>
+<section><small>Surround</small><h2 id="rimTitle"></h2><p id="rimText"></p></section>
+</div>
+<footer><p id="notice"></p><a href="architecture_review.html">Bookshelf &amp; retained ceiling default ↗</a></footer>
+<details><summary>Camera results, assumptions and review</summary>
+<p>Each prediction excludes the selected photo and nearby poses. The camera and outer envelopes are shared. A hit requires a visible, thin contrast line within 2.5% of the face span. The cyan lines in the photograph show predictions clipped to estimated visibility. The model uses the combined fit. Switch on the spacing guess to see unverified seams in amber.</p>
+<table><thead><tr><th>Camera</th><th>Panel hits</th><th>Cabinet hits</th><th>Guess hits</th><th>Surround sides</th></tr></thead><tbody id="rows"></tbody></table>
+<p id="control"></p>
+<p>TV and cabinet depth come from the provisional model. The cabinet front height is estimated from seam endpoints. Its attachment, joinery and interior are unknown. Surround marks illustrate direction and approximate spacing on visible margins. Amount of relief and exact edges remain unknown. Separating layers exaggerates offsets for inspection.</p>
+<div class="row"><label>Panel <select id="qaPanel"></select></label><label>Cabinet <select id="qaCab"></select></label><button id="save">Save review JSON</button></div>
+</details></main>
+<script>
+const data=__MEDIA__, $=id=>document.getElementById(id)
+__RENDERER__
+function start(){
+  const options=data.assemblies
+  if(!options.length){document.querySelector('main').textContent='No verified display and backing pair available.';return}
+  const picker=$('assembly')
+  options.forEach((item,i)=>picker.add(new Option(item.base.panel.id,i)))
+  picker.hidden=options.length<2
+  picker.selectedIndex=Math.max(0,Math.min(options.length-1,parseInt(location.hash.slice(1))||0))
+  picker.onchange=()=>{location.hash=picker.selectedIndex;location.reload()}
+  const item=options[picker.selectedIndex],{base,studies,pieces,photos,direction}=item
+  const {panel,cabinet,surround}=studies
+  const fraction=x=>(100*x).toFixed(1)+'%'
+  const pressed=id=>$(id).getAttribute('aria-pressed')==='true'
+  const ratio=r=>r.visible?r.hits+' / '+r.visible:'—'
+  const texts=(id,val)=>$(id).textContent=val
+  const guess=cabinet?.scores.spacing_only
+  const hasGuess=pieces.some(p=>p.marks?.some(m=>m.source==='spacing_only'))
+  $('guess').disabled=!hasGuess
+  const N=key=>key.horizontal.length+key.vertical.length
+  texts('panelTitle',ratio(panel.scores.observed)+' visible checks')
+  const panelLine=panel.layout.horizontal
+  texts('panelText',panelLine.length===1?'A horizontal seam runs '+fraction(panelLine[0].at)+' down the backing. The screen sits in front of it.':N(panel.layout)+' recurring lines across the backing.')
+  texts('cabTitle',cabinet?ratio(cabinet.scores.observed)+' visible checks':'Unresolved')
+  const n= cabinet?cabinet.layout.vertical.filter(s=>s.source==='observed').length:0
+  texts('cabText',cabinet?n+' recurring vertical seams. '+cabinet.scores.observed.unscored+' predictions lacked coverage. '+(hasGuess?'The extra seam from spacing matched '+ratio(guess)+' usable checks.':''):'No unique associated cabinet.')
+  const errors=surround.tests.flatMap(r=>r.errors)
+  const median=a=>{const b=a.sort((x,y)=>x-y);return (b[Math.floor((a.length-1)/2)]+b[Math.floor(a.length/2)])/2}
+  texts('rimTitle',surround.layout?'Vertical pattern':'Unresolved')
+  texts('rimText',errors.length?'Median spacing disagreement was '+fraction(median(errors.map(r=>r.pitch_error)))+' across '+errors.length+' visible margins. Groove depth is unknown.':'Insufficient repeat evidence for a comparison.')
+  texts('notice','Cabinet placement remains provisional. The room model is unchanged.')
+  const table=$('rows')
+  function stats(key,name,source){
+    const trial=key?.tests.find(t=>t.name===name)
+    const list=trial?.checks.filter(r=>r.source===source&&r.hit!==null)||[]
+    return ratio({visible:list.length,hits:list.filter(r=>r.hit).length})
+  }
+  photos.forEach(({name},i)=>{
+    $('view').add(new Option(name,i))
+    const tr=table.insertRow()
+    for(const value of [name,stats(panel,name,'observed'),stats(cabinet,name,'observed'),stats(cabinet,name,'spacing_only'),
+                        surround.tests.find(t=>t.name===name)?.errors.length||0])tr.insertCell().textContent=value
+  })
+  const ctl=[panel,cabinet].filter(Boolean).map(q=>q.scores.observed.control)
+  texts('control','Shifted control hit rates at comparable locations — '+ctl.map(r=>r==null?'unavailable':fraction(r)).join(' (panel), ')+
+    (cabinet?' (cabinet). ':' (panel). ')+data.excluded.length+' unsupported cameras excluded.')
+  const current=()=>photos[$('view').selectedIndex]
+  function photo(){
+    const {src,marks,crop}=current(),image=new Image(),canvas=$('marks')
+    image.onload=()=>{
+      const [x,y,u,v]=pressed('full')?[0,0,image.naturalWidth,image.naturalHeight]:crop
+      const bg=$('photo'),w=bg.width=canvas.width=Math.round(u-x),h=bg.height=canvas.height=Math.round(v-y)
+      bg.getContext('2d').drawImage(image,-x,-y)
+      canvas.style.objectFit='contain'
+      const ctx=canvas.getContext('2d');ctx.translate(-x,-y)
+      if(!pressed('overlay'))return
+      for(const mark of marks){
+        const inferred=mark.source==='spacing_only'
+        if(inferred&&!pressed('guess'))continue
+        ctx.beginPath()
+        for(const [a,b] of mark.lines){ctx.moveTo(...a);ctx.lineTo(...b)}
+        ctx.setLineDash(inferred?[12,7]:[])
+        ctx.lineWidth=6;ctx.strokeStyle='#153843cc';ctx.stroke()
+        ctx.lineWidth=3;ctx.strokeStyle=inferred?'#ffc457':'#5cfff0';ctx.stroke()
+      }
+    }
+    image.src=src
+    const checks=marks.filter(m=>m.source==='observed'&&m.hit!==null)
+    texts('counts',checks.filter(m=>m.hit).length+' of '+checks.length+' visible predictions matched in this photo. Cyan shows the predicted seams.')
+  }
+  function mesh(){
+    const faces=[],old=pressed('old'),split=pressed('explode')
+    const palette={panel:[242,232,204],cabinet:[227,222,203],screen:[36,54,66]}
+    const width=base.panel.rect[2]-base.panel.rect[0]
+    function flat(x,z,u,t,depth,color){
+      faces.push([[[x,depth,z],[u,depth,z],[u,depth,t],[x,depth,t]],color])
+    }
+    if(!old&&surround.layout){
+      const {rect:[x,z,u,t],pitch}=surround.layout
+      flat(x,z,u,t,0,[188,163,124])
+      const [l,b,r,a]=base.panel.rect
+      for(let i=x+pitch/2;i<u;i+=pitch){
+        const end=Math.min(u,i+.21*pitch)
+        if(i<l||i>r)flat(i,z,end,t,-.0001,[122,102,76])
+        else{
+          flat(i,z,end,b,-.0001,[122,102,76])
+          flat(i,a,end,t,-.0001,[122,102,76])
+        }
+      }
+    }
+    for(const part of pieces){
+      const {key}=part,origin=base[key]
+      const [l,b,r,a]=origin.rect
+      const [x,y,z,u,v,t]=old?[l,-origin.depth[1],b,r,-origin.depth[0],a]:part.box
+      const move=split?width*({screen:.52,panel:.23,cabinet:.10})[key]:0
+      const low=[[x,y-move,z],[u,y-move,z],[u,v-move,z],[x,v-move,z]]
+      const high=low.map(([X,Y])=>[X,Y,t])
+      const color=palette[key]
+      const tone=f=>color.map(c=>c*f)
+      faces.push([low,tone(.65)],[high,tone(1.13)])
+      for(let i=0;i<4;i++){
+        const j=(i+1)%4
+        faces.push([[low[i],low[j],high[j],high[i]],tone([1,.72,.81,.79][i])])
+      }
+      if(!old){
+        if(key==='screen'){
+          const d=width*.007
+          flat(x+d,z+d,u-d,t-d,y-move-.0001,[16,32,42])
+        }
+        for(const mark of part.marks||[]){
+          const inferred=mark.source==='spacing_only'
+          if(inferred&&!pressed('guess'))continue
+          const [X,Y,Z]=mark.start,[U,V,T]=mark.end
+          const h=X===U?width*.0027:0,k=Z===T?width*.0027:0
+          flat(X-h,Z-k,U+h,T+k,Y-move-.0001,inferred?[246,152,38]:[84,78,65])
+        }
+      }
+    }
+    return faces.map(([f,c])=>[f.map(([x,y,z])=>[direction*x,y,z]),c])
+  }
+  const draw=mount('model',mesh,.41,.24,false)
+  $('view').onchange=photo
+  for(const key of ['overlay','old','explode','guess','full']){
+    $(key).onclick=()=>{
+      $(key).setAttribute('aria-pressed',String(!pressed(key)))
+      $('guess').disabled=!hasGuess||pressed('old')
+      if(pressed('old'))$('guess').setAttribute('aria-pressed','false')
+      texts('mode',pressed('old')?'STEP 8 ENVELOPES':pressed('guess')?'AMBER · SPACING GUESS':'COMBINED FIT')
+      photo();draw()
+    }
+  }
+  photo()
+  for(const id of ['qaPanel','qaCab'])for(const value of ['Pending','Plausible','Revise','Unclear'])$(id).add(new Option(value,value))
+  $('save').onclick=()=>{
+    const review={schema_version:'try4.media.review.1',study_sha256:data.digest,evaluation_only:true,panel_id:base.panel.id,
+      view:current().name,panel:$('qaPanel').value,cabinet:$('qaCab').value,guess:pressed('guess'),baseline:pressed('old')}
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([JSON.stringify(review,null,2)],{type:'application/json'}))
+    a.download='media_feedback.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+  }
+}
+start()
+</script></html>

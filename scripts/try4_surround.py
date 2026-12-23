@@ -65,6 +65,26 @@ def margins(image,valid,wall,rect):
                            top=float(wall[3]-matching[:,0].min()/sy),
                            bottom=float(wall[3]-(matching[:,0].max()+step)/sy),
                            patches=len(patches)))
+    # The flank can end early behind furniture. Look for the same spacing in
+    # independent exposed windows under the backing, stopping at a break.
+    pitches = [r['pitch']*sx for r in result if r]
+    if pitches:
+        pitch = np.median(pitches)
+        band = max(8,step//2)
+        left = max(0,round((x-wall[0])*sx))
+        right = min(w,round((u-wall[0])*sx))
+        for y in range(max(0,round((wall[3]-z)*sy)),h-band+1,band):
+            matches = 0
+            for a in range(left,right-length+1,length):
+                patch = np.s_[y:y+band,a:a+length]
+                found = period(gray[patch],valid[patch])
+                if found and abs(found[0]-pitch)<.2*pitch:
+                    matches += 1
+            if matches<2:
+                break
+            for r in result:
+                if r:
+                    r['bottom'] = min(r['bottom'],float(wall[3]-(y+band)/sy))
     return result
 
 

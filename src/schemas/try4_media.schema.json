@@ -1,0 +1,29 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "type":"object",
+  "required":["schema_version","decision","sources","units","limits","excluded","baseline","assemblies"],
+  "properties":{
+    "schema_version":{"const":"try4.media.1"},
+    "decision":{"const":"review_only"},
+    "sources":{"type":"object","required":["camera_alignment.json","construction.json"],"additionalProperties":{"type":"string","pattern":"^[0-9a-f]{64}$"}},
+    "assemblies":{"type":"array","items":{
+      "type":"object","required":["wall","base","direction","studies","pieces"],
+      "properties":{
+        "direction":{"enum":[1,-1]},
+        "base":{"type":"object","required":["panel","screen"],"additionalProperties":{"type":"object","required":["rect","depth","id","status"]}},
+        "studies":{"type":"object","required":["panel","surround"],"additionalProperties":{
+          "type":"object","required":["layout","tests"],
+          "properties":{"tests":{"type":"array","items":{"type":"object","required":["name","train","observation","prediction"],"properties":{"train":{"type":"array","uniqueItems":true,"items":{"type":"string"}}}}}}
+        }},
+        "pieces":{"type":"array","minItems":2,"items":{
+          "type":"object","required":["key","box"],
+          "properties":{
+            "key":{"enum":["panel","cabinet","screen"]},
+            "box":{"type":"array","minItems":6,"maxItems":6,"items":{"type":"number"}},
+            "marks":{"type":"array","items":{"type":"object","required":["start","end","source"],"properties":{"source":{"enum":["observed","spacing_only"]}}}}
+          }
+        }}
+      }
+    }}
+  }
+}
