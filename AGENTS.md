@@ -84,6 +84,8 @@ Step 9.3 is active within Step 9. Combine reviewed assemblies in a separate diag
 
 - Step 9.3 geometry — integrated_preview.json holds the combined review variant. The tray remains at its default height. Lowering the shelf cap by 4.0% of room height and shortening the sides clears it without moving interior levels. This is a display assumption. All 1,128 box pairs and four opening checks passed with no remaining tray clearance flags. Test the illustrative and fused shelf depths separately.
 
+- Step 9.3 alignment — 16 cameras scored and two excluded. With the template depth the shelf outline falls from 92.7% to 58.0% median edge agreement. The fused front variant scores 92.6% but fails the single other view. Cabinet improves from 78.9% to 86.2%. Tray edges reach 42.9% and surrounding panel sides fail at 36.6%. Keep both depth variants diagnostic. Four focused checks passed. Decision — revise.
+
 ## Objective
 
 Build a deliberately small technical POC that proves this workflow:

@@ -42,3 +42,34 @@ class AssemblyTests(unittest.TestCase):
             for a,b in zip(edges,edges[1:]+edges[:1]):
                 self.assertEqual(a[1],b[0])
         self.assertEqual(data['clearance_risks'],[])
+
+
+class ProjectionTests(unittest.TestCase):
+    def test_recess_stays_open_and_foreground_wins(self):
+        from try4_integrated_alignment import render_extra
+        from try4_camera_render import render
+        profile = template([0,0,4,4],0,3,DEFAULT)
+        faces,_ = roof(profile,{k:.06 for k in ('band_outer','band_inner')},3.)
+        model = dict(nodes=[],floor=0.,top=3.,faces=faces)
+        view = dict(P=np.array([[100.,0,100,-200],[0,100.,100,-200],[0,0,1.,0]]),
+                    C=np.array([2.,2.,0.]),hidden=np.zeros((201,201),bool))
+        buf = render(model,view)
+        buf['depth'][100,100] = 1.
+        render_extra(model,view,buf,False)
+        self.assertEqual(buf['depth'][100,100],1.)
+        self.assertAlmostEqual(float(buf['depth'][100,50]),3.,places=5)
+        for col in [37,85]:
+            self.assertAlmostEqual(float(buf['depth'][100,col]),profile['projection_z'],places=5)
+
+    def test_marks_require_surface(self):
+        from try4_integrated_alignment import render_extra
+        from try4_camera_render import render
+        view = dict(P=np.array([[100.,0,100,0],[0,100.,100,0],[0,0,1.,0]]),
+                    C=np.zeros(3),hidden=np.zeros((201,201),bool))
+        model = dict(floor=0.,top=3.,nodes=[],faces=[dict(wall='any',kind='stripe',
+            points=[[-1,-1,2],[1,-1,2],[1,1,2],[-1,1,2]])])
+        buf = render(model,view)
+        buf['depth'][100,100:102] = [1.,2.]
+        img = render_extra(model,view,buf)
+        np.testing.assert_array_equal(img[100,100],img[100,102])
+        self.assertFalse(np.array_equal(img[100,101],img[100,100]))
