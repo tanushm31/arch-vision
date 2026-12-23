@@ -1,6 +1,14 @@
 # Home Renovation AI POC — Execution Guide
 
-**Try 4 is the active frozen reconstruction plan.** Its step numbers and gates below supersede historical plans and completion claims.
+**Try 5 Phase A is active.** Try 4 Step 9.3 is the frozen geometry engine. Its validation and uncertainty rules remain in force. Earlier plans and completion claims are historical.
+
+## Try 5 — Unattended room preview
+
+Phase A is a local integration test from working photos and an exact recorded alignment. Start each new job in an isolated run folder. Permit only the frozen input manifest, matching photos, transport images, raw points, confidence and camera metadata. Regenerate all segmentation, associations, geometry and validation. No user descriptions, previously fitted outputs or reviewer decisions are inference inputs. Keep review judgments separate from execution success. Preserve the reference under output_try4/frozen. See docs/decisions/try4_unattended_preview.md and docs/verification/try5_phase_a.md. Fresh alignment, automatic ambiguity policy, UI and unseen homes are later experiments.
+
+### Try 5 findings log
+
+- Phase A intake — four synthetic replay tests passed. An empty workspace received 18 hash-matched photos, 18 transport images and raw alignment from the recorded model. Verified that the staged arrays contain only points and confidence. Recovered calibration connected 16 cameras after refinement. Proceed to freshly computed segmentation.
 
 ## Try 4 — Wall-centric reconstruction from ordinary photos
 
