@@ -27,7 +27,7 @@ Use data/runs/<run_id>/output_try4/ for all generated results. Historical inputs
 
 ### Try 4 execution checkpoint
 
-Step 6 of 10 is active. Retain Step 5 walls as provisional association supports. Do not assume a closed footprint or use agreement with a wall alone to establish identity. Step 4 development review permits diagnostic wall and floor fitting only. Use learned masks with geometric checks. Keep review answers, inferred openings and the ceiling template out of wall placement. Never promote raw detections or the review page's default selection. See docs/verification/room_001_try4.md for commands and evidence.
+Step 6 of 10 is active. Cross-camera review is ready in output_try4/association_review.html. Resolve or explicitly defer uncertain associations before Step 7. Retain Step 5 walls as provisional association supports. Do not assume a closed footprint or use agreement with a wall alone to establish identity. Step 4 development review permits diagnostic wall and floor fitting only. Use learned masks with geometric checks. Keep review answers, inferred openings and the ceiling template out of wall placement. Never promote raw detections or the review page's default selection. See docs/verification/room_001_try4.md for commands and evidence.
 
 #### Try 4 findings log
 
@@ -43,6 +43,8 @@ Step 6 of 10 is active. Retain Step 5 walls as provisional association supports.
 - Step 5 review — proceed to cross-camera association with all four estimated walls for this evaluation. Preserve competing offsets and unidentified surfaces. All 39 tests passed on resume. No feature identities or geometry accepted.
 
 - Step 6 association — run `.venv-try4/bin/python scripts/try4_associate.py data/runs/room_001`. The 16 connected views yielded 95 observations, 81 links and 16 provisional tracks covering 55 observations. Forty remain singletons. The 459 comparisons include 29 visible disagreements and 116 incompatible support pairs. No track includes two observations from one camera or a vetoed pair. Twelve potential splits warrant review. A wider window mask suggests a shared opening across two tracks without merging them. All 48 tests passed. Decision — inspect masks and missed associations before fusion. Never use these room results as priors.
+
+- Step 6 visual review — run `.venv-try4/bin/python scripts/try4_track_review.py data/runs/room_001` after association. Two door candidates repeat in five views each. A third is a two-view rim match. Two groups of three window views have one possible shared opening. The TV, backing, lower cabinet, shelving and separate monitor are visually consistent across views. Storage remains unresolved and several bed masks are missed. All 49 tests passed. Four outputs reproduced byte-for-byte and Chrome verified image loading, filters and QA serialization. Decision — revise or defer uncertain identities before Step 7. All review findings are evaluation only.
 
 ## Objective
 

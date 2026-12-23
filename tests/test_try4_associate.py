@@ -112,3 +112,21 @@ class Association(unittest.TestCase):
             validate_result(dict(d,excluded=['a']))
         with self.assertRaises(ValueError):
             validate_result(dict(d,tracks=[],singletons=[0,1]))
+
+
+class Review(unittest.TestCase):
+    def test_singleton_gallery_is_offline_and_escaped(self):
+        from tempfile import TemporaryDirectory
+        from try4_track_review import write_review
+        rows = nodes(['<untrusted>'])
+        with TemporaryDirectory() as folder:
+            out = Path(folder)
+            (out/'associations.json').write_text('{}')
+            data = dict(observations=rows,pairs=[],tracks=[],singletons=[0],excluded=[],
+                        assemblies=[],possible_splits=[],omitted={rows[0]['name']:[]})
+            write_review(out,data,{0:np.zeros((8,8,3),np.uint8)})
+            html = (out/'association_review.html').read_text()
+            self.assertNotIn('<untrusted>',html)
+            self.assertIn('&lt;untrusted&gt;',html)
+            self.assertIn('data:image/jpeg;base64,',html)
+            self.assertIn('evaluation_only:true',html)
