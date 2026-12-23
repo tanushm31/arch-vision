@@ -270,3 +270,25 @@ Fit robust per-view extents and combine four sides separately by weighted median
 **Verification.** Sample each projected side at 100 positions. Exclude cropped and semantically occluded samples. Require 60 visible samples overall. Report the fraction within 1.5% of the shorter transport dimension of the target mask's external contour. Also record per-side image edge support, visible counts, depth differences and maximum coordinate movement. This is a directional consistency measure, not accuracy, IoU or evidence of the hidden frame. A partial window mask may omit an entire side. A feature can score well on visible fragments. Flag median below 65%, any view below 40%, limited coverage, unstable supports, overflow, excessive spread or movement over 10% of the corresponding dimension. No automatic promotion.
 
 **Results and decision.** Nine estimates cover ten tracks with 42 scored withheld projections. Every estimate selects at least two different cameras across the three tasks. Six tracks lack a supported wall feature or unique wall majority. Forty singletons including storage remain excluded. The two window groups stay one hypothesis. Its broad alternative extends 0.539 relative units beyond the provisional wall. All ten synthetic fusion tests and the room command pass with warnings treated as errors. The full 59-test suite passed with existing synthetic camera warnings. Decision — inspect alternate projections and defer geometry.
+
+### Step 7 — visual check of withheld predictions
+
+Run `.venv-try4/bin/python -W error scripts/try4_fusion_review.py data/runs/room_001` after fusion. Open `output_try4/fusion_review.html` offline. Select a feature on an elevation. Compare its mask, withheld estimate, all-view fit or unmarked crop. The table includes source scores, depth residuals, visible samples, mask hits, nearby image edges and contributing cameras. The optional QA download contains only explicit review choices and the fusion digest. It is excluded from inference. The static `fusion_checks.jpg` samples the low, middle and high scoring views. The elevation screenshot is `fusion_elevations.png`.
+
+**Visual findings.** Compared all 42 projections in both prediction and combined-fit modes. The estimates refer to visible faces or provisional openings. They are not installed dimensions.
+
+| Candidate | Views | Median mask edge hits | Observation |
+|---|---:|---:|---|
+| TV screen | 5 | 100% | Fits the rectangular display well within tolerance. Cropped edges abstain. |
+| Backing | 5 | 97.5% | Distinct larger outline. Estimated face offset 0.086 versus screen 0.159. |
+| Wood door | 5 | 78% | Repeats to the left of shelving. Base contact is a floor constraint. |
+| Shelving | 6 | 77% | Tends to include some frame. Offset near zero is insufficient to determine its depth. |
+| Low cabinet | 5 | 64% | Visible front and top compete. Stool and small objects obscure sections. |
+| Dark door | 5 | 62% | Plausible rough placement. Photo 2 has a clipped edge and a conflicting top. |
+| Desk monitor | 3 | 48% | Substantial horizontal disagreement. Wall-relative position does not prove attachment. |
+| Open doorway | 2 | 44% | Side positions shift with frame and leaf segmentation. |
+| Continuous window | 6 | 14% | In the frontal view the combined fit truncates the left blind. The opposite extent is more consistent. |
+
+**Alternatives tested.** Reducing the effect of near duplicates and withholding close neighbors together brought the dark door from 96% to 62% median agreement. Keep the stricter assessment. The window's provisional width is 2.74 relative units versus 3.74 for the wider outline. One edge can move 0.99 units on refitting. Separately lifting opening contours at each training photo's external rim median while retaining the original withheld camera and wall reduced the window median to 12% and the wood door to 64%. Do not adopt this correction. No photos, coordinates or target counts are prescribed in production logic.
+
+**Verification and decision.** All 11 Step 7 tests passed with warnings treated as errors. All 60 tests passed with existing numerical warnings in synthetic calibration. The JSON, HTML and contact sheet reproduced byte-for-byte on rerun. An isolated Chrome smoke copy decoded each crop in all four modes, checked links and verified a single in-memory QA answer with no actual download. Inspected the final elevation page in Chrome. **Revise or explicitly defer disputed extents before Step 8.** Keep one provisional window, the wardrobe deferred, and all four wall estimates unchanged. No new geometry, ceiling profile or appearance asset has been promoted.

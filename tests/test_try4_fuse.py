@@ -112,3 +112,20 @@ class Fusion(unittest.TestCase):
         f['folds'][0]['train'] = ['a']
         with self.assertRaises(ValueError):
             validate_fusion(data, links)
+
+
+class Review(unittest.TestCase):
+    def test_comparison_does_not_paint_original_or_target_mask(self):
+        from try4_fusion_review import source_picture
+        s = sample('source', 0.)
+        image = np.zeros((200, 200, 3), np.uint8)
+        mask = np.zeros((200, 200), np.uint8)
+        cv.rectangle(mask, (70, 68), (130, 132), 255, -1)
+        f = dict(rect=[-.8, -.8, .8, .8], surface=3.)
+        fold = dict(f, rect=[-.5, -.5, .5, .5])
+        crops = source_picture(image, mask, s['v']['P'], WALL, f, fold)
+        self.assertFalse(crops['photo'].any())
+        self.assertTrue(crops['mask'].any())
+        self.assertFalse(np.array_equal(crops['test'], crops['fit']))
+        unknown = source_picture(image, mask, s['v']['P'], WALL, f, {})
+        np.testing.assert_array_equal(unknown['test'], crops['mask'])
