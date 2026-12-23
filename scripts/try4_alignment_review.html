@@ -1,0 +1,179 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Camera alignment · Step 9</title>
+<style>
+*{box-sizing:border-box}body{background:#101820;color:#edf3f7;font:14px/1.48 system-ui,sans-serif;margin:0 auto;max-width:1520px;padding:20px;--mint:#52e4bc;--gold:#ffb240;--rose:#ff628c;--line:#344554;--soft:#abc0ce}
+header,nav,.row,footer{display:flex;gap:9px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:14px}
+h1,h2,p,figure{margin:0}h1{font-size:25px;letter-spacing:-.7px}h2{font-size:18px}small,p,footer{color:var(--soft)}small{font-size:13px}
+.label{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;color:var(--mint);font-weight:650}
+main{display:grid;grid-template-columns:minmax(0,1fr) 374px;gap:14px}section,aside{border-radius:14px;border:1px solid var(--line);background:#182530;min-width:0;padding:15px}
+aside>*+*,section>*+*{margin-top:12px}section{margin-bottom:14px}button,select{background:#213342;border:1px solid #44596a;color:inherit;cursor:pointer;border-radius:7px;font:inherit;font-weight:510;padding:7px 10px;max-width:100%}
+button:hover,select:hover{border-color:var(--mint)}button[aria-pressed=true]{background:#83e4ca;color:#132b2a;border-color:transparent}
+input{accent-color:var(--mint);max-width:116px}#stage{display:flex;justify-content:center;background:#0d151b;border-radius:10px;overflow:auto;align-items:flex-start}
+canvas{display:block;max-width:100%;height:auto;max-height:65vh;object-fit:contain;cursor:zoom-in}
+#stage.zoom{justify-content:flex-start;max-height:65vh}#stage.zoom canvas{max-width:none;max-height:none;cursor:zoom-out}
+#legend{gap:15px;font-size:13px}.mint{color:var(--mint)}.gold,.mixed{color:var(--gold)}.rose,.reject,.revise{color:var(--rose)}.consistent{color:var(--mint)}
+#pick{width:100%}#metric{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+#warning{border-left:2px solid var(--gold);padding-left:10px}
+#stats div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid #2c3b47;padding:5px 0;color:var(--soft)}
+b{color:#ecf1f4;font-weight:550;font-variant-numeric:tabular-nums}#items{display:grid;gap:6px;max-height:218px;overflow:auto}#items button{display:flex;justify-content:space-between;text-align:left;font-size:13px}
+#summary{margin-top:14px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left;font-variant-numeric:tabular-nums}
+td,th{padding:8px 10px;border-bottom:1px solid var(--line)}th{font-size:12px;color:var(--soft)}td button{font-size:13px;padding:4px 8px}td:last-child{white-space:normal}
+summary{color:var(--mint);cursor:pointer}details p{margin:8px 0}#blend{display:flex;align-items:center;gap:8px}#blend[hidden]{display:none}
+#count{font-size:13px;color:var(--soft)}.chip{padding:5px 12px;border-radius:22px;border:1px solid #724457;background:#392630;color:#ff9aad}
+@media(max-width:1000px){main{grid-template-columns:1fr}body{padding:10px}button,select{font-size:13px}#stage.zoom canvas{width:900px}}
+</style></head>
+<body>
+<header><div><div class="label">Try 4 &nbsp; / &nbsp; Step 09</div><h1>Camera alignment</h1></div>
+<div class="row"><span id="count"></span><span class="chip" id="decision"></span></div></header>
+<main><section>
+<nav><button id="prev" aria-label="Previous camera">←</button><select id="camera" aria-label="Camera"></select><button id="next" aria-label="Next camera">→</button>
+<button data-mode="edges">Edges</button><button data-mode="photo">Photo</button><button data-mode="blend">Blend</button><button data-mode="model">3D render</button>
+<label id="blend" hidden>Model opacity <input id="mix" type="range" min="0" max="100" value="50"></label></nav>
+<div id="stage"><canvas id="view" aria-label="Photo and projected model"></canvas></div>
+<div class="row" id="legend"><b class="mint">● Near edge</b><b class="gold">● Displaced</b><b class="rose">● No edge found</b>
+<label><input id="seams" type="checkbox"> Wall seams</label><label><input id="hidden" type="checkbox"> Foreground</label></div>
+<small>Click the image to zoom. Arrow keys switch cameras. Measurements use original pixels. Preview images are reduced.</small>
+</section>
+<aside>
+<div class="label">Inspect a prediction</div>
+<select id="pick" aria-label="Boundary"></select>
+<div id="metric"></div><p id="context"></p>
+<div id="stats"></div>
+<div class="row"><button id="worst">Weakest view</button><button id="reset">Show all features</button></div>
+<h2>In this photo</h2><div id="items"></div>
+<p id="warning"></p>
+<div class="row"><select id="vote" aria-label="Review decision"><option value="">Unreviewed</option><option>Aligned</option><option>Misaligned</option><option>Occluded</option><option>Unclear</option></select>
+<button id="save">Save QA file</button></div>
+</aside></main>
+<section id="summary"><header><h2>Across cameras</h2><small>Choose a boundary to open its weakest scored photo.</small></header>
+<div class="scroll"><table><thead><tr><th>Boundary</th><th>Decision</th><th>Views</th><th>Near edge</th><th>Matched error</th><th>Fit photos</th><th>Other photos</th><th>Control gain</th><th>Weak views</th></tr></thead><tbody id="body"></tbody></table></div>
+<details><summary>How to read this comparison</summary>
+<p>Each projected side samples the original photo along its normal. A match needs a sustained brightness transition with consistent polarity. Mint marks a match within 1% of the shorter image dimension. Amber marks an offset up to 6%. Pink marks no qualifying edge within that search range. Hidden model edges are removed by depth testing. Gray indicates optional foreground exclusions.</p>
+<p>The near-edge rate counts missing matches as misses. Matched error is the median of camera medians over detected edges only, in original pixels. At least 25 visible samples are required to score a view. The decision uses median camera agreement and compares against parallel lines displaced by ±3.5% on the same eligible samples. A negative gain means the displaced lines matched more frequently. Weak views have less than 40% agreement.</p>
+<p>Fit photos contributed to Step 7 fusion for this feature. Other photos still share the camera and wall estimates. A high rate alone cannot verify the correct feature, especially near repeated blinds and shelves. Fit and other view groups must both pass for a feature to be consistent. The preview omits the separate ceiling study, unmodeled furniture, door leaves and glass. These can hide real edges.</p>
+<p>QA selections apply to the current photo and selected boundary. They are saved separately and cannot change the geometry or scores.</p></details>
+</section><footer id="excluded"></footer>
+<script>
+'use strict';
+const {data, images, digest}=/*DATA*/;
+const $=id=>document.getElementById(id), canvas=$('view'), ctx=canvas.getContext('2d');
+const views=data.views, records=data.records, answers={};
+const pct=v=>v==null?'—':Math.round(v*100)+'%',px=v=>v==null?'—':v.toFixed(1)+' px';
+const gain=v=>v==null?'—':(v>0?'+':'')+Math.round(v*100)+' pp';
+const average=xs=>xs.length?xs.reduce((a,b)=>a+b,0)/xs.length:null;
+const labels={floor_joint:'Floor seam',wall_top:'Wall top',wall_joint:'Corner',display:'Display',tv_backing:'Display backing',door_candidate:'Doorway',window_area:'Window',cabinet:'Cabinet',shelving:'Shelving'};
+const title=n=>(n.wall||n.id)+' · '+labels[n.kind]+(n.feature?'  '+n.id:'');
+const add=(host,tag,str,cls='')=>{const e=document.createElement(tag);e.textContent=str;e.className=cls;host.append(e);return e};
+const stat=(label,value)=>add(add($('stats'),'div',label),'b',value);
+const image=src=>{const p=new Image();p.src=src;return p};
+let current=-1, mode='edges', chosen=-1, photo,model,serial=0;
+function active(i){return chosen===-1?(records[i].feature||$('seams').checked):chosen===i}
+function draw(){
+ if(!photo?.naturalWidth||!model?.naturalWidth)return;
+ ctx.globalAlpha=1;ctx.drawImage(photo,0,0);
+ if(mode==='model'||mode==='blend'){
+  ctx.globalAlpha=mode==='model'?1:Number($('mix').value)/100;
+  ctx.drawImage(model,0,0);ctx.globalAlpha=1;
+ }
+ if(mode!=='edges')return;
+ ctx.lineCap='round';
+ for(let pass=0;pass<2;pass++)views[current].items.forEach((it,i)=>{
+  if(!active(i))return;
+  const width=records[i].feature?5:3;
+  ctx.lineWidth=width+(pass?0:3);
+  for(const {states,ends:[a,b]} of it.marks){
+   const n=states.length,dx=(b[0]-a[0])/n,dy=(b[1]-a[1])/n;
+   for(let j=0;j<n;){
+    const state=states[j],start=j;
+    while(j<n&&states[j]===state)j++;
+    if(state==='0'||(state==='1'&&!$('hidden').checked))continue;
+    ctx.strokeStyle=pass?['','#b6bfcb','#ff4e91','#ffb240','#2beaad'][+state]:'#081821ac';
+    ctx.beginPath();ctx.moveTo(a[0]+start*dx,a[1]+start*dy);ctx.lineTo(a[0]+j*dx,a[1]+j*dy);ctx.stroke();
+   }
+  }
+ });
+}
+function answerKey(){return views[current].name+' / '+(records[chosen]?.id||'overview')}
+function panel(){
+ const v=views[current],it=v.items[chosen],rows=v.items.filter((r,i)=>active(i)&&r.scored);
+ $('stats').replaceChildren();$('items').replaceChildren();
+ $('vote').value=answers[answerKey()]||'';
+ $('pick').value=chosen;
+ $('metric').textContent=it?it.scored?pct(it.agreement):'Unscored':pct(average(rows.map(r=>r.agreement)));
+ $('context').textContent=it?(it.in_frame?(it.used_in_fit===null?'Shell reference':it.used_in_fit?'Used to fit this feature':'Outside this feature’s fit'):'Outside this photo'):'Mean agreement across '+rows.length+' scored boundaries in this photo';
+ stat('Near-edge tolerance',px(v.tolerance_px));
+ if(it){
+  stat('Visible / projected',it.visible+' / '+it.in_frame);
+  stat('Model hidden / foreground',it.blocked+' / '+it.foreground);
+  stat('No edge found',it.missing);
+  stat('Matched median / P90',px(it.median_px)+' / '+px(it.p90_px));
+  stat('Control gain',gain(it.paired_gain));
+ }
+ $('worst').disabled=!it||!views.some(v=>v.items[chosen].scored);
+ v.items.forEach((r,i)=>{
+  if(!r.in_frame||(!records[i].feature&&!$('seams').checked&&i!==chosen))return;
+  const btn=add($('items'),'button',title(records[i]));add(btn,'span',r.scored?pct(r.agreement):'—');
+  btn.setAttribute('aria-pressed',i===chosen);
+  btn.onclick=()=>select(i);
+ });
+ $('warning').textContent=it?(it.scored?(it.paired_gain!=null&&it.paired_gain<=0?'Shifted lines matched at least as often here.':'The percentage measures edge agreement, not dimensional accuracy.'):'Too little visible boundary to score this camera.'):'Pick a feature to isolate its edges. See the table below for failed checks.';
+}
+function camera(i){
+ current=(i+views.length)%views.length;$('camera').selectedIndex=current;
+ const ticket=++serial;
+ photo=image(images[current].photo);model=image(images[current].model);
+ $('stage').classList.remove('zoom');ctx.clearRect(0,0,canvas.width,canvas.height);
+ panel();
+ return Promise.all([photo.decode(),model.decode()]).then(()=>{
+  if(ticket!==serial)return;
+  canvas.width=photo.naturalWidth;canvas.height=photo.naturalHeight;draw();
+ });
+}
+function setMode(id){
+ mode=id;$('blend').hidden=id!=='blend';
+ for(const el of document.querySelectorAll('[data-mode]'))el.setAttribute('aria-pressed',el.dataset.mode===id);
+ draw();
+}
+function select(i,worst=false){
+ chosen=i;setMode('edges');
+ if(i>=0 && (worst||!views[current].items[i].in_frame)){
+  let candidates=views.map((v,k)=>[v.items[i],k]).filter(([r])=>r.scored);
+  candidates.sort((a,b)=>a[0].agreement-b[0].agreement);
+  if(candidates.length){camera(candidates[0][1]);return}
+ }
+ panel();draw();
+}
+$('pick').add(new Option('All visible features',-1));
+views.forEach((v,i)=>$('camera').add(new Option(v.name,i)));
+records.forEach((n,i)=>{
+ $('pick').add(new Option(title(n),i));
+ const tr=add($('body'),'tr',''),s=n.overall;
+ add(add(tr,'td',''),'button',title(n)).onclick=()=>{select(i,true);window.scrollTo({top:0})};
+ add(tr,'td',n.result,n.result);
+ for(const val of [s.scored+' / '+s.in_frame,pct(s.median_agreement),px(s.median_error_px),
+  ...[n.fusion,n.other].map(m=>m?pct(m.median_agreement)+' ('+m.scored+')':'—'),gain(s.gain),s.failures.join(', ')||'—'])add(tr,'td',val);
+});
+$('count').textContent=views.length+' cameras · '+records.reduce((a,r)=>a+r.overall.scored,0)+' scored comparisons';
+$('decision').textContent=data.decision==='revise'?'Revision required':'Review pending';
+$('excluded').textContent='Unsupported cameras excluded · '+(data.excluded.map(r=>r.name).join(', ')||'none');
+$('seams').onchange=()=>select(-1);$('hidden').onchange=draw;$('mix').oninput=draw;
+$('prev').onclick=()=>camera(current-1);$('next').onclick=()=>camera(current+1);
+$('camera').onchange=e=>camera(+e.target.value);$('pick').onchange=e=>select(+e.target.value);
+$('reset').onclick=()=>select(-1);$('worst').onclick=()=>select(chosen,true);
+canvas.onclick=()=>$('stage').classList.toggle('zoom');
+for(const btn of document.querySelectorAll('[data-mode]'))btn.onclick=()=>setMode(btn.dataset.mode);
+document.onkeydown=e=>{
+ if(['INPUT','SELECT'].includes(e.target.tagName))return;
+ if(e.key==='ArrowRight')camera(current+1);
+ if(e.key==='ArrowLeft')camera(current-1);
+};
+$('vote').onchange=e=>{if(e.target.value)answers[answerKey()]=e.target.value;else delete answers[answerKey()]};
+$('save').onclick=()=>{
+ const qa={schema_version:'try4.alignment_qa.1',evaluation_only:true,source:digest,answers};
+ const a=document.createElement('a');a.download='alignment_qa.json';
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(qa,null,2)],{type:'application/json'}));
+ a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+setMode('edges');camera(0);
+</script></body></html>

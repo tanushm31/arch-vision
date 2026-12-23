@@ -338,3 +338,24 @@ Each wall is split at opening boundaries. A door touches the floor and its revea
 **Decision rule.** A view needs 25 visible samples for a boundary. Summaries give cameras equal weight using the median view rate. Fewer than two eligible cameras give insufficient coverage. Reject a median below 40% or a median paired control deficit of at least ten percentage points with two or more weak views. Require at least two comparable views for the control test. A rejection in either feature subset survives pooling. Consistency needs at least 65% median agreement, a 20-point advantage over controls and no view below 40%. Features need consistent results both inside and outside their fusion set. Remaining cases are mixed. These are heuristic review thresholds, not survey tolerances. Any rejection blocks the export decision.
 
 **Output and verification.** The schema-checked `camera_alignment.json` records per-side occlusion and coverage, camera results, per-feature failures and separate fit and other-view summaries. The run covered 16 connected originals and skipped two unregistered views. All 57 in-frame feature comparisons were scored, with 1,703 missing edges among 15,342 visible stations. Of 92 in-frame seam comparisons, 67 had sufficient coverage. Across all 20 boundaries, eight were rejected, ten were mixed and two were consistent. The W1 door and W2 window fail. The W3 and W4 floor seams pass. All eight synthetic tests, including clipping, depth ordering, foreground masking, displaced controls and missing matches, passed with warnings treated as errors. All 80 tests passed with existing warnings in synthetic calibration. **Revise before export.** No model or camera adjustments were made.
+
+### Step 9 — visual comparison and review decision
+
+Run `.venv-try4/bin/python -W error scripts/try4_alignment_review.py data/runs/room_001` after the measurement command. Open `output_try4/alignment_review.html` offline. Use Edges, Photo, Blend and 3D render. The table opens the lowest-scoring photo for each boundary. A separate QA download is for evaluation only. Original-resolution measurements are shown over reduced images. The perspective render uses neutral opaque faces and dark background where no modeled surface is hit. It cannot show the unmodeled furniture or ceiling.
+
+**Visual inspection.** Reviewed all 16 connected views. `alignment_sheet.jpg` shows eligible feature boundaries across these cameras. `alignment_examples.jpg` selects the fitting photo with the most visible feature samples for each wall. This favors coverage, so include the other-view results when reading the examples.
+
+| Boundary | Fit photos | Other photos | Overall median | Result |
+|---|---:|---:|---:|---|
+| W1 doorway | 75% (2) | 21% (4) | 39% | Reject placement |
+| W2 continuous window | 46% (6) | 49% (2) | 49% | Reject placement |
+| W3 dark doorway | 78% (5) | 58% (2) | 78% | Mixed |
+| W3 wood doorway | 92% (5) | 45% (2) | 85% | Mixed |
+| W3 shelving | 93% (6) | 0% (1) | 93% | Mixed |
+| W4 backing | 97% (5) | 44% (2) | 95% | Mixed |
+| W4 display | 99% (5) | 43% (2) | 98% | Mixed |
+| W4 cabinet | 85% (5) | 48% (3) | 79% | Mixed |
+
+The W1 doorway lands well in photo 13 but drifts in photos 3 and 11. In photo 14 the W2 opening cuts through the left blind and the projected top slopes away from the visible edge. Shifted controls outperform the window by 19 percentage points across views. These results question placement and width. They do not establish multiple openings. TV and backing agree closely in photo 17. Side views expose large errors, including near the shelving in photo 7 and the display in photo 9. High pooled agreement can conceal sparse and contradictory views. The original masks, poses, wall estimates and geometry were left unchanged.
+
+**Verification.** Chrome rendered all four modes for 16 photo and solid image pairs in a preloaded smoke copy. All 20 weakest-view selectors and a separate in-memory review download were checked. Ten alignment tests pass with warnings as errors and the full 82 tests pass with pre-existing synthetic camera warnings. SHA-256 hashes of the JSON, offline page and both sheets matched on rerun. All three prior construction hashes also matched. **Revise Step 9 before export.** Next compare pose and local wall support errors across views before changing feature widths. The present check cannot uniquely identify the cause.

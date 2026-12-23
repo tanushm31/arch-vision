@@ -27,7 +27,7 @@ Use data/runs/<run_id>/output_try4/ for all generated results. Historical inputs
 
 ### Try 4 execution checkpoint
 
-Step 9 of 10 is active. Validate the frozen construction through source cameras against fresh original-photo evidence. Report visibility, exclusions and disagreements before any export. Keep the default tray separate because it conflicts with the shelving. Construct preview geometry only from accepted Step 7 records in the verified construction handoff. Keep provisional openings explicit and uncertain storage deferred. Retain Step 5 walls as provisional association supports. Do not assume a closed footprint or use agreement with a wall alone to establish identity. Step 4 development review permits diagnostic wall and floor fitting only. Use learned masks with geometric checks. Keep review answers, inferred openings and the ceiling template out of wall placement. Never promote raw detections or the review page's default selection. See docs/verification/room_001_try4.md for commands and evidence.
+Step 9 of 10 is active. The frozen preview fails camera validation. Inspect output_try4/alignment_review.html and revise placement before Step 10. Report visibility, exclusions and disagreements before any export. Keep the default tray separate because it conflicts with the shelving. Construct preview geometry only from accepted Step 7 records in the verified construction handoff. Keep provisional openings explicit and uncertain storage deferred. Retain Step 5 walls as provisional association supports. Do not assume a closed footprint or use agreement with a wall alone to establish identity. Step 4 development review permits diagnostic wall and floor fitting only. Use learned masks with geometric checks. Keep review answers, inferred openings and the ceiling template out of wall placement. Never promote raw detections or the review page's default selection. See docs/verification/room_001_try4.md for commands and evidence.
 
 #### Try 4 findings log
 
@@ -61,6 +61,8 @@ Step 9 of 10 is active. Validate the frozen construction through source cameras 
 - Step 8 review — proceed to Step 9 on the unchanged preview. Rechecked all three construction digests and ran all 72 tests successfully. Keep the ceiling study, deferred records and reviewer opinions outside the alignment test. Approval to evaluate geometry does not establish accuracy.
 
 - Step 9 source-camera checks — run `.venv-try4/bin/python -W error scripts/try4_alignment.py data/runs/room_001`. Fixed solids and camera poses yield 57 feature comparisons and 67 seam comparisons across 16 connected originals. Two unsupported cameras are excluded. W1 doorway drops from 75% edge agreement in fusion views to 21% elsewhere. The W2 window loses to shifted controls by 19 percentage points. Reject both placements for export. W3 and W4 floor seams are more consistent. Eight new checks and all 80 tests passed. Decision — revise, retain the frozen preview for inspection.
+
+- Step 9 visual review — run `.venv-try4/bin/python scripts/try4_alignment_review.py data/runs/room_001` after the alignment command. The offline report compares photos, edges, model renders and blends. W3 and W4 read well in frontal views but other angles expose failures. Only two shell boundaries pass the strict test. All 82 tests passed, with existing synthetic calibration warnings. Four Step 9 files reproduced exactly and the three Step 8 digests stayed unchanged. Decision — revise before export. Check camera drift and support planes before resizing openings.
 
 ## Objective
 

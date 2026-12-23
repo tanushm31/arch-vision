@@ -105,3 +105,22 @@ class Alignment(unittest.TestCase):
         row['visible']+=1
         with self.assertRaises(ValueError):
             validate_alignment(data)
+
+
+class Review(unittest.TestCase):
+    def test_projection_keeps_void_and_uses_nearest_color(self):
+        from try4_alignment_review import neutral, BG, PALETTE
+        view, model = fixture()
+        for n, kind in zip(model['nodes'], ('wall','display')):
+            n['kind']=kind
+        pixels = neutral(model, render(model,view))
+        np.testing.assert_array_equal(pixels[0,0], BG)
+        self.assertLess(pixels[100,100].mean(),pixels[100,120].mean())
+        self.assertGreater(pixels[100,120].mean(),np.mean(PALETTE['display']))
+
+    def test_overlay_ignores_hidden_segments(self):
+        from try4_alignment_review import draw_marks
+        base=np.zeros((40,160,3),np.uint8)
+        draw_marks(base,[dict(marks=[dict(ends=[[10,20],[150,20]],states='0143')])],3)
+        self.assertFalse(base[:,:70].any())
+        self.assertTrue(base[:,90:].any())
