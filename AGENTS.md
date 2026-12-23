@@ -74,6 +74,8 @@ Step 9.2 is active within Step 9. Study the TV backing and cabinet using multi-v
 
 - Step 9.2 handoff — the reviewer retained the default ceiling. Verified all ten frozen construction, alignment and architecture digests and reran the 88 tests. Five views cover the TV assembly. Partial crops and foreground furniture require explicit visibility checks. Evaluate generic face layouts without assuming a particular number of divisions or a wall assignment.
 
+- Step 9.2 visible faces — verified a single panel line in five held-out views. Three cabinet divisions matched all 12 usable checks with three more out of coverage. The possible next division from spacing missed both scorable checks. Preserve it only as an optional hypothesis. Five synthetic tests passed. No inferred drawer interiors or fasteners.
+
 ## Objective
 
 Build a deliberately small technical POC that proves this workflow:

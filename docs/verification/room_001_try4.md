@@ -389,3 +389,11 @@ Chrome tested image loading, both overlay controls, all three model switches and
 ### Step 9.2 · Media wall handoff
 
 The reviewer retained the rounded ceiling default. Keep the shelf and tray review intact. Verified construction, alignment and architecture with `shasum -a 256 -c` on the three checksum lists in `output_try4/checks/`. All ten files matched. `.venv-try4/bin/python -m unittest discover -s tests` passed 88 tests with existing synthetic camera warnings. Initial rectifications from verified tracks show partial left and right views, foreground objects and wires. Proceed with visibility-aware image tests. Do not use review labels to fit the new geometry.
+
+### Step 9.2 · TV and cabinet face evidence
+
+Run `.venv-try4/bin/python -W error scripts/try4_media.py data/runs/room_001` and `.venv-try4/bin/python -W error -m unittest discover -s tests -p test_try4_media.py`. Both passed. Five fixtures cover irregular spacing, flat and hidden regions, unsupported completion, a masked display and ambiguity in cabinet association.
+
+Start with the verified construction graph and same-wall, overlapping attachments. Rectify original photos with shared Step 7 front planes, retain crops and exclude detected clutter and display pixels. Contrast on both sides of a straight line helps separate visible seams from silhouettes. Each prediction excludes the test view and close poses. The planes and masks are shared. A match means a qualifying line within 2.5% of the corresponding face span. Controls shift 6.5% either way where visible.
+
+The panel line is 28.2% down the backing. Five of five predictions matched. Three visible vertical cabinet lines at 20.8%, 40.6% and 60.7% of width matched 12 of 12 usable predictions and three were unscored. No shifted controls matched. A possible additional line at 80% is a spacing hypothesis only. Zero of two usable predictions matched and three were unscored. Inspection shows a stool crossing that region. A visible line cannot establish a hinge, drawer, internal shelf or material change. The cabinet front endpoints span about 35–93% of its original envelope from the top. Treat the adjusted height as an estimate, with top plane and mounting still uncertain. Retain the observations for isolated review.
