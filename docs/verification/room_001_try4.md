@@ -411,3 +411,7 @@ The first preview left a gap above the cabinet because side texture detection st
 Chrome displayed all five source views and exercised photo cropping, seam toggles, optional spacing, layer separation, baseline comparison and QA serialization. Inspected `media_preview.png` manually against the rectifications. Nine focused tests passed under `-W error`, including a synthetic JSON fixture, invalid holdout, reversed depth and masked pattern termination. `.venv-try4/bin/python -m unittest discover -s tests` passed all 97 tests with existing numerical warnings in older synthetic camera tests. JSON and HTML reproduced byte-for-byte. All ten construction, alignment and Step 9.1 checksums passed. Extracting the shared orbit renderer preserved the expanded Step 9.1 template exactly.
 
 Decision — retain the TV and cabinet studies for review. The matches test visible seams with shared exterior geometry, so whole-room placement, concealed parts and cross-room generalization remain unverified. Leave Step 10 blocked and the original room reconstruction unchanged.
+
+### Step 9.3 · Generalization and integration handoff
+
+Reviewed the current sources and checked the construction, alignment, architecture and media checksum lists under `output_try4/checks/` with `shasum -a 256 -c`. All 13 matched and `.venv-try4/bin/python -m unittest discover -s tests` passed 97 tests with the known camera warnings. See `docs/decisions/try4_generalization.md`. The next experiment tests the four assemblies with shared cameras. It cannot establish performance on other homes.
