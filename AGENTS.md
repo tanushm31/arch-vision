@@ -34,6 +34,8 @@ Step 5 of 10 is active. Step 4 development review permits diagnostic wall and fl
 - Steps 1–3 verified the pixel transforms and depth exclusions for 18 photos. Recovered calibration supports 16 views for geometry. Dominant plane directions repeat across subsets, but plane offsets and junctions still compete. Scale is relative.
 - Step 4 produced full-view learned masks. Cross-view evidence distinguishes the television from window proposals. Door and storage identities remain uncertain. Ceiling fits do not transfer reliably between view groups. The fallback is for illustration only. The four input contracts and 29 tests passed on resume, with numerical warnings in the existing synthetic camera tests. Proceed to diagnostic wall fitting.
 
+- Step 5 first fit — 16 connected cameras produce a provisional 4.59 × 5.40 relative envelope. W3 and W4 repeat under four held-out splits. W1 and W2 shift by 0.36 and 0.32 units. Only W3–W4 has shared adjacent surfaces and strong vertical support. Floor samples continue beyond W1. No return-face pair confirms a recess. Median held-out seam error is 21.8 transport pixels. All 36 tests passed. Run `.venv-try4/bin/python scripts/try4_walls.py data/runs/room_001` and inspect `output_try4/wall_review.html`. Decision — revise Step 5. These labels and values are evaluation results only.
+
 ## Objective
 
 Build a deliberately small technical POC that proves this workflow:

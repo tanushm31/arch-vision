@@ -162,3 +162,34 @@ The configurable fallback uses 10% of the short span for each width and a projec
 ### Step 4 development gate for wall fitting
 
 **Proceed to Step 5 for wall and floor evidence only.** The reviewer accepted the current ceiling approximation for now and requested wall reconstruction. The four source contracts validated and all 29 tests passed again, with the existing synthetic camera warnings. Use learned wall and floor regions as noisy measurements subject to depth, orientation, image-line and multi-camera checks. Other classes can exclude samples. Keep door, window, storage and ceiling hypotheses out of positive wall votes. No opening, tray, wall placement or physical scale accepted by this review.
+
+## Step 5 of 10 — wall and floor hypotheses
+
+**Purpose and inputs.** Estimate the footprint independently of any old room model. Read the Step 1 transform, original transport archive and raw point maps, recovered Step 2 cameras, Step 3 orientation and Step 4 learned evidence. No filenames, object counts, user review answers, ceiling template or previous shell coordinates determine a wall position. Exclude disconnected cameras, invalid depths and uncertain or conflicting labels. High-scoring instance masks can veto surface samples. They never place a wall.
+
+**Reproduce** from the repository root after the Step 4 verification.
+
+```sh
+.venv-try4/bin/python -W error scripts/try4_walls.py data/runs/room_001
+.venv-try4/bin/python -W error -m unittest discover -s tests -p test_try4_walls.py -v
+.venv-try4/bin/python -m unittest discover -s tests
+```
+
+Inspect `output_try4/wall_plan.png`, `wall_review.html` and `wall_plan.json`. The browser file works offline. Select a wall, rotate the evidence and compare the projection with individual photos. The lines are overlays through obstructions. The 3D view contains sampled depth and a wireframe for inspection. It does not export inferred surfaces.
+
+**Method.** Use the median of per-camera floor and ceiling levels. Vote for offsets along dominant directions with vertical normals, confidence-filtered masks, and weaker image lines where floor or ceiling meets a wall. Limit votes within camera patches. Search for peaks without a fixed number of walls and retain alternatives. The main envelope uses the strongest eligible plane on each of four orthogonal sides. Missing faces leave the plan open. Local runs separate repeated depth, single-view depth and gaps. Alternative runs need repeated perpendicular return faces at both ends to suggest a recess. Check for floor samples continuing past each candidate. A supported junction requires points on both adjacent planes in a shared camera plus a vertical line covering at least 35% of its projected height. Positions remain relative. Dominant axes, camera estimates and segmentation are shared across four held-out fits.
+
+**Findings.** The candidate envelope spans 4.587 by 5.403 relative units, an aspect of 1.178. Estimated floor and upper reference are -1.754 and 1.177. A position is considered stable when its range across the four training groups is at most one patch width (0.209).
+
+| Candidate | Depth views | Line views | Repeated cells | Offset range | Assessment |
+| --- | ---: | ---: | ---: | ---: | --- |
+| W1 | 4 | 5 | 100% | 0.365 | Competing position, floor continues beyond it |
+| W2 | 6 | 4 | 46% | 0.316 | Sparse and inconsistent |
+| W3 | 7 | 6 | 86% | 0.011 | Repeatable |
+| W4 | 9 | 9 | 100% | 0.059 | Repeatable with competing local patches |
+
+Cell support may come from points above an opening. No closure or solid-wall inference follows from these percentages. Only the W3–W4 junction passes both checks. W1–W2 has very weak vertical support, W2–W3 has no shared view of both nearby planes, and W4–W1 has 22% vertical support. The strongest competing W1 offset is about 0.35 relative units farther out. The blue continuation could include floor seen through a passage or alignment drift. No competing patch has two verified transverse faces.
+
+**Verification and impact.** All 16 connected photos were withheld once. The median of the per-photo median errors is 0.099 relative units on vertical samples and 21.8 transport pixels on floor/ceiling boundary lines (207,158 samples and 224 candidate segments). This compares against the corresponding axis and side, not a semantic correspondence or an independent survey. Image 007 has a 2.90 relative-unit median surface discrepancy and image 010 has an 89.3 pixel median boundary discrepancy. The largest errors warrant investigation. The local runner and seven new tests passed with warnings promoted to errors. All 36 tests passed, with existing synthetic camera warnings in the full suite. Two runs produced identical JSON and PNG hashes. A headless Chrome smoke test exercised wall selection, layer controls and drawing all 16 camera overlays. Visually checked the plan, a source overlay and the rotatable evidence view. No existing 3D render was modified.
+
+**Decision — revise Step 5.** Keep the partial evidence and compare local wall positions against visibility and depth disagreements. The envelope is a working hypothesis. Do not promote it or move to instance association.

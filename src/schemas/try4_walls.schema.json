@@ -1,0 +1,34 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "type":"object",
+  "required":["schema_version","decision","sources","units","basis_rows","origin","floor","ceiling_reference","cell_size","walls","junctions","envelope","views","excluded","folds","held_out","limitations"],
+  "properties":{
+    "schema_version":{"const":"try4.walls.1"},"decision":{"const":"review_required"},
+    "sources":{"type":"object","required":["camera_calibration.json","image_transforms.json","plane_candidates.json","segmentation_evidence.json"],"additionalProperties":{"type":"string","pattern":"^[0-9a-f]{64}$"}},
+    "units":{"type":"string"},"floor":{"type":"number"},"ceiling_reference":{"type":"number"},"cell_size":{"type":"number","exclusiveMinimum":0},
+    "walls":{"type":"array","items":{"$ref":"#/$defs/wall"}},
+    "junctions":{"type":"array","items":{"type":"object","required":["xy","adjacent","vertical_support","status"],"properties":{"xy":{"$ref":"#/$defs/xy"},"status":{"enum":["supported","unresolved"]}}}},
+    "envelope":{"oneOf":[{"type":"null"},{"type":"object","required":["vertices","span","aspect","status","confirmed_closed"],"properties":{
+      "vertices":{"type":"array","minItems":4,"items":{"$ref":"#/$defs/xy"}},"span":{"$ref":"#/$defs/xy"},"aspect":{"type":"number","minimum":1},
+      "status":{"const":"provisional_envelope"},"confirmed_closed":{"const":false}}}]},
+    "views":{"type":"array","items":{"type":"object","required":["name","center","vertical_samples","floor_samples","instance_vetoes"]}},
+    "excluded":{"$ref":"#/$defs/names"},"limitations":{"$ref":"#/$defs/names"},
+    "folds":{"type":"array","items":{"type":"object","required":["test","offsets","scores"]}},
+    "held_out":{"type":"object","required":["scored_views","median_view_seam_px","median_view_wall_distance"]}
+  },
+  "$defs":{
+    "xy":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}},
+    "names":{"type":"array","items":{"type":"string"}},
+    "wall":{"type":"object","required":["id","axis","side","offset","a","b","span","cells","repeated_fraction","views","line_views","alternatives","beyond","stable","spread"],
+      "properties":{"id":{"type":"string","pattern":"^W[1-9][0-9]*$"},"axis":{"enum":[0,1]},"side":{"enum":[-1,1]},"offset":{"type":"number"},
+        "a":{"$ref":"#/$defs/xy"},"b":{"$ref":"#/$defs/xy"},"span":{"type":"number","exclusiveMinimum":0},
+        "views":{"$ref":"#/$defs/names"},"line_views":{"$ref":"#/$defs/names"},"stable":{"type":"boolean"},"spread":{"type":["number","null"]},
+        "repeated_fraction":{"type":"number","minimum":0,"maximum":1},
+        "cells":{"type":"array","minItems":1,"items":{"type":"object","required":["start","end","state","views","image_lines"],"properties":{
+          "start":{"type":"number"},"end":{"type":"number"},"state":{"enum":["repeated","limited","gap"]},"views":{"$ref":"#/$defs/names"},"image_lines":{"$ref":"#/$defs/names"}}}},
+        "alternatives":{"type":"array","items":{"type":"object","required":["offset","start","end","status","path","transverse"],"properties":{
+          "status":{"enum":["competing_plane","possible_recess"]},"path":{"type":"array","minItems":2,"items":{"$ref":"#/$defs/xy"}}}}},
+        "beyond":{"type":"array","items":{"type":"object","required":["start","end","views"]}}
+      }}
+  }
+}

@@ -1,0 +1,141 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Step 5 · Wall and floor review</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1480px;background:#101c26;color:#eff6f9;font:16px/1.5 system-ui;padding:22px}
+header,nav,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{justify-content:space-between;margin-bottom:16px}
+button,select{font:inherit;cursor:pointer;background:#203544;color:inherit;border:1px solid #486070;border-radius:8px;padding:7px 13px}
+button[aria-pressed=true]{background:#4ce0bf;color:#101c26;border-color:#4ce0bf}
+h1,h2,h3,p{margin:0 0 10px}h1{font-size:23px}h2{font-size:20px}h3{font-size:16px;margin-top:20px}
+p,small{color:#b3c8d6}small{font-size:14px}strong{color:#ffc368}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px}
+aside,section{border-radius:12px;background:#182937;padding:20px}
+#plan{width:100%;display:block}#stage{max-width:100%;max-height:68vh;margin:auto;display:block}
+#stage.orbit{cursor:grab;touch-action:none}#stage:active{cursor:grabbing}
+input{accent-color:#4ce0bf}section .row{margin-bottom:12px}section p{margin-top:12px}
+#detail{margin-top:16px}.facts{display:grid;grid-template-columns:1fr auto;gap:6px 12px}
+.facts span:nth-child(even){font-variant-numeric:tabular-nums;color:#4ce0bf}
+#legend{display:flex;gap:4px;flex-wrap:wrap}#legend button{font-size:14px;padding:5px 9px}
+[hidden]{display:none!important}
+@media(max-width:950px){main{grid-template-columns:1fr}body{padding:10px}aside{order:2}}
+</style>
+<header><h1>05 &nbsp; / &nbsp; Wall and floor review</h1><nav id="tabs">
+<button data-mode="plan">Floor plan</button><button data-mode="orbit">3D evidence</button>
+<button data-mode="photo">Camera overlay</button></nav></header>
+<main><div><img id="plan" alt="Top-down floor and wall evidence with competing boundaries and unresolved corners">
+<section id="inspect" hidden>
+<div class="row" id="photos"><select id="camera" aria-label="Camera"></select>
+<button id="prev">Previous</button><button id="next">Next</button></div>
+<div class="row" id="orbit"><button id="reset">Reset view</button>
+<label>Zoom <input type="range" id="zoom" min="55" max="200" value="100"></label>
+<label><input type="checkbox" id="points" checked> Depth samples</label></div>
+<div class="row"><label><input type="checkbox" id="frame" checked> Envelope</label>
+<label><input type="checkbox" id="alt" checked> Competing planes</label></div>
+<canvas id="stage"></canvas><p id="caption"></p>
+<small>Mint shows repeated plane evidence. Amber marks limited support or an uncertain junction. Pink shows alternative positions. Dashed lines extend through unseen areas for comparison.</small>
+</section></div>
+<aside><strong>Provisional geometry</strong><p id="summary"></p>
+<h2>Inspect a wall</h2><div id="legend"></div><div id="detail"></div>
+<h3>Held-out views</h3><p id="validation"></p>
+<small id="excluded"></small>
+<h3>Reading the plan</h3><p>Each camera can vote once per wall patch. A stable position shifts by at most one sampling cell across four splits. Door identity, wall thickness and closed corners remain separate questions.</p>
+</aside></main>
+<script>
+const {data,plan,sources}=/*DATA*/;
+const el=id=>document.getElementById(id),ctx=el('stage').getContext('2d');
+const low=data.floor,high=data.ceiling_reference,env=data.envelope;
+const mid=env?env.vertices.reduce((s,p)=>s.map((a,i)=>a+p[i]/env.vertices.length),[0,0]):[0,0];
+const span=env?Math.hypot(...env.span):2*(high-low);
+let mode='plan',selected=null,yaw=.65,pitch=.63,photo=null,serial=0;
+const num=(x,n=2)=>x==null?'n/a':x.toFixed(n);
+el('plan').src=plan;
+el('summary').textContent=(env?env.span.map(x=>num(x)).join(' × ')+' relative units. ':'Incomplete perimeter. ')+data.junctions.filter(j=>j.status==='supported').length+' of '+data.junctions.length+' junctions have surface and line support.';
+el('validation').textContent=data.held_out.scored_views+' scored cameras. Median of per-view wall distances '+num(data.held_out.median_view_wall_distance,3)+' relative units. Median seam error '+num(data.held_out.median_view_seam_px,1)+' transport pixels.';
+el('excluded').textContent='Excluded cameras — '+(data.excluded.join(', ')||'none');
+sources.forEach((s,i)=>el('camera').add(new Option(s.name,i)));
+function wall(w){
+ selected=w;
+ for(const b of el('legend').children)b.setAttribute('aria-pressed',b.textContent===(w?.id||'All'));
+ const d=el('detail');d.replaceChildren();
+ if(!w){d.textContent='Select a wall to inspect its support in 3D or compare it with a source photo.'}
+ else{
+ const info=document.createElement('div');info.className='facts';
+ for(const value of ['Candidate span',num(w.span),'Depth views',w.views.length,'Line views',w.line_views.length,'Repeated cells',Math.round(w.repeated_fraction*100)+'%','Split shift',num(w.spread,3),'Alternative runs',w.alternatives.length]){
+ const item=document.createElement('span');item.textContent=value;info.appendChild(item)}
+ d.appendChild(info);
+ const p=document.createElement('p');p.textContent=w.beyond.length?'Floor continues beyond this candidate. Passage or misalignment unresolved.':'No repeated floor continuation detected.';d.appendChild(p);
+ const b=document.createElement('button');b.textContent='View supporting photo';b.onclick=()=>{el('camera').value=sources.findIndex(s=>s.name===w.views[0]);switchMode('photo')};d.appendChild(b);
+ if(mode==='plan')switchMode('orbit');
+ }
+ draw()
+}
+for(const w of [null,...data.walls]){
+ const b=document.createElement('button');b.textContent=w?.id||'All';b.onclick=()=>wall(w);el('legend').append(b)}
+function switchMode(m){
+ mode=m;
+ for(const b of el('tabs').children)b.setAttribute('aria-pressed',m===b.dataset.mode);
+ el('plan').hidden=m!=='plan';el('inspect').hidden=m==='plan';el('photos').hidden=m!=='photo';el('orbit').hidden=m!=='orbit';el('stage').className=m;
+ if(m==='photo')loadPhoto();else draw()
+}
+for(const b of el('tabs').children)b.onclick=()=>switchMode(b.dataset.mode);
+async function loadPhoto(){
+ const id=++serial,im=new Image();photo=null;
+ ctx.clearRect(0,0,el('stage').width,el('stage').height);
+ el('caption').textContent='Loading camera…';
+ im.src=sources[+el('camera').value].photo;
+ try{await im.decode()}catch{if(id===serial)el('caption').textContent='Photo unavailable';return}
+ if(id===serial&&mode==='photo'){photo=im;draw()}
+}
+function draw(){
+ if(mode==='plan'||(mode==='photo'&&!photo))return;
+ const orbit=mode==='orbit',src=sources[+el('camera').value],canvas=el('stage');
+ canvas.width=orbit?1100:photo.width;canvas.height=orbit?840:photo.height;
+ const zoom=+el('zoom').value/100*900/span;
+ function project([x,y,z]){
+ if(!orbit){const [a,b,c]=src.P.map(r=>r[0]*x+r[1]*y+r[2]*z+r[3]);return c>.005?[a/c,b/c]:null}
+ x-=mid[0];y-=mid[1];z-=(low+high)/2;
+ return [550+zoom*(x*Math.cos(yaw)+y*Math.sin(yaw)),420-zoom*((y*Math.cos(yaw)-x*Math.sin(yaw))*Math.sin(pitch)+z*Math.cos(pitch))]
+ }
+ function edge(a,b,color,width=3,dashed=false){
+ let p=project(a),q=project(b);if(!p&&!q)return;
+ if(!p||!q){let visible=p?a:b,hidden=p?b:a;
+ for(let i=0;i<14;i++){const t=hidden.map((x,j)=>(x+visible[j])/2);if(project(t))visible=t;else hidden=t}
+ if(!p)p=project(visible);else q=project(visible)}
+ ctx.setLineDash(dashed?[9,8]:[]);ctx.lineWidth=width;ctx.strokeStyle=color;ctx.beginPath();ctx.moveTo(...p);ctx.lineTo(...q);ctx.stroke();
+ }
+ if(orbit){
+ el('caption').textContent='Drag to orbit. Blue samples show the floor. Grey samples show vertical surfaces. This wireframe has no inferred solid faces.';
+ if(el('points').checked)for(const s of sources)for(let i=0;i<2;i++){
+ ctx.fillStyle=i?'#afc7d450':'#63abfa99';for(const p of s.cloud[i]){const [x,y]=project(p);ctx.fillRect(x,y,2.6,2.6)}}
+ }else{
+ ctx.drawImage(photo,0,0);
+ const score=data.folds.flatMap(f=>f.scores).find(s=>s.name===src.name);
+ el('caption').textContent='Full fit projected through this camera, including occluded edges. Separate held-out fit error for this view — '+num(score?.median_seam_px,1)+' px on seams, '+num(score?.median_distance,3)+' relative units on vertical samples.';
+ }
+ for(const w of data.walls){
+ if(selected&&selected!==w)continue;
+ const pos=(t,z)=>w.axis===0?[w.offset,t,z]:[t,w.offset,z];
+ if(el('frame').checked){
+ for(const c of w.cells){
+ const color=c.state==='repeated'?'#4ce0bf':c.state==='limited'?'#ffc368':'#becbd3';
+ edge(pos(c.start,low),pos(c.end,low),color,4,c.state==='gap')
+ }
+ edge([...w.a,high],[...w.b,high],'#f2f6f8',2,true);
+ for(const p of [w.a,w.b]){
+ const j=data.junctions.find(j=>j.xy.every((x,i)=>x===p[i])),ok=j?.status==='supported';
+ edge([...p,low],[...p,high],ok?'#4ce0bf':'#ffc368',3,!ok)}
+ if(orbit){const [x,y]=project(pos((w.a[1-w.axis]+w.b[1-w.axis])/2,high));ctx.font='bold 24px system-ui';ctx.fillStyle='white';ctx.fillText(w.id,x,y-10)}
+ }
+ if(el('alt').checked)for(const a of w.alternatives)for(let i=1;i<a.path.length;i++)edge([...a.path[i-1],low],[...a.path[i],low],'#f28ab2',4)
+ }
+}
+let drag;
+el('stage').onpointerdown=e=>{if(mode==='orbit'){drag=[e.clientX,e.clientY,yaw,pitch];e.target.setPointerCapture(e.pointerId)}};
+el('stage').onpointermove=e=>{if(drag){yaw=drag[2]+(e.clientX-drag[0])*.009;pitch=Math.min(1.57,Math.max(.02,drag[3]+(e.clientY-drag[1])*.008));draw()}};
+el('stage').onlostpointercapture=()=>drag=null;
+el('reset').onclick=()=>{yaw=.65;pitch=.63;el('zoom').value=100;draw()};
+for(const k of ['zoom','points','frame','alt'])el(k).oninput=draw;
+el('camera').onchange=loadPhoto;
+for(const [id,d] of [['prev',-1],['next',1]])el(id).onclick=()=>{el('camera').value=(+el('camera').value+d+sources.length)%sources.length;loadPhoto()};
+wall(null);switchMode('plan')
+</script></html>
