@@ -60,6 +60,8 @@ Step 9 of 10 is active. Validate the frozen construction through source cameras 
 
 - Step 8 review — proceed to Step 9 on the unchanged preview. Rechecked all three construction digests and ran all 72 tests successfully. Keep the ceiling study, deferred records and reviewer opinions outside the alignment test. Approval to evaluate geometry does not establish accuracy.
 
+- Step 9 source-camera checks — run `.venv-try4/bin/python -W error scripts/try4_alignment.py data/runs/room_001`. Fixed solids and camera poses yield 57 feature comparisons and 67 seam comparisons across 16 connected originals. Two unsupported cameras are excluded. W1 doorway drops from 75% edge agreement in fusion views to 21% elsewhere. The W2 window loses to shifted controls by 19 percentage points. Reject both placements for export. W3 and W4 floor seams are more consistent. Eight new checks and all 80 tests passed. Decision — revise, retain the frozen preview for inspection.
+
 ## Objective
 
 Build a deliberately small technical POC that proves this workflow:

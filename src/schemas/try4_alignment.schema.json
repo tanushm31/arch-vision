@@ -1,0 +1,37 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "type":"object","additionalProperties":false,
+  "required":["schema_version","decision","units","sources","settings","records","views","excluded"],
+  "properties":{
+    "schema_version":{"const":"try4.alignment.1"},
+    "decision":{"enum":["revise","review_required","consistent_pending_review"]},
+    "units":{"const":"original photo pixels"},
+    "sources":{"type":"object","required":["construction.json","camera_calibration.json","image_transforms.json","segmentation_evidence.json","surface_fusion.json","wall_plan.json"],
+      "additionalProperties":{"type":"string","pattern":"^[0-9a-f]{64}$"}},
+    "settings":{"type":"object","required":["tolerance","control","search","minimum_visible"]},
+    "excluded":{"type":"array","items":{"type":"object","required":["name","reason"],"properties":{"reason":{"const":"unsupported_camera"}}}},
+    "records":{"type":"array","items":{"type":"object","required":["id","kind","feature","wall","overall","result"],
+      "properties":{"id":{"type":"string"},"kind":{"type":"string"},"feature":{"type":"boolean"},"wall":{"type":["string","null"]},
+        "overall":{"$ref":"#/$defs/summary"},"fusion":{"$ref":"#/$defs/summary"},"other":{"$ref":"#/$defs/summary"},
+        "result":{"enum":["reject","mixed","insufficient","consistent"]}},
+      "if":{"properties":{"feature":{"const":true}}},"then":{"required":["fusion","other"]}}},
+    "views":{"type":"array","items":{"type":"object","required":["name","photo_sha256","source_wh","tolerance_px","items"],
+      "properties":{"name":{"type":"string"},"photo_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},
+        "source_wh":{"$ref":"#/$defs/xy"},"tolerance_px":{"type":"number","exclusiveMinimum":0},
+        "items":{"type":"array","items":{"$ref":"#/$defs/measurement"}}}}}
+  },
+  "$defs":{
+    "xy":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}},
+    "score":{"type":["null","number"],"minimum":0,"maximum":1},
+    "summary":{"type":"object","required":["views","in_frame","scored","visible","missing","median_agreement","median_error_px","median_p90_px","control_views","gain","failures"],
+      "properties":{"median_agreement":{"$ref":"#/$defs/score"},"gain":{"type":["null","number"],"minimum":-1,"maximum":1},"failures":{"type":"array","items":{"type":"string"}}}},
+    "measurement":{"type":"object",
+      "required":["id","used_in_fit","sides","marks","in_frame","blocked","foreground","scored","visible","hits","missing","agreement","median_px","p90_px","control_trials","control","paired_gain"],
+      "properties":{"id":{"type":"string"},"used_in_fit":{"type":["boolean","null"]},"agreement":{"$ref":"#/$defs/score"},
+        "scored":{"type":"boolean"},"visible":{"type":"integer","minimum":0},"control":{"$ref":"#/$defs/score"},
+        "sides":{"type":"array","items":{"type":"object","required":["side","status","fraction"]}},
+        "marks":{"type":"array","items":{"type":"object","required":["ends","states"],
+          "properties":{"ends":{"type":"array","minItems":2,"maxItems":2,"items":{"$ref":"#/$defs/xy"}},"states":{"type":"string","pattern":"^[0-4]+$"}}}}
+      }}
+  }
+}
