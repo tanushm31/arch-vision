@@ -1,0 +1,114 @@
+"""Synthetic wall coordinates, cropped masks, competing surfaces and camera exclusions."""
+import sys
+import unittest
+from pathlib import Path
+
+import cv2 as cv
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
+from try4_fuse import (combine, evaluate, fit, jobs, median, rank, summarize, support,
+                       validate_fusion, verify)
+
+
+WALL = dict(id='wall', axis=1, side=1, offset=3., a=[-2., 3.], b=[2., 3.], stable=True)
+PLAN = dict(floor=-1., ceiling_reference=1., cell_size=.1)
+
+
+def sample(name, center, depth=.12):
+    # Camera facing along Y. The synthetic rectangle is drawn in transport pixels.
+    P = np.array([[110., 100., 0., -110*center], [0., 100., -110., 0.], [0., 1., 0., 0.]])
+    mask = np.ones((200, 200), np.uint8)
+    cv.rectangle(mask, (round(70-40*center), 68), (round(130-40*center), 132), 0, 1)
+    boundary = np.argwhere(mask == 0)[:, ::-1]
+    distance = cv.distanceTransform(mask, cv.DIST_L2, 5)
+    v = dict(P=P, C=np.array([center, 0., 0.]), floor=mask, distance=distance)
+    return dict(v=v, name=name, group='t', proposal=1, boundary=boundary, distance=distance,
+                hidden=np.zeros_like(mask, bool), tolerance=3., depth=dict(median=depth),
+                samples=100, depth_score=.8, appearance=.5, sharpness=5., exposed=.8, area=.1)
+
+
+def row(rect, group='a', weights=(1., 1., 1., 1.)):
+    return dict(rect=rect, weights=weights, group=group, outline=1., neighbors=1)
+
+
+class Fusion(unittest.TestCase):
+    def test_three_separate_rankings(self):
+        rows = [dict(name='a', outline=.9, depth=.4, appearance=.1),
+                dict(name='b', outline=.7, depth=0., appearance=.8),
+                dict(name='c', outline=.1, depth=.5, appearance=.4)]
+        ranks = rank(rows)
+        self.assertEqual([r[0] for r in ranks.values()], ['a', 'c', 'b'])
+        self.assertNotIn('b', ranks['depth'])
+
+    def test_median_outlier_and_tie(self):
+        self.assertEqual(median([1., 2., 90.], [1., 1., .2]), 2.)
+        self.assertEqual(median([1., 2.], [1., 1.]), 1.5)
+
+    def test_cropped_side_abstains_and_door_floor_is_explicit(self):
+        rows = [row([0, .2, 3, 4]), row([2, .1, 3, 4], weights=[0, 1, 1, 1])]
+        rect, counts = combine(rows, 'door_candidate', -1.)
+        self.assertEqual(rect, [0, -1., 3, 4])
+        self.assertEqual(counts[0], 1)
+        self.assertIsNone(combine(rows[1:], 'display', -1.)[0])
+
+    def test_separate_window_extents(self):
+        rect, _ = combine([row([-2., 0, .5, 1]), row([.1, 0, 2., 1], 'b')], 'window_area', -2)
+        self.assertEqual(rect, [-2., 0, 2., 1])
+
+    def test_ambiguous_assemblies_not_merged(self):
+        tracks = [dict(id=k, kind='window_area') for k in 'abc']
+        groups = list(jobs(dict(tracks=tracks, assemblies=[dict(tracks=['a','b']), dict(tracks=['a','c'])])))
+        self.assertEqual(len(groups), 3)
+        self.assertTrue(all(support(g, a)[0] is None for g, a in groups))
+
+    def test_storage_and_uncertain_support_deferred(self):
+        track = dict(kind='storage_likely', members=[0, 1], wall_votes={'p': 2})
+        self.assertIsNone(support([track], None)[0])
+        track.update(kind='display', wall_votes={'p': 1, 'q': 1})
+        self.assertIsNone(support([track], None)[0])
+
+    def test_occlusion_abstains(self):
+        s = sample('camera', 0.)
+        s['hidden'][:] = True
+        sides = evaluate(s, np.eye(3), [70, 68, 130, 132])
+        self.assertTrue(all(e['hidden']==100 and e['visible']==0 and e['median_px'] is None for e in sides))
+
+    def test_openings_never_use_object_depth(self):
+        samples = [sample('a', 0.), sample('b', .4)]
+        self.assertAlmostEqual(fit(samples, 'display', WALL, PLAN)['surface'], 2.88)
+        self.assertEqual(fit(samples, 'door_candidate', WALL, PLAN)['surface'], 3.)
+
+    def test_no_leak_from_target_or_near_duplicate(self):
+        samples = [sample('a', 0.), sample('b', .01), sample('c', .5)]
+        fold = verify(samples, 'display', WALL, PLAN)[0]
+        self.assertEqual(fold['train'], ['c'])
+        samples[0]['depth']['median'] = .9
+        samples[1]['depth']['median'] = .7
+        samples[0]['boundary'][:] = 100
+        changed = verify(samples, 'display', WALL, PLAN)[0]
+        self.assertEqual(fold['surface'], changed['surface'])
+        self.assertEqual(fold['rect'], changed['rect'])
+        self.assertEqual(verify(samples[:2], 'display', WALL, PLAN)[0]['status'], 'no_fit')
+
+    def test_diagnostic_contract(self):
+        try:
+            import jsonschema
+        except ImportError:
+            self.skipTest('Install requirements-try4.txt')
+        samples = [sample('a', 0.), sample('b', .5)]
+        f = fit(samples, 'display', WALL, PLAN)
+        f.update(kind='display', tracks=['t'], wall='wall', assembly=None, status='diagnostic',
+                 folds=verify(samples, 'display', WALL, PLAN))
+        f.update(summarize(f, WALL, PLAN))
+        data = dict(schema_version='try4.fusion.1', decision='review_required', units='relative',
+                    sources={k+'.json':'0'*64 for k in ['associations','wall_plan','plane_candidates']},
+                    features=[f], deferred=[], singletons=[], excluded=[])
+        links = dict(tracks=[dict(id='t', members=[0, 1], kind='display', wall_votes={'wall':2})],
+                     observations=[dict(name=k, representative=1) for k in 'ab'], singletons=[], excluded=[])
+        validate_fusion(data, links)
+        with self.assertRaises(jsonschema.ValidationError):
+            validate_fusion(dict(data, decision='proceed'), links)
+        f['folds'][0]['train'] = ['a']
+        with self.assertRaises(ValueError):
+            validate_fusion(data, links)

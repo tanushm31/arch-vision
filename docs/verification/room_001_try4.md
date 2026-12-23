@@ -252,3 +252,21 @@ Run `.venv-try4/bin/python -W error scripts/try4_track_review.py data/runs/room_
 ### Step 6 handoff to Step 7
 
 **Proceed to diagnostic fusion.** The reviewer elected to retain a continuous window and defer wardrobe reconstruction. The candidate already exists in the association evidence. Preserve its constituent masks and test its extent separately. Exclude ambiguous storage and unsupported identities from fitting. Review answers never determine coordinates or enter ranking. The existing 49 tests passed again with known camera warnings. The association schema, graph and input digests were rechecked. The development decision is recorded separately in `checks/fusion_gate.json`.
+
+### Step 7 — rank sources and fuse in wall coordinates
+
+**Input and purpose.** Use the verified Step 6 associations with the Step 5 coordinate basis, finite wall supports, calibrated transport images, original learned masks, valid depths and recovered cameras. Compare measurements of a feature on the same plane before constructing geometry. Retain shared windows only where a unique assembly spans separate tracks. Use the wider source proposal once in place of the narrower proposal for that camera. Keep the component IDs and alternate outline. No user review file enters the fit.
+
+```sh
+.venv-try4/bin/python -W error scripts/try4_fuse.py data/runs/room_001
+.venv-try4/bin/python -W error -m unittest discover -s tests -p 'test_try4_fuse.py'
+.venv-try4/bin/python -m unittest discover -s tests
+```
+
+**Method.** In `output_try4/surface_fusion.json`, each feature has separate ordered source lists. Outline uses side visibility, projected mask boundaries, image gradients, size and completeness. Depth uses valid sample count and the 10th–90th percentile spread along the wall normal. Appearance uses mask area, exposure and Laplacian sharpness. This ranks photo sources only. It creates no texture. Opening depth checks use a narrow exterior band excluding known obstructions. Both doors and windows stay on the reference wall plane. For other features, use the weighted median of visible interior surface offsets to estimate a parallel face. Positive offset points into the room. Neither support nor offset establishes attachment, thickness or hidden surfaces.
+
+Fit robust per-view extents and combine four sides separately by weighted median. Cropped sides abstain. Preserve visible bottom observations alongside the floor constraint for doors. Use the outer extent of the component estimates for a shared window. Keep unsupported corners, raw overflow and divergent views explicit. All coordinates are relative. The first pass showed that nearly identical poses inflated agreement. Reduce the weight of close neighbors and withhold neighbors within 8% of the vertical span and 8 degrees of viewing direction along with each target. Refit the surface offset and edges for each check. Fixed camera calibration, walls and Step 6 group membership still use shared data.
+
+**Verification.** Sample each projected side at 100 positions. Exclude cropped and semantically occluded samples. Require 60 visible samples overall. Report the fraction within 1.5% of the shorter transport dimension of the target mask's external contour. Also record per-side image edge support, visible counts, depth differences and maximum coordinate movement. This is a directional consistency measure, not accuracy, IoU or evidence of the hidden frame. A partial window mask may omit an entire side. A feature can score well on visible fragments. Flag median below 65%, any view below 40%, limited coverage, unstable supports, overflow, excessive spread or movement over 10% of the corresponding dimension. No automatic promotion.
+
+**Results and decision.** Nine estimates cover ten tracks with 42 scored withheld projections. Every estimate selects at least two different cameras across the three tasks. Six tracks lack a supported wall feature or unique wall majority. Forty singletons including storage remain excluded. The two window groups stay one hypothesis. Its broad alternative extends 0.539 relative units beyond the provisional wall. All ten synthetic fusion tests and the room command pass with warnings treated as errors. The full 59-test suite passed with existing synthetic camera warnings. Decision — inspect alternate projections and defer geometry.

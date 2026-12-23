@@ -48,6 +48,8 @@ Step 7 of 10 is active. Use cross-camera evidence for diagnostic surface fusion.
 
 - Step 6 handoff — the reviewer requested one continuous window for this evaluation and deferred the wardrobe. The association file passes schema, link and source checks. All 49 tests passed again. Proceed with Step 7 diagnostics using general evidence rules. Keep separate component observations, unstable walls and weak identities explicit. The review decision is evaluation metadata only.
 
+- Step 7 fusion — run `.venv-try4/bin/python scripts/try4_fuse.py data/runs/room_001`. Nine diagnostic wall-relative estimates cover ten tracks. Six other tracks and all 40 singletons stay out of fitting. The window is one continuous hypothesis. Its width varies substantially and the wide mask extends past the candidate corner. The wardrobe is deferred. Holding out nearby cameras together exposes optimistic scores from overlapping viewpoints. All 59 tests passed. Inspect projections before geometry. These findings do not supply parameters.
+
 ## Objective
 
 Build a deliberately small technical POC that proves this workflow:
