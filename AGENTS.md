@@ -66,6 +66,8 @@ Step 9.1 is active as a reviewer-requested experiment within Step 9. Fit paramet
 
 - Step 9.1 handoff — reran all 82 tests and verified all seven Step 8 and 9 output digests. The rectified shelving photos show recurring bands and unequal gaps. Prior tray fits varied between splits. Test shelves and rounded versus sharp tray corners as hypotheses. Keep template studies outside accepted construction. No reconstruction input derives from the reviewer’s description.
 
+- Step 9.1 shelving — six original views independently support an uneven pattern. Each held-out fit found seven horizontal bands and one divider axis. Mean contrast support was 76.3% against 47.1% for equal spacing. The uppermost bay has weak divider support. Outer rails and depth remain assumptions. Three synthetic checks passed. Keep the assembly isolated from construction.
+
 ## Objective
 
 Build a deliberately small technical POC that proves this workflow:
