@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["schema_version","decision","sources","units","baseline","excluded","skipped","shelving","ceiling"],
+  "properties": {
+    "schema_version": {"const":"try4.architecture.1"},
+    "decision": {"const":"review_only"},
+    "sources": {"type":"object","required":["camera_alignment.json","construction.json"],"additionalProperties":{"type":"string","pattern":"^[a-f0-9]{64}$"}},
+    "units":{"type":"string"},
+    "baseline":{"type":"string"},
+    "excluded":{"type":"array"},
+    "skipped":{"type":"array"},
+    "shelving":{"type":"array","items":{
+      "type":"object","required":["tracks","wall","layout","assembly","tests","names","placement"],
+      "properties":{
+        "placement":{"const":"isolated_study"},
+        "layout":{"type":"object","required":["horizontal","vertical"],"additionalProperties":{"type":"array","items":{"type":"object","required":["at","width","votes","sign","spread"],"properties":{"at":{"type":"number","exclusiveMinimum":0,"exclusiveMaximum":1},"votes":{"type":"integer","minimum":2}}}}},
+        "assembly":{"type":["object","null"],"required":["pieces","depth_source","width","height","clear_heights"],"properties":{"depth_source":{"const":"default"},"pieces":{"type":"array","items":{"type":"object","required":["kind","box"],"properties":{"box":{"type":"array","minItems":6,"maxItems":6,"items":{"type":"number"}}}}}}},
+        "tests":{"$ref":"#/$defs/tests"}
+      }
+    }},
+    "ceiling":{
+      "type":"object","required":["placement","tests","profile_source","estimate","default","matched","corners","drop","depth_source","baseline_conflicts"],
+      "properties":{
+        "placement":{"const":"isolated_study"},
+        "depth_source":{"const":"default"},
+        "drop":{"type":"number","exclusiveMinimum":0},
+        "profile_source":{"enum":["default","estimated"]},
+        "estimate":{"$ref":"#/$defs/profile"},
+        "default":{"$ref":"#/$defs/profile"},
+        "tests":{"$ref":"#/$defs/tests"},
+        "matched":{"type":"object","required":["eligible","estimate","default"]},
+        "corners":{"type":"object","required":["band_outer","band_inner"],"additionalProperties":{"type":"object","required":["views","means","scored","source","radius_fraction"],"properties":{"source":{"enum":["estimated","default"]},"radius_fraction":{"type":"number","minimum":0,"exclusiveMaximum":0.14}}}}
+      }
+    }
+  },
+  "$defs":{
+    "tests":{"type":"array","items":{"type":"object","required":["name","status"]}},
+    "profile":{"type":"object","required":["wall_box","band_outer","band_inner","projection_z","rim_fraction","gap_fraction","projection_drop_fraction"],"properties":{"wall_box":{"$ref":"#/$defs/rect"},"band_outer":{"$ref":"#/$defs/rect"},"band_inner":{"$ref":"#/$defs/rect"}}},
+    "rect":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}}
+  }
+}

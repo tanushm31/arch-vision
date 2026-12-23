@@ -68,6 +68,8 @@ Step 9.1 is active as a reviewer-requested experiment within Step 9. Fit paramet
 
 - Step 9.1 shelving — six original views independently support an uneven pattern. Each held-out fit found seven horizontal bands and one divider axis. Mean contrast support was 76.3% against 47.1% for equal spacing. The uppermost bay has weak divider support. Outer rails and depth remain assumptions. Three synthetic checks passed. Keep the assembly isolated from construction.
 
+- Step 9.1 tray — grouped predictions on 16 cameras matched both edges at 61 of 265 common stations versus 69 for the default. Outer and inner corner tests had seven and eight usable views respectively. Neither radius is resolved. Preserve the rounded default as a separate design study. All six targeted checks passed. No change to accepted geometry or export status.
+
 ## Objective
 
 Build a deliberately small technical POC that proves this workflow:
