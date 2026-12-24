@@ -12,6 +12,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 
 - Phase A runner — the single command in docs/verification/try5_phase_a.md completed 21 stages from an empty run folder in 412.099 seconds. All three segmentation models ran locally. The camera decision remains revise. A second workspace recovered from an interrupted capture, reused intake and regenerated capture and pixels after a capture checksum mismatch. Nine focused tests passed. Proceed to offline inspection and comparison against the frozen reference.
 
+- Phase A verification — all 20 freeze hashes passed. The read-only comparison in scripts/verify_try5.py confirmed all eight JSON payloads match apart from source hash values and the camera sheet is byte-identical. Chrome displayed the offline preview. The unchanged run reused 21 verified checkpoints in 3.347 seconds. All 111 tests passed with existing synthetic camera warnings. Phase A passed locally. Both shelf variants still require revision. Keep Step 10 closed and the reference frozen. Fresh alignment is the next proposed experiment.
+
 ## Try 4 — Wall-centric reconstruction from ordinary photos
 
 Recover editable, approximate architecture and durable attached assemblies from unordered RGB photos. Keep a separate appearance layer. No new capture, LiDAR, measured scale or human editing required for the experiment. Defer materials, quantities and design until geometry passes. Preserve uncertainty and report missing coverage. No room-specific coordinates, filenames, counts, named wall assignments, old model placements or user descriptions as inference inputs. Room 001 feedback is evaluation only.

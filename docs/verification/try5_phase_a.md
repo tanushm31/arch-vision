@@ -27,3 +27,25 @@ During development the runner gained additional schema and provenance checks. Re
 In a separate run with ID `try5-resume-check` and `--stop-after pixels`, sent SIGINT to the test process group during capture. The CLI returned 130 and recorded the interruption. Resuming reused intake, reran capture and verified pixels. Appending a newline to the test job's generated capture report invalidated both capture and pixels on the next resume. The original photos and recording were untouched.
 
 Run `.venv-try4/bin/python -W error -m unittest discover -s tests -p 'test_try5*.py'`. All nine checks passed. The synthetic fixture also tests stale output retirement, changed recording rejection, isolation, and separation of technical completion from quality.
+
+## Comparison and decision
+
+The main Python was 3.12.13 with OpenCV 5.1.0, NumPy 2.2.6, PyTorch 2.8.0 and Transformers 4.57.3. The geometry Python was 3.14.7 with OpenCV 5.0.0 and NumPy 2.5.3. This test used a clean job directory in the existing installation.
+
+```bash
+shasum -a 256 -c docs/verification/try4_geometry_freeze.sha256
+.venv-try4/bin/python -W error scripts/verify_try5.py \
+  data/runs/try5-phase-a/output_try4 \
+  data/runs/room_001/output_try4/frozen/step_9_3_3ad75f1
+.venv-try4/bin/python -m unittest discover -s tests
+```
+
+All 20 reference hashes passed. The read-only comparison checks the completed job, registered files, source digests and camera identities before comparing with the reference. All eight structured files matched after excluding only the values of the top-level source digests. Source filenames also matched. The combined photo comparison sheet was byte-identical. Chrome rendered the offline cutaway and photo comparison together. The screenshot is `phase_a_preview.png` in the new output folder.
+
+The new associations produced 16 tracks from 95 observations and left 40 singletons. Four supported and four provisional records entered the preview. One deferred record stayed out. The combined model has 48 solids, four clear openings and zero collisions across 1,128 pairs after the frozen display adjustment to shelf height. The ceiling remains an illustrative default.
+
+Both shelf-depth variants scored 16 cameras and excluded two unsupported views. Both returned **revise**. The rejected boundaries include a doorway, the continuous window, one floor seam, three wall junctions and the panel surround. Keep the review-only model at relative scale. Unchanged output shows that orchestration preserved the engine's behavior, including its failures.
+
+All 10 focused tests passed with warnings treated as errors, including a regression test for differences in geometry or source names. All 111 tests passed in the full suite with existing numerical warnings in the synthetic camera tests.
+
+**Decision — proceed to planning fresh alignment.** Phase A passed the local integration test. The replay still needs the original alignment for the exact working photos. New households, a fresh GPU run, optional-feature handling and export readiness remain unverified.

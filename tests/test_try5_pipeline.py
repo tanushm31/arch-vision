@@ -109,3 +109,17 @@ class Pipeline(unittest.TestCase):
         pipeline.CONTRACT.validate(job)
         job['steps']['measure']['status'] = 'failed'
         self.assertFalse(pipeline.CONTRACT.is_valid(job))
+
+    def test_comparison_allows_only_source_digest_changes(self):
+        from verify_try5 import compare_record
+        pipeline.run(self.args)
+        first,second = self.out/'a.json',self.out/'b.json'
+        write(first,dict(sources={'input':'old'},geometry=[1]))
+        write(second,dict(sources={'input':'new'},geometry=[1]))
+        compare_record(first,second)
+        write(second,dict(sources={'different':'new'},geometry=[1]))
+        with self.assertRaisesRegex(ValueError,'source names'):
+            compare_record(first,second)
+        write(second,dict(sources={'input':'new'},geometry=[2]))
+        with self.assertRaisesRegex(ValueError,'Changed reconstruction'):
+            compare_record(first,second)

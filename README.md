@@ -1,8 +1,31 @@
 # Home Renovation AI — Geometry POC
 
-## Try 2: structured room geometry
+## Try 5 Phase A — local reconstruction
 
-The current geometry-first slice builds a simplified, editable room shell from the frozen room photo bundle. It records line evidence overlays and exports a browser viewer with walls, floor, ceiling, openings, and approximate features.
+Run from the repository root on the prepared Mac. This example uses the development photos and their recorded MapAnything alignment. The command creates a new run ID and prints its location.
+
+```bash
+.venv-try4/bin/python scripts/reconstruct.py \
+  --input data/runs/room_001/input/images \
+  --replay data/runs/room_001/output_try3 \
+  --geometry-python /opt/homebrew/bin/python3
+```
+
+The photo contents must match the recording exactly. Names and folder order may change. The job stages only the matching photos, transport images, manifest fields, points, confidence and camera data. It regenerates learned masks, wall and feature estimates, diagnostic geometry and camera comparisons. The command runs locally with CPU inference by default.
+
+Open `data/runs/<run-id>/output_try4/integrated_review.html` offline. Read `result.json` there for the camera verdict, rejected boundaries, deferred features and links to the evidence. The approximate model is for review only. The development room still receives **revise**.
+
+- To resume, repeat the command with `--run-id <printed-id> --resume`. Check `job/status.json` for progress and `job/logs/` for stage failures.
+- To pause at a checkpoint, add e.g. `--stop-after pixels`. Remove that option when resuming.
+- For a new job, omit the ID or supply an unused one. New or changed photos require fresh alignment, planned for Phase B.
+
+The local job requires a POSIX environment, the packages in `requirements-try4.txt`, pinned model files in `.try4-models/` (prepared with `scripts/try4_weights.py`) and the local recording. The optional second interpreter reproduces the earlier geometry environment. By default all stages use the invoking Python. See the [verification notes](docs/verification/try5_phase_a.md) for versions, tests and limitations.
+
+## Historical experiments
+
+### Try 2 structured room geometry
+
+The Try 2 script builds a simplified, editable room shell from the frozen room photo bundle. It records line evidence overlays and exports a browser viewer with walls, floor, ceiling, openings, and approximate features.
 
 ```bash
 python3 scripts/build_room_model.py \
@@ -20,9 +43,9 @@ This first executable slice proves the core geometry loop locally:
 room photographs → feature matching → camera poses → sparse 3D point cloud → browser viewer
 ```
 
-The current engine is an OpenCV sparse structure-from-motion baseline. It is intentionally lightweight and has arbitrary relative scale. VGGT can later be added behind the same output contract and compared against this baseline.
+The original baseline used OpenCV sparse structure from motion with arbitrary relative scale.
 
-## Run with the supplied room photos
+### Run the sparse baseline with the supplied room photos
 
 ```bash
 python3 scripts/run_room_poc.py "/Users/axstormx/Downloads/Room Angles"
@@ -36,7 +59,7 @@ data/runs/room_001/output/viewer.html
 
 The preparation step creates JPEG working copies and a manifest. It does not modify the original HEIC photographs.
 
-## Outputs
+### Sparse baseline outputs
 
 - `point_cloud.ply`: colored sparse 3D point cloud.
 - `camera_poses.json`: estimated relative camera poses.
@@ -44,7 +67,7 @@ The preparation step creates JPEG working copies and a manifest. It does not mod
 - `point_cloud_preview.png`: static front/top/side inspection preview.
 - `viewer.html`: self-contained interactive orbit/zoom/pan viewer.
 
-## Honest limitations
+### Sparse baseline limitations
 
 - Geometry is sparse and relative-scale, not a dimensionally accurate architectural model.
 - Textureless walls, glossy surfaces, and occlusions can produce holes or outliers.
