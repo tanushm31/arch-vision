@@ -19,18 +19,19 @@
 <div class="workspace">
 <section class="panel" id="uploadPanel">
 <div class="row"><h2>New scan</h2><button class="link" id="clear" hidden>Clear all</button></div>
-<input type="file" id="files" accept="image/jpeg,image/webp,image/png" multiple hidden>
+<input type="file" id="files" accept="image/jpeg,image/webp,image/png,.heic,.heif" multiple hidden>
 <div id="drop">
 <div id="empty">
 <svg class="pictures" viewBox="0 0 106 80" fill="none" aria-hidden="true">
 <g transform="rotate(-13 49 42)"><rect x="13" y="12" width="66" height="50" rx="7" fill="#e3ece5" stroke="#65887e" stroke-width="1.6"/><path d="M21 22h44" stroke="#97b3a4" stroke-width="2"/></g>
 <g transform="rotate(9 59 41)"><rect x="27" y="16" width="65" height="49" rx="7" fill="#fff" stroke="#305f54" stroke-width="1.8"/><path d="m34 52 14-16 12 13 9-8 16 15v2H34Z" fill="#c6ded0"/><path d="m34 52 14-16 12 13 9-8 16 15" stroke="#305f54" stroke-width="1.7" stroke-linejoin="round"/><circle cx="73" cy="30" r="5" fill="#e6a84b"/></g>
 <circle cx="86" cy="60" r="14" fill="#1a594b" stroke="#fafbf9" stroke-width="3"/><path d="M80 60h12m-6-6v12" stroke="#fff" stroke-width="2"/></svg>
-<h3>Drop room photos here</h3><p>JPEG, PNG or WebP · 256 MB total</p>
+<h3>Drop room photos here</h3><p>JPEG, HEIC, PNG or WebP · 256 MB total</p>
 </div>
 <div id="selection" hidden><strong id="count"></strong><div id="thumbs"></div></div>
 <button id="browse" class="outline">Choose photos</button>
 </div>
+<input id="label" aria-label="Room name, optional" placeholder="Room name (optional)" maxlength="50" autocomplete="off" hidden>
 <p class="hint" id="hint">Aim for 8–16 overlapping views, including corners.</p>
 <p id="error" role="alert" hidden></p>
 <button id="start" class="primary" disabled>Reconstruct room <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>

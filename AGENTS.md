@@ -40,6 +40,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 
 - Step 3/4 local UI — the loopback upload service starts the public reconstruction function with a fresh job ID. Four synthetic HTTP checks passed. Chrome submitted the 18 development photos through the file picker. All source hashes matched and the fresh run started with no reused stages. Confirmed that reloading shows live progress and the earlier viewer remains usable. See docs/verification/try5_ui.md. Blind evaluation is still pending.
 
+- Step 3/4 UI checks — added the Mac launcher and reused the existing HEIC converter. All 18 original HEIC files converted to the same hashes as the prepared working photos. Chrome checked selection, removal, duplicate handling, an invalid photo, progress after refresh, the four reviewer poses, switching photos, alternate depth and Back navigation. All 133 tests passed with the known camera warnings. Keep optional room labels browser-local and independent from the reconstruction.
+
 ## Try 4 — Wall-centric reconstruction from ordinary photos
 
 Recover editable, approximate architecture and durable attached assemblies from unordered RGB photos. Keep a separate appearance layer. No new capture, LiDAR, measured scale or human editing required for the experiment. Defer materials, quantities and design until geometry passes. Preserve uncertainty and report missing coverage. No room-specific coordinates, filenames, counts, named wall assignments, old model placements or user descriptions as inference inputs. Room 001 feedback is evaluation only.

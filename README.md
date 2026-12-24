@@ -1,5 +1,21 @@
 # Home Renovation AI — Geometry POC
 
+## Step 3/4 — Local room scanner
+
+On the prepared Mac, double-click [Open ArchVision.command](Open%20ArchVision.command) in Finder. Or run the following from the project root.
+
+```bash
+.venv-try4/bin/python scripts/room_ui.py --open
+```
+
+The [local app](http://127.0.0.1:8765/) uses the existing Try 5 environment and cached models. Keep the Terminal window open and the Mac awake while processing. Press Control-C in that window to stop the server after the scan finishes.
+
+1. Select or drop overlapping still photos from one room. Use JPEG, PNG, WebP or HEIC/HEIF with the existing `heif-convert` utility. Aim for 8–16 views. The minimum is three and the request limit is 256 MiB. For the development run select all files in `data/runs/room_001/input/images/`.
+2. Optionally name the scan. Names stay in this browser on this Mac and never enter reconstruction. Click **Reconstruct room**. The app processes one scan at a time. Reopening the page during processing reconnects to the active scan.
+3. Rotate the result, switch to the plan or ceiling, or use **Camera check** to compare it with the photos. Reopen completed previews from **Recent scans**. **Geometry JSON**, **Report** and **Offline viewer** download local copies. The offline viewer contains photos.
+
+Results are approximate and carry a separate camera verdict. **Needs revision** means that a preview was generated and some boundaries failed validation. The original and converted working inputs are handled locally. Each job keeps a copy of its working images and artifacts in `data/runs/<run-id>/output_try4/`. This service binds only to the local machine. See the [UI verification notes](docs/verification/try5_ui.md).
+
 ## Step 3/4 — Get a room preview from photos
 
 Use the prepared Python environment from the project root. Supply a folder of overlapping JPEG, PNG or WebP photos of one room. The function reads only working photos from the folder and starts a new local job every time.

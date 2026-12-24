@@ -62,6 +62,33 @@ class UploadTests(unittest.TestCase):
                 self.assertFalse(self.scans.busy.locked())
             worker.assert_not_called()
 
+    def test_heic_uses_existing_converter_in_an_isolated_folder(self):
+        data = b'\x00\x00\x00\x18ftypheic' + b'payload'
+        body = multipart([data, *self.photos[1:]]).replace(b'same.jpg', b'original.HEIC')
+        converted = []
+        def convert(source, dest):
+            self.assertEqual(source.read_bytes(), data)
+            self.assertEqual(source.name, 'upload.heic')
+            self.assertNotEqual(dest.parent, self.root)
+            dest.write_bytes(self.photos[0])
+            converted.append(source)
+        with patch.object(ui, 'convert_or_copy', convert):
+            ui.unpack('multipart/form-data; boundary=example', body, self.root)
+        self.assertEqual(len(converted), 1)
+        self.assertFalse(converted[0].exists())
+        self.assertEqual([p.read_bytes() for p in sorted(self.root.iterdir())], self.photos)
+
+    def test_stale_status_does_not_poll_forever(self):
+        import fcntl
+        job = ui.output_for(self.job)/'job'
+        job.mkdir(parents=True)
+        (job/'status.json').write_text(json.dumps(dict(run_id=self.job, status='running',
+            current='align', started=1, steps={})))
+        with (job/'lock').open('w') as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            self.assertEqual(json.loads(self.request(self.url)[1])['status'], 'running')
+        self.assertEqual(json.loads(self.request(self.url)[1])['status'], 'interrupted')
+
     def test_loopback_and_fixed_routes_only(self):
         self.assertEqual(self.request(host='outside.invalid')[0],403)
         self.assertEqual(self.request(photos=self.photos, origin='https://outside.invalid')[0],403)

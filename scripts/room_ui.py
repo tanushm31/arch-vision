@@ -8,6 +8,7 @@ from pathlib import Path
 from queue import Queue
 import re
 import shutil
+import subprocess
 import sys
 from tempfile import TemporaryDirectory
 from threading import Lock, Thread
@@ -19,6 +20,7 @@ from jsonschema import ValidationError
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from src import reconstruction
+from prepare_room import convert_or_copy
 from reconstruct import workflow
 
 RUNS = ROOT/'data/runs'
@@ -32,6 +34,23 @@ OUTPUTS = {
     'report': ('result.json', 'application/json'),
     'photos': ('integrated_cameras.jpg', 'image/jpeg'),
 }
+
+
+def working_photo(part, index):
+    data = part.get_payload(decode=True)
+    suffix = Path(part.get_filename('')).suffix.lower()
+    # Some browsers already transcode the file before sending it.
+    if suffix in ('.heic', '.heif') and data[4:8] == b'ftyp':
+        with TemporaryDirectory(prefix='room-convert-') as path:
+            source = Path(path)/('upload'+suffix)
+            dest = Path(path)/'working.jpg'
+            source.write_bytes(data)
+            try:
+                convert_or_copy(source, dest)
+                data = dest.read_bytes()
+            except (OSError, RuntimeError, subprocess.CalledProcessError):
+                raise ValueError(f'Could not convert photo {index}. Export it as a still JPEG and retry.') from None
+    return data
 
 
 def unpack(content_type, body, folder):
@@ -48,7 +67,7 @@ def unpack(content_type, body, folder):
     for i, part in enumerate(parts, 1):
         if part.get_param('name', header='content-disposition') != 'photos' or part.is_multipart():
             raise ValueError('Only photo files can be uploaded.')
-        data = part.get_payload(decode=True)
+        data = working_photo(part, i)
         try:
             with Image.open(BytesIO(data), formats=list(formats)) as photo:
                 if photo.width * photo.height > Image.MAX_IMAGE_PIXELS or getattr(photo, 'is_animated', False):
@@ -125,6 +144,18 @@ class Scans:
                    started=job['started'], done=sum(s['status']=='done' for s in job['steps'].values()))
         if run in self.errors:
             row.update(status='failed', error=self.errors[run])
+        elif row['status']=='running' and (not active or active['id'] != run):
+            # A force-quit can leave a running status on disk after the worker has gone.
+            import fcntl
+            lock = out/'job/lock'
+            if lock.is_file():
+                with lock.open() as handle:
+                    try:
+                        fcntl.flock(handle, fcntl.LOCK_SH | fcntl.LOCK_NB)
+                    except BlockingIOError:
+                        pass
+                    else:
+                        row.update(status='interrupted')
         elif row['status']=='completed':
             room = reconstruction._load(out)
             row.update(decision=room.report['decision'], connected=room.report['connected'],
@@ -237,14 +268,23 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(dict(id=run), 202)
 
 
-def serve(port):
+def serve(port, open_browser=False):
     with ThreadingHTTPServer(('127.0.0.1', port), Handler) as server:
         server.scans = Scans()
-        print(f'ArchVision  http://127.0.0.1:{server.server_port}/', flush=True)
+        url = f'http://127.0.0.1:{server.server_port}/'
+        print(f'ArchVision  {url}', flush=True)
+        if open_browser:
+            import webbrowser
+            webbrowser.open(url)
         server.serve_forever()
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', type=int, default=8765)
-    serve(parser.parse_args().port)
+    parser.add_argument('--open', action='store_true', help='Open the app in the default browser')
+    args = parser.parse_args()
+    try:
+        serve(args.port, args.open)
+    except KeyboardInterrupt:
+        print('Stopped the local server.')

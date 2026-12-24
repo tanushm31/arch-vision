@@ -9,7 +9,7 @@ function error(message) {
 function selection() {
   const size = [...files.values()].reduce((n,f)=>n+f.size,0)
   $('empty').hidden = files.size>0
-  $('selection').hidden = $('clear').hidden = !files.size
+  $('selection').hidden = $('clear').hidden = $('label').hidden = !files.size
   $('browse').textContent = files.size ? 'Add photos' : 'Choose photos'
   $('count').textContent = files.size+' selected · '+(size/1048576).toFixed(1)+' MB'
   $('start').disabled = files.size<3 || size>=256*1048576
@@ -19,7 +19,7 @@ function selection() {
 function add(items) {
   let skipped = false
   for (const file of items) {
-    if (!/\.(jpe?g|png|webp)$/i.test(file.name)) { skipped=true; continue }
+    if (!/\.(jpe?g|png|webp|heic|heif)$/i.test(file.name)) { skipped=true; continue }
     const key = JSON.stringify([file.name,file.size,file.lastModified])
     if (files.has(key)) continue
     files.set(key,file)
@@ -28,17 +28,23 @@ function add(items) {
     b.setAttribute('aria-label',b.title)
     img.src=URL.createObjectURL(file)
     img.alt=''
-    img.onload=img.onerror=()=>URL.revokeObjectURL(img.src)
+    img.onload=()=>URL.revokeObjectURL(img.src)
+    img.onerror=()=>{
+      URL.revokeObjectURL(img.src)
+      img.remove()
+      b.textContent=file.name.split('.').pop().toUpperCase()
+    }
     b.append(img)
     b.onclick=()=>{ files.delete(key); b.remove(); selection() }
     $('thumbs').append(b)
   }
   selection()
-  if(skipped) error('Skipped unsupported files. Convert HEIC to JPEG before uploading.')
+  if(skipped) error('Skipped unsupported files. Choose still JPEG, HEIC, PNG or WebP photos.')
 }
 $('browse').onclick=()=>$('files').click()
 $('files').onchange=e=>{add(e.target.files); e.target.value=''}
-$('clear').onclick=()=>{files.clear(); $('thumbs').replaceChildren(); selection()}
+$('clear').onclick=()=>{files.clear(); $('label').value=''; $('thumbs').replaceChildren(); selection()}
+$('empty').onclick=()=>$('files').click()
 $('drop').ondragover=e=>{e.preventDefault(); $('drop').classList.add('over')}
 $('drop').ondragleave=()=>$('drop').classList.remove('over')
 $('drop').ondrop=e=>{e.preventDefault(); $('drop').classList.remove('over'); add(e.dataTransfer.files)}
@@ -53,14 +59,22 @@ $('start').onclick=async()=>{
   const ordered=[...files.values()].sort((a,b)=>a.name<b.name?-1:a.name>b.name?1:0)
   for(const file of ordered) body.append('photos',file)
   $('start').disabled=true
+  $('uploadPanel').inert=true
   $('start').textContent='Checking photos…'
   try {
     const job=await request(api,{method:'POST',headers:{'X-Room-Upload':'1'},body})
+    // Labels are optional and browser-local. The worker receives photos only.
+    const label=$('label').value.trim()
+    if(label) {
+      try { localStorage.setItem('room.'+job.id,label) } catch { /* Private browsing may block storage. */ }
+    }
     location.hash=job.id
   } catch(e) {
     selection()
     error(e.message)
     $('start').textContent='Reconstruct room →'
+  } finally {
+    $('uploadPanel').inert=false
   }
 }
 
@@ -75,6 +89,9 @@ const stages = {
   media:'Fitting media furniture', integrate:'Combining room features', review:'Rendering interactive views'
 }
 const date = new Intl.DateTimeFormat(undefined,{day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})
+function roomName(scan) {
+  try { return localStorage.getItem('room.'+scan.id) } catch { return null }
+}
 function renderHistory(history) {
   $('recent').hidden = !history.length
   $('list').replaceChildren()
@@ -83,7 +100,15 @@ function renderHistory(history) {
     link.href='#'+scan.id
     link.className='scan'
     link.innerHTML='<span class="cube"><svg viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10"/></svg></span><strong></strong><span class="connections"></span><span class="verdict"></span><span class="arrow" aria-hidden="true">→</span>'
-    link.querySelector('strong').textContent = date.format(scan.started*1000)
+    const label=roomName(scan)
+    const stamp=date.format(scan.started*1000)
+    const title=link.querySelector('strong')
+    title.textContent=label||stamp
+    if(label) {
+      const time=document.createElement('small')
+      time.textContent=stamp
+      title.append(time)
+    }
     link.querySelector('.connections').textContent = scan.count+' photos · '+scan.connected+' aligned'
     link.querySelector('.verdict').textContent = scan.decision==='revise' ? 'Needs revision' : 'Review required'
     $('list').append(link)
@@ -113,16 +138,17 @@ function renderLatest(scan) {
       for(const b of $('poses').children)b.setAttribute('aria-pressed',String(b===e.target))
     }
   }
-  frame.src=api+'/'+scan.id+'/viewer'
+  frame.contentWindow.location.replace(api+'/'+scan.id+'/viewer')
 }
 function review(scan) {
   const url=api+'/'+scan.id+'/'
   $('home').hidden=$('homeTools').hidden=true
   $('tools').hidden=$('review').hidden=false
-  $('cutaway').removeAttribute('src')
-  $('review').src=url+'viewer'
+  // Only the parent hash represents navigation. Back should leave the entire viewer.
+  $('cutaway').contentWindow.location.replace('about:blank')
+  $('review').contentWindow.location.replace(url+'viewer')
   for(const key of ['geometry','report','offline']) $(key).href=url+key
-  document.title='Review · '+date.format(scan.started*1000)+' · ArchVision'
+  document.title='Review · '+(roomName(scan)||date.format(scan.started*1000))+' · ArchVision'
   window.scrollTo(0,0)
 }
 function running(scan,order) {
@@ -149,6 +175,7 @@ async function monitor(id,order) {
     const scan=await request(api+'/'+id)
     if(location.hash!=='#'+id)return
     if(scan.status==='completed')return review(scan)
+    if(scan.status==='interrupted')return failed('The local worker stopped. Select the photos again to start a fresh scan.')
     if(scan.status!=='running'){
       return failed(scan.error==='coverage' ?
         'Too few views aligned. Include more overlapping photos of corners, walls and the floor.' :
