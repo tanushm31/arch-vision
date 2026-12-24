@@ -33,3 +33,11 @@ The browser submission completed in 714.713 seconds with no reused stages. Both 
 Chrome reconnected during processing, automatically opened the finished viewer, and downloaded the JSON geometry, report and offline viewer with checksums matching the local files. Restarting the final server exposed the completed job as the latest model. Verified reopening it through Recent scans. Screenshots are in the new output folder as `upload_ui.png` and `room_ui.png`.
 
 **Decision — the local workflow is ready for use.** Keep the review verdict visible. Repetition on this development room establishes reproducibility here. Generalization to other rooms remains the Step 4/4 experiment.
+
+## Opening the HTML file in Zen
+
+Opened both viewer/index.html as a file and the running local app in isolated Zen profiles. The file reproduced the reported default fonts and oversized SVG because its asset URLs resolved against the filesystem root. The server already returned CSS with the expected MIME type. Changed the asset paths to be relative and added intrinsic icon sizes. Direct file access now shows a launch link and instructions for starting the server.
+
+To verify, start the app, open viewer/index.html in Zen, click **Open ArchVision**, then select a recent scan. The browser marked the first navigation from the file as cross-site. The server now allows this for top-level navigation to the static home document only. Rechecked in Zen at 1470 × 920. The upload form, populated cutaway and all three saved scans appeared. Opening the latest result showed 16 source cameras and two exclusions. No reconstruction was started.
+
+Run `.venv-try4/bin/python -W error -m unittest discover -s tests -p test_room_ui.py` and `.venv-try4/bin/python -m unittest discover -s tests`. All seven UI tests and all 134 total tests passed. The new regression check covers the asset references, home navigation, host restriction and denial of cross-site iframe, upload, history and viewer requests. Retain the existing geometry verdict.

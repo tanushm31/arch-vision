@@ -46,6 +46,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 
 - Step 3/4 UI verified — the 18-photo browser job completed 22 fresh stages in 714.713 seconds with no reuse. The model and camera measurements matched the revised development run except for source digests. The camera sheet and summary were byte-identical. Browser downloads matched the three generated files. Verified reopening the completed scan after restarting the final server. Keep the revise verdict and the shelf clearance warning. No unseen room has been processed.
 
+- Step 3/4 Zen UI fix — reproduced missing styles by opening viewer/index.html directly. Relative assets now load a local launch page. Zen followed the link to the scanner, rendered the model and opened a saved review. All 134 tests passed. No inference or geometry changes.
+
 ## Try 4 — Wall-centric reconstruction from ordinary photos
 
 Recover editable, approximate architecture and durable attached assemblies from unordered RGB photos. Keep a separate appearance layer. No new capture, LiDAR, measured scale or human editing required for the experiment. Defer materials, quantities and design until geometry passes. Preserve uncertainty and report missing coverage. No room-specific coordinates, filenames, counts, named wall assignments, old model placements or user descriptions as inference inputs. Room 001 feedback is evaluation only.

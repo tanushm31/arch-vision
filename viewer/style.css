@@ -74,6 +74,9 @@ iframe { display:block;width:100%;border:0 }
 #poses button { color:#e8f1ef;border-radius:6px;padding:6px 13px;font-size:13px }
 #poses button[aria-pressed=true] { background:white;color:var(--ink) }
 #tips { margin:auto;max-width:440px;color:#ebf4f1;font-size:17px }
+#launcher { gap:20px;justify-content:center }
+#launcher p { color:var(--muted) }
+#launcher strong { color:var(--ink) }
 ol { padding-left:23px }
 li { margin:14px 0;padding-left:5px }
 #recent { margin:34px 0 0 }

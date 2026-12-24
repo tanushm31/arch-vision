@@ -40,10 +40,12 @@ class UploadTests(unittest.TestCase):
         self.url = '/api/jobs/'+self.job
         self.photos = [picture(x) for x in ['red', 'blue', 'yellow']]
 
-    def request(self, path='/api/jobs', photos=None, host='127.0.0.1:8765', origin='http://127.0.0.1:8765'):
+    def request(self, path='/api/jobs', photos=None, host='127.0.0.1:8765', origin=None, extra=''):
         method = 'GET' if photos is None else 'POST'
         payload = b'' if photos is None else multipart(photos)
-        data = (f'{method} {path} HTTP/1.0\r\nHost: {host}\r\nOrigin: {origin}\r\n'
+        if origin:
+            extra += f'Origin: {origin}\r\n'
+        data = (f'{method} {path} HTTP/1.0\r\nHost: {host}\r\n{extra}'
                 'X-Room-Upload: 1\r\nContent-Type: multipart/form-data; boundary=example\r\n'
                 f'Content-Length: {len(payload)}\r\n\r\n').encode()+payload
         output = BytesIO()
@@ -94,6 +96,20 @@ class UploadTests(unittest.TestCase):
         self.assertEqual(self.request(photos=self.photos, origin='https://outside.invalid')[0],403)
         for path in ['/../AGENTS.md', self.url+'/job/status.json', self.url+'/geometry', '/api/jobs/../../viewer']:
             self.assertEqual(self.request(path)[0],404)
+
+    def test_local_file_entry_only_opens_the_landing_page(self):
+        cross = 'Sec-Fetch-Site: cross-site\r\n'
+        nav = cross+'Sec-Fetch-Mode: navigate\r\nSec-Fetch-Dest: document\r\n'
+        code, html = self.request('/', extra=nav)
+        self.assertEqual(code, 200)
+        self.assertIn(b'href="./style.css"', html)
+        self.assertIn(b'src="./app.js"', html)
+        self.assertEqual(self.request('/', extra=cross)[0], 403)
+        self.assertEqual(self.request('/', host='outside.invalid', extra=nav)[0], 403)
+        self.assertEqual(self.request('/', extra=nav.replace('document','iframe'))[0], 403)
+        self.assertEqual(self.request(extra=nav)[0], 403)
+        self.assertEqual(self.request(self.url+'/viewer', extra=nav)[0], 403)
+        self.assertEqual(self.request(photos=self.photos, extra=nav)[0], 403)
 
     def test_worker_receives_original_bytes_progress_and_exclusive_access(self):
         finish = Event()

@@ -216,5 +216,12 @@ $('guide').append($('tips').cloneNode(true))
 $('guide').lastChild.removeAttribute('id')
 $('guideBtn').onclick=()=>$('guide').showModal()
 $('close').onclick=()=>$('guide').close()
-window.addEventListener('hashchange',load)
-load()
+if(location.protocol==='file:') {
+  // Local files can display the guide, but uploads need the loopback server.
+  $('uploadPanel').hidden = $('latest').hidden = true
+  $('launcher').hidden = $('first').hidden = false
+  document.querySelector('.brand').href = $('launch').href
+} else {
+  window.addEventListener('hashchange',load)
+  load()
+}

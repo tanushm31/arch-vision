@@ -180,9 +180,14 @@ class Handler(BaseHTTPRequestHandler):
     def allowed(self):
         port = self.server.server_port
         host = self.headers.get('Host')
+        # Browsers mark a link from file:// as cross-site. Only the static
+        # landing document can be reached this way, never a scan or upload.
+        landing = (self.command == 'GET' and self.path == '/'
+                   and self.headers.get('Sec-Fetch-Mode') == 'navigate'
+                   and self.headers.get('Sec-Fetch-Dest') == 'document')
         if (host not in (f'127.0.0.1:{port}', f'localhost:{port}')
                 or self.headers.get('Origin', 'http://'+host) != 'http://'+host
-                or self.headers.get('Sec-Fetch-Site') == 'cross-site'):
+                or (self.headers.get('Sec-Fetch-Site') == 'cross-site' and not landing)):
             self.send_error(403)
             return False
         return True
