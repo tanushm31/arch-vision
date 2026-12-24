@@ -1,4 +1,4 @@
-"""Try 5 Phase A. Rebuild a diagnostic preview from photos and a recorded alignment."""
+"""Reconstruct a diagnostic room from photos with fresh or recorded alignment."""
 import argparse
 import ast
 import fcntl
@@ -19,6 +19,7 @@ from jsonschema import Draft202012Validator, ValidationError
 from try4_pixels import read
 from try4_weights import MODELS, ROOT as WEIGHTS
 from try5_replay import digest, inspect, stage, write
+from try5_photos import freeze, inspect_photos
 
 SCRIPTS = Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent
@@ -51,6 +52,13 @@ STEPS = [
     ('review','try4_integrated_review',(),('integrated_alignment.json','integrated_thin_check.json',
                                           'integrated_review.html','integrated_cameras.jpg')),
 ]
+
+
+def workflow(fresh):
+    if not fresh:
+        return STEPS
+    return [('intake',None,(),('job/input',)), STEPS[1],
+            ('align','try5_align',(),('alignment',)), *STEPS[2:]]
 
 
 def fingerprint(data):
@@ -136,9 +144,17 @@ def verify_step(out,name,outputs,identity):
                 {r['filename']:r['sha256'] for r in report['images']}!=identity['photos']):
             raise ValueError('Capture file mismatch')
     if name=='intake':
-        original = out/'job/recorded/input/images'
+        original = out/outputs[0]/('images' if identity['version']=='try5.photos.1' else 'input/images')
         if any(digest(original/k)!=v for k,v in identity['photos'].items()):
             raise ValueError('Changed working photos')
+    if name=='align':
+        from try5_align import validate
+        validate(out/'alignment',identity['photos'])
+    if name=='pixels' and identity['version']=='try5.photos.1':
+        cameras = read(out/'alignment/alignment_metadata.json')['cameras']
+        for row,cam in zip(read(out/'image_transforms.json')['images'],cameras,strict=True):
+            if any(row[k]!=cam[k] for k in ('source_wh','transport_wh','map_wh','original_to_map','valid')):
+                raise ValueError('Pixel handoff disagrees with fresh alignment')
     if name in ('pixels','cameras','planes','evidence'):
         from try4_validate import run
         run(out,('pixels','cameras','planes','evidence').index(name)+1)
@@ -157,10 +173,10 @@ def verify_step(out,name,outputs,identity):
                 raise ValueError('Alignment scored a different photo')
 
 
-def summary(out):
+def summary(out,mode='recorded_alignment'):
     data = read(out/'integrated_alignment.json')
     gate = read(out/'construction_input.json')
-    return dict(schema_version='try5.result.1',mode='recorded_alignment',preview='integrated_review.html',
+    return dict(schema_version='try5.result.1',mode=mode,preview='integrated_review.html',
                 geometry='integrated_preview.json',alignment='integrated_alignment.json',
                 status='job/status.json',manifest='job/manifest.json',capture_report='job/audit/capture_report.json',
                 source_cameras='integrated_cameras.jpg',alternative='integrated_thin_check.json',
@@ -175,21 +191,34 @@ def summary(out):
 def execute(args,out,identity,paths,job):
     folder = out/'job'
     status = folder/'status.json'
-    recorded = folder/'recorded'
+    fresh = identity['version']=='try5.photos.1'
+    recorded = folder if fresh else folder/'recorded'
+    steps = workflow(fresh)
     runtimes = {exe:runtime(exe) for exe in {args.geometry_python,sys.executable}}
     chain = fingerprint(identity)
     with tempfile.TemporaryDirectory(prefix='try5-') as temp:
         # The frozen readers expect these three sibling directories. Expose only
         # the sanitized copies and this job's own outputs, never the recording.
         room = Path(temp)
-        for n in ('input','output_try3'):
-            (room/n).symlink_to(recorded/n,target_is_directory=True)
+        (room/'input').symlink_to(recorded/'input',target_is_directory=True)
+        legacy = room/'output_try3'
+        if fresh:
+            # Confine historical names to this temporary adapter for the frozen readers.
+            legacy.mkdir()
+            (legacy/'alignment').symlink_to(out/'alignment',target_is_directory=True)
+            (legacy/'try3_alignment_input_compact.zip').symlink_to(out/'alignment/images.zip')
+            (legacy/'frozen_manifest.json').symlink_to(recorded/'input/manifest.json')
+        else:
+            legacy.symlink_to(recorded/'output_try3',target_is_directory=True)
         (room/'output_try4').symlink_to(out,target_is_directory=True)
-        for i,(name,script,extra,outputs) in enumerate(STEPS,1):
+        for i,(name,script,extra,outputs) in enumerate(steps,1):
             job['current'] = name
             exe = args.geometry_python if name in ('pixels','cameras','planes','evidence') else sys.executable
-            settings = dict(previous=chain,runtime=runtimes[exe],code=code_files(script or 'try5_replay'),
+            settings = dict(previous=chain,runtime=runtimes[exe],code=code_files(script or ('try5_photos' if fresh else 'try5_replay')),
                             args=extra,outputs=outputs,stage=name)
+            if name=='align':
+                settings.update(device=args.device,torch=version('torch'))
+                extra = ('--device',args.device)
             if name in MODELS:
                 path = WEIGHTS/MODELS[name][1]
                 if not path.is_dir():
@@ -201,12 +230,12 @@ def execute(args,out,identity,paths,job):
             previous = job['steps'].get(name)
             if cached(out,outputs,previous,key):
                 verify_step(out,name,outputs,identity)
-                print(f'[{i}/{len(STEPS)}] {name} cached',flush=True)
+                print(f'[{i}/{len(steps)}] {name} cached',flush=True)
                 job['reused'].append(name)
             else:
-                print(f'[{i}/{len(STEPS)}] {name}',flush=True)
+                print(f'[{i}/{len(steps)}] {name}',flush=True)
                 invalid = []
-                for later,_,_,targets in STEPS[i-1:]:
+                for later,_,_,targets in steps[i-1:]:
                     job['steps'].pop(later,None)
                     invalid.extend(targets)
                 info = job['steps'][name] = dict(status='running',key=key,started=time.time())
@@ -221,7 +250,9 @@ def execute(args,out,identity,paths,job):
                 log = folder/'logs'/(name+'.log')
                 with log.open('a') as f:
                     print('Start',info['started'],name,extra,file=f,flush=True)
-                    if script is None:
+                    if script is None and fresh:
+                        freeze(recorded/'input',identity,paths)
+                    elif script is None:
                         stage(recorded,args.replay,identity,paths)
                     else:
                         argv = [room,*extra]
@@ -238,7 +269,7 @@ def execute(args,out,identity,paths,job):
             if args.stop_after==name:
                 job.update(status='paused',current=name)
                 return
-    result = summary(out)
+    result = summary(out,'fresh_alignment' if fresh else 'recorded_alignment')
     publish(out/'result.json',result)
     job.update(status='completed',current=None,quality=result['decision'])
     print('Preview:',out/result['preview'],'\nQuality:',result['decision'],flush=True)
@@ -278,7 +309,7 @@ def run(args):
             job.pop(k,None)
         publish(status,job)
         try:
-            identity,paths = inspect(args.input,args.replay)
+            identity,paths = inspect_photos(args.input) if args.replay is None else inspect(args.input,args.replay)
             CONTRACT.validate(identity)
             if manifest.exists():
                 if read(manifest)!=identity:
@@ -308,13 +339,17 @@ def run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--input',type=Path,required=True,help='Folder of working photos')
-    parser.add_argument('--replay',type=Path,required=True,help='Recorded alignment bundle directory')
+    mode = parser.add_mutually_exclusive_group(required=True)
+    mode.add_argument('--replay',type=Path,help='Recorded alignment bundle directory')
+    mode.add_argument('--fresh',action='store_true',help='Compute new alignment from working photos')
     parser.add_argument('--run-id',help='Defaults to a unique ID for a new job')
     parser.add_argument('--resume',action='store_true')
     parser.add_argument('--device',choices=('cpu','mps','cuda'),default='cpu')
     parser.add_argument('--geometry-python',default=sys.executable,help='Interpreter for recovered calibration and image preparation')
-    parser.add_argument('--stop-after',choices=[s[0] for s in STEPS])
+    parser.add_argument('--stop-after',choices=[s[0] for s in workflow(True)])
     args = parser.parse_args()
+    if args.stop_after=='align' and not args.fresh:
+        parser.error('--stop-after align requires --fresh')
     if args.resume and not args.run_id:
         parser.error('--resume requires --run-id')
     args.run_id = args.run_id or 'try5-'+uuid.uuid4().hex[:12]

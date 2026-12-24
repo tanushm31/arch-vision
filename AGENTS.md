@@ -18,6 +18,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 
 - Phase B intake — two synthetic checks passed for mixed formats, identical stems, ordering, exclusion of unrelated files, minimum count and changed inputs. The local inference package imports on the M4. Proceed to fresh dense inference. No previous recording enters photo intake.
 
+- Phase B integration — `--fresh` staged 18 photos and ran capture checks in the isolated try5-fresh workspace. The overlap audit warned of disconnected groups. Preserve this warning and check actual camera matches. All 14 Try 5 tests passed, including synthetic alignment, source order, invalid depth, corruption and an intake test with replay disabled. No real alignment result claimed at this checkpoint.
+
 ## Try 4 — Wall-centric reconstruction from ordinary photos
 
 Recover editable, approximate architecture and durable attached assemblies from unordered RGB photos. Keep a separate appearance layer. No new capture, LiDAR, measured scale or human editing required for the experiment. Defer materials, quantities and design until geometry passes. Preserve uncertainty and report missing coverage. No room-specific coordinates, filenames, counts, named wall assignments, old model placements or user descriptions as inference inputs. Room 001 feedback is evaluation only.

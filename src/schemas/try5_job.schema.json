@@ -1,9 +1,18 @@
 {
   "$schema":"https://json-schema.org/draft/2020-12/schema",
-  "oneOf":[{"$ref":"#/$defs/manifest"},{"$ref":"#/$defs/status"},{"$ref":"#/$defs/result"}],
+  "oneOf":[{"$ref":"#/$defs/photos"},{"$ref":"#/$defs/manifest"},{"$ref":"#/$defs/status"},{"$ref":"#/$defs/result"}],
   "$defs":{
     "hash":{"type":"string","pattern":"^[a-f0-9]{64}$"},
     "files":{"type":"object","minProperties":1,"additionalProperties":{"$ref":"#/$defs/hash"}},
+    "photos":{
+      "type":"object","additionalProperties":false,
+      "required":["version","model","photos","originals"],
+      "properties":{
+        "version":{"const":"try5.photos.1"},"model":{"const":"facebook/map-anything-apache"},
+        "photos":{"$ref":"#/$defs/files","minProperties":2},
+        "originals":{"type":"object","minProperties":2,"additionalProperties":{"type":"string","minLength":1}}
+      }
+    },
     "manifest":{
       "type":"object","additionalProperties":false,
       "required":["version","model","photos","recording"],
@@ -39,7 +48,7 @@
       "type":"object","additionalProperties":false,
       "required":["schema_version","mode","preview","geometry","alignment","decision","review_only","connected","excluded","capture","provisional","deferred","rejected","status","manifest","capture_report","source_cameras","alternative","units","provisional_openings"],
       "properties":{
-        "schema_version":{"const":"try5.result.1"},"mode":{"const":"recorded_alignment"},
+        "schema_version":{"const":"try5.result.1"},"mode":{"enum":["recorded_alignment","fresh_alignment"]},
         "preview":{"const":"integrated_review.html"},"geometry":{"const":"integrated_preview.json"},
         "alignment":{"const":"integrated_alignment.json"},"decision":{"$ref":"#/$defs/quality"},
         "status":{"const":"job/status.json"},"manifest":{"const":"job/manifest.json"},

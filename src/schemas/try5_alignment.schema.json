@@ -1,0 +1,31 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "type":"object",
+  "required":["schema_version","model","revision","encoder_revision","device","torch","mapanything","units","frame","input_images","cameras","transport_sha256","seconds"],
+  "properties":{
+    "schema_version":{"const":"try5.alignment.1"},"model":{"const":"facebook/map-anything-apache"},
+    "revision":{"type":"string"},"encoder_revision":{"type":"string"},
+    "device":{"enum":["cpu","mps","cuda"]},"torch":{"type":"string"},"mapanything":{"type":"string"},
+    "units":{"const":"relative"},"frame":{"type":"string","minLength":1},
+    "input_images":{"type":"array","minItems":2,"uniqueItems":true,"items":{"type":"string"}},
+    "cameras":{"type":"array","minItems":2,"items":{"$ref":"#/$defs/camera"}},
+    "transport_sha256":{"$ref":"#/$defs/hash"},"seconds":{"type":"number","minimum":0}
+  },
+  "$defs":{
+    "hash":{"type":"string","pattern":"^[a-f0-9]{64}$"},
+    "size":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"integer","minimum":1}},
+    "xyz":{"type":"array","minItems":3,"maxItems":3,"items":{"type":"number"}},
+    "matrix":{"type":"array","minItems":3,"maxItems":3,"items":{"$ref":"#/$defs/xyz"}},
+    "camera":{
+      "type":"object",
+      "required":["filename","source_sha256","array_sha256","source_wh","transport_wh","map_wh","original_to_map","valid","cam_trans","cam_quats","intrinsics"],
+      "properties":{
+        "filename":{"type":"string","minLength":1},"source_sha256":{"$ref":"#/$defs/hash"},"array_sha256":{"$ref":"#/$defs/hash"},
+        "source_wh":{"$ref":"#/$defs/size"},"transport_wh":{"$ref":"#/$defs/size"},"map_wh":{"$ref":"#/$defs/size"},
+        "original_to_map":{"$ref":"#/$defs/matrix"},"intrinsics":{"$ref":"#/$defs/matrix"},
+        "valid":{"type":"integer","minimum":1},"cam_trans":{"$ref":"#/$defs/xyz"},
+        "cam_quats":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"number"}}
+      }
+    }
+  }
+}
