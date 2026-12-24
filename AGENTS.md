@@ -34,6 +34,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 
 - Step 3/4 opening revision — a weak door label previously vetoed a physically plausible aperture before frame fitting. A new proposal path requires two matching views, floor, lintel, jambs and visible depth through the wall. The isolated check recovered a two-view provisional opening. Eight outline tests passed, including flat surfaces, missing edges, occlusion and duplicate views. No leaf angle, material or hidden construction inferred.
 
+- Step 3/4 shelf revision — the new 22-stage photo run recovered the third door as provisional. Its six-view camera check rejected placement. The shelf median was 0.00439 relative units behind a stable wall, within the 0.00599 median absolute deviation. Testing the room-facing depth improved grouped mask agreement from 76.5% to 92.1%. All 14 fusion tests passed. The resumed construction cleared 465 pairs and four openings. Integration stopped because the default tray would cut into the top bay. Keep the observed boards and report the clearance conflict.
+
 ## Try 4 — Wall-centric reconstruction from ordinary photos
 
 Recover editable, approximate architecture and durable attached assemblies from unordered RGB photos. Keep a separate appearance layer. No new capture, LiDAR, measured scale or human editing required for the experiment. Defer materials, quantities and design until geometry passes. Preserve uncertainty and report missing coverage. No room-specific coordinates, filenames, counts, named wall assignments, old model placements or user descriptions as inference inputs. Room 001 feedback is evaluation only.

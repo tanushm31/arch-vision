@@ -7,8 +7,9 @@ import cv2 as cv
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]/'scripts'))
-from try4_fuse import (combine, evaluate, fit, jobs, median, rank, summarize, support,
+from try4_fuse import (combine, evaluate, fit, jobs, median, rank, shelf_front, summarize, support,
                        validate_fusion, verify)
+from try4_handoff import decide
 
 
 WALL = dict(id='wall', axis=1, side=1, offset=3., a=[-2., 3.], b=[2., 3.], stable=True)
@@ -112,6 +113,45 @@ class Fusion(unittest.TestCase):
         f['folds'][0]['train'] = ['a']
         with self.assertRaises(ValueError):
             validate_fusion(data, links)
+
+
+class ShelfFront(unittest.TestCase):
+    def trial(self, centers=(-1.6, -.8, 0, .8, 1.6), depths=(-.02, .03, -.001, .01, -.03),
+              fronts=(.25,)*5, kind='shelving', wall=WALL):
+        plan = dict(PLAN, cell_size=.3)
+        samples = []
+        for i, (x, depth, front) in enumerate(zip(centers, depths, fronts, strict=True)):
+            s = sample(str(i), x, depth)
+            s['depth'].update(p10=-.1, p90=front)
+            samples.append(s)
+        base = fit(samples, kind, wall, plan)
+        base.update(kind=kind, folds=verify(samples, kind, wall, plan))
+        base.update(summarize(base, wall, plan))
+        return base, shelf_front(base, samples, wall, plan)
+
+    def test_open_bays_recover_only_provisional_depth(self):
+        base, alt = self.trial()
+        self.assertEqual(decide(base, WALL, PLAN, False)[0], 'defer')
+        self.assertEqual(decide(alt, WALL, PLAN, False)[0], 'provisional')
+        self.assertEqual(alt['depth_hypothesis']['raw_offset'], base['offset'])
+        self.assertAlmostEqual(alt['offset'], .25)
+        self.assertGreater(alt['median_hit'], base['median_hit'])
+        self.assertTrue(all(f['name'] not in f['train'] for f in alt['folds']))
+        self.assertEqual(decide(dict(alt, offset=0), WALL, PLAN, False)[0], 'defer')
+
+    def test_reject_displaced_or_unstable_support_and_other_classes(self):
+        for options in [dict(depths=(-.06, -.08, -.07, .01, -.09)), dict(depths=(-.01,)*5),
+                        dict(wall=dict(WALL, stable=False)), dict(kind='cabinet')]:
+            with self.subTest(options=options):
+                base, alt = self.trial(**options)
+                self.assertIs(alt, base)
+
+    def test_reject_sparse_front_or_no_transfer_improvement(self):
+        for options in [dict(fronts=(-.01, .25, -.0005, .25, -.01)),
+                        dict(centers=(-1.3, -.65, 0, .65, 1.3)), dict(fronts=(.45,)*5)]:
+            with self.subTest(options=options):
+                base, alt = self.trial(**options)
+                self.assertIs(alt, base)
 
 
 class Review(unittest.TestCase):

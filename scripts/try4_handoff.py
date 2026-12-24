@@ -61,6 +61,10 @@ def decide(f, wall, plan, provisional):
             return 'provisional', 'reviewed_opening_estimate'
     elif f['offset'] <= 0 or not wall['stable']:
         return 'defer', 'uncertain_attachment'
+    if (f['kind'] == 'shelving' and f['flags'] == ['provisional_shelf_front']
+            and f.get('depth_hypothesis', {}).get('source') == 'visible_front_p90'
+            and f['checked'] >= 3 and f['median_hit'] >= .65):
+        return 'provisional', 'depth_from_visible_front'
     if f['checked'] < 3 or f['median_hit'] < .55 or set(f['flags'])-{'boundary_disagreement'}:
         return 'defer', 'poor_transfer'
     if f['flags']:

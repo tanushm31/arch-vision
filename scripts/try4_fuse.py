@@ -169,7 +169,7 @@ def combine(rows, kind, floor):
     return rect, counts
 
 
-def fit(samples, kind, wall, plan):
+def fit(samples, kind, wall, plan, depth_key='median'):
     height = plan['ceiling_reference']-plan['floor']
     near = {s['name']:sum(close_views(s['v'], t['v'], height) for t in samples) for s in samples}
     depths = [s for s in samples if s['depth']]
@@ -177,7 +177,7 @@ def fit(samples, kind, wall, plan):
     if kind not in OPENINGS:
         if not depths:
             return None
-        offset = median([s['depth']['median'] for s in depths], [s['depth_score']/near[s['name']] for s in depths])
+        offset = median([s['depth'][depth_key] for s in depths], [s['depth_score']/near[s['name']] for s in depths])
     surface = wall['offset']-wall['side']*offset
     rows = []
     for s in samples:
@@ -193,12 +193,12 @@ def fit(samples, kind, wall, plan):
     return dict(rect=rect, votes=counts, surface=surface, offset=offset, views=rows, rankings=rank(rows))
 
 
-def verify(samples, kind, wall, plan):
+def verify(samples, kind, wall, plan, depth_key='median'):
     folds = []
     for target in samples:
         height = plan['ceiling_reference']-plan['floor']
         others = [s for s in samples if not close_views(s['v'], target['v'], height)]
-        estimate = fit(others, kind, wall, plan)
+        estimate = fit(others, kind, wall, plan, depth_key)
         if not estimate:
             folds.append(dict(name=target['name'], status='no_fit'))
             continue
@@ -207,7 +207,7 @@ def verify(samples, kind, wall, plan):
         n = sum(e['visible'] for e in sides)
         hits = sum(e['hits'] for e in sides)
         score = hits/n if n >= 60 else None
-        delta = target['depth']['median']-estimate['offset'] if target['depth'] else None
+        delta = target['depth'][depth_key]-estimate['offset'] if target['depth'] else None
         folds.append(dict(name=target['name'], depth_difference=delta, status='scored' if score is not None else 'insufficient_visibility',
                           train=[r['name'] for r in estimate['views']], rect=estimate['rect'],
                           surface=estimate['surface'], sides=sides, visible=n, score=score,
@@ -256,6 +256,33 @@ def summarize(result, wall, plan):
                 shift=spread.tolist() if spread is not None else None)
 
 
+def shelf_front(base, samples, wall, plan):
+    """Open bays can expose the wall. Test a visible front only when the median is ambiguous."""
+    if base['kind'] != 'shelving' or set(base['flags']) - {'behind_wall', 'boundary_disagreement'}:
+        return base
+    rows = [r for r in base['views'] if r['offsets']]
+    crossing = sum(1/r['neighbors'] for r in rows if r['offsets']['p10'] < 0 < r['offsets']['p90'])
+    if crossing < 3 or crossing <= sum(1/r['neighbors'] for r in rows)/2:
+        return base
+    centers = [r['offsets']['median'] for r in rows]
+    mad = median([abs(x-base['offset']) for x in centers], [r['depth']/r['neighbors'] for r in rows])
+    if not min(centers) < 0 < max(centers) or abs(base['offset']) > mad:
+        return base
+
+    front = fit(samples, base['kind'], wall, plan, 'p90')
+    if not front or not 0 < front['offset'] <= plan['cell_size'] or len(front['views']) != len(samples):
+        return base
+    # Refit the extent and the depth without each target and its nearby cameras.
+    alt = dict(base, **front, folds=verify(samples, base['kind'], wall, plan, 'p90'))
+    alt.update(summarize(alt, wall, plan))
+    if alt['flags'] or alt['median_hit'] <= base['median_hit']:
+        return base
+    alt['flags'] = ['provisional_shelf_front']
+    alt['depth_hypothesis'] = dict(source='visible_front_p90', raw_offset=base['offset'],
+                                   mad=mad, raw_hit=base['median_hit'])
+    return alt
+
+
 def fuse(room):
     out = room/'output_try4'
     data = read(out/'associations.json')
@@ -295,7 +322,7 @@ def fuse(room):
         result.update(tracks=keys, kind=kind, wall=key, assembly=assembly, status='diagnostic',
                       folds=verify(samples, kind, wall, plan))
         result.update(summarize(result, wall, plan))
-        features.append(result)
+        features.append(shelf_front(result, samples, wall, plan))
     singletons = [dict(id=i, reason='storage_deferred' if data['observations'][i]['kind']=='storage_likely'
                        else 'unlinked') for i in data['singletons']]
     return dict(schema_version='try4.fusion.1', decision='review_required',
