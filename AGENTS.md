@@ -1,10 +1,12 @@
 # Home Renovation AI POC — Execution Guide
 
-**Try 5 Phase A is active.** Try 4 Step 9.3 is the frozen geometry engine. Its validation and uncertainty rules remain in force. Earlier plans and completion claims are historical.
+**Try 5 Phase B is active. Step 2/4 toward photo-to-geometry.** Try 4 Step 9.3 is the frozen geometry engine. Its validation and uncertainty rules remain in force. Earlier plans and completion claims are historical.
 
 ## Try 5 — Unattended room preview
 
-Phase A is a local integration test from working photos and an exact recorded alignment. Start each new job in an isolated run folder. Permit only the frozen input manifest, matching photos, transport images, raw points, confidence and camera metadata. Regenerate all segmentation, associations, geometry and validation. No user descriptions, previously fitted outputs or reviewer decisions are inference inputs. Keep review judgments separate from execution success. Preserve the reference under output_try4/frozen. See docs/decisions/try4_unattended_preview.md and docs/verification/try5_phase_a.md. Fresh alignment, automatic ambiguity policy, UI and unseen homes are later experiments.
+Phase B starts from a folder of photos alone. Recompute dense alignment and check calibration on independent matches. Keep inputs and results isolated. Leave the frozen geometry and quality gates unchanged. Step 3/4 will handle the function interface and uncertainty. Step 4/4 will evaluate unseen rooms. Begin progress messages with the current step. See docs/verification/try5_phase_b.md.
+
+Phase A is a local integration test from working photos and an exact recorded alignment. Start each new job in an isolated run folder. Permit only the frozen input manifest, matching photos, transport images, raw points, confidence and camera metadata. Regenerate all segmentation, associations, geometry and validation. No user descriptions, previously fitted outputs or reviewer decisions are inference inputs. Keep review judgments separate from execution success. Preserve the reference under output_try4/frozen. See docs/decisions/try4_unattended_preview.md and docs/verification/try5_phase_a.md. Keep replay available for regression tests.
 
 ### Try 5 findings log
 
@@ -13,6 +15,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 - Phase A runner — the single command in docs/verification/try5_phase_a.md completed 21 stages from an empty run folder in 412.099 seconds. All three segmentation models ran locally. The camera decision remains revise. A second workspace recovered from an interrupted capture, reused intake and regenerated capture and pixels after a capture checksum mismatch. Nine focused tests passed. Proceed to offline inspection and comparison against the frozen reference.
 
 - Phase A verification — all 20 freeze hashes passed. The read-only comparison in scripts/verify_try5.py confirmed all eight JSON payloads match apart from source hash values and the camera sheet is byte-identical. Chrome displayed the offline preview. The unchanged run reused 21 verified checkpoints in 3.347 seconds. All 111 tests passed with existing synthetic camera warnings. Phase A passed locally. Both shelf variants still require revision. Keep Step 10 closed and the reference frozen. Fresh alignment is the next proposed experiment.
+
+- Phase B intake — two synthetic checks passed for mixed formats, identical stems, ordering, exclusion of unrelated files, minimum count and changed inputs. The local inference package imports on the M4. Proceed to fresh dense inference. No previous recording enters photo intake.
 
 ## Try 4 — Wall-centric reconstruction from ordinary photos
 

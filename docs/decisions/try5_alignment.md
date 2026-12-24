@@ -1,0 +1,5 @@
+# Fresh alignment on the local Mac
+
+Reuse the [approved Apache checkpoint](try3_alignment_provider.md). Test local inference to avoid a manual upload and a standing GPU service. The existing Colab notebook remains a historical Try 3 adapter. Record local runtime and device separately from CUDA evidence.
+
+Verified the Apache 2.0 license files of [MapAnything](https://github.com/facebookresearch/map-anything/tree/b9e220cd778b8559e8a868a553bc6890e684ae94) and [DINOv2](https://github.com/facebookresearch/dinov2/tree/7764ea0f912e53c92e82eb78a2a1631e92725fc8) at the pinned revisions. The [model card metadata](https://huggingface.co/facebook/map-anything-apache/tree/00f9c245bbcb60522d1ed7f9e9d88462c6e3f38a) specifies Apache 2.0. UniCeption 0.1.7 package metadata specifies BSD 3-Clause. Use the full Apache weights with local encoder code. No separate pretrained backbone, hosted inference or photo transfer. This decision covers local POC evaluation only. Revisit transitive dependencies and distribution terms before deployment.
