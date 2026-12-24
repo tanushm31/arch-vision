@@ -9,6 +9,7 @@ from unittest.mock import patch
 from jsonschema import ValidationError
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 from src import reconstruction as api
 
 
@@ -85,3 +86,29 @@ class FunctionTests(unittest.TestCase):
         (self.output/self.report['preview']).unlink()
         with self.assertRaisesRegex(ValueError,'Missing offline'):
             api._load(self.output)
+
+    def test_failed_gate_distinct_from_worker_error(self):
+        status = self.output/'job/status.json'
+        status.write_text(json.dumps(dict(status='failed',current='cameras',error='worker stopped')))
+        error = api._failure(self.output,1)
+        self.assertIs(type(error),api.ReconstructionError)
+        (self.output/'camera_calibration.json').write_text(json.dumps(dict(decision='revise')))
+        self.assertIsInstance(api._failure(self.output,1),api.InsufficientEvidence)
+        status.write_text(json.dumps(dict(status='failed',current='planes',error='worker stopped')))
+        self.assertIs(type(api._failure(self.output,1)),api.ReconstructionError)
+        (self.output/'plane_candidates.json').write_text(json.dumps(dict(decision='revise')))
+        self.assertIsInstance(api._failure(self.output,1),api.InsufficientEvidence)
+
+    def test_too_few_photos_stops_before_inference(self):
+        import reconstruct
+        from argparse import Namespace
+        for name in ('one.jpg','two.jpg'):
+            (self.photos/name).write_bytes(name.encode())
+        args = Namespace(input=self.photos,replay=None,run_id='tiny',resume=False)
+        with patch.object(reconstruct,'RUNS',self.root), patch.object(reconstruct,'execute') as run:
+            with self.assertRaisesRegex(ValueError,'three overlapping'):
+                reconstruct.run(args)
+            run.assert_not_called()
+        output = self.root/'tiny/output_try4'
+        self.assertFalse((output/'result.json').exists())
+        self.assertIsInstance(api._failure(output,1),api.InsufficientEvidence)

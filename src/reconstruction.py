@@ -27,8 +27,39 @@ class ReconstructionError(RuntimeError):
         super().__init__(f'{stage} failed. {reason} See {output}/job')
 
 
+class InsufficientEvidence(ReconstructionError):
+    """The input or cross-view checks ruled out a reliable room estimate."""
+
+
 def _read(path):
     return json.loads(path.read_text())
+
+
+def _failure(output,code):
+    status = output/'job/status.json'
+    if not status.is_file():
+        return ReconstructionError('startup',f'Runner exited with code {code}.',output)
+    job = _read(status)
+    stage = job['current']
+    reason = job.get('error','No preview available.')
+    if stage=='preflight' and reason.startswith(('At least two working photos','Camera validation needs')):
+        return InsufficientEvidence(stage,'Provide at least three overlapping room photos.',output)
+    # An execution error alone cannot establish that a room needs more photos.
+    checks = {
+        'cameras':('camera_calibration.json','Too few connected cameras. Include overlapping views.'),
+        'planes':('plane_candidates.json','The dominant planes disagree across views.'),
+    }
+    if stage in checks:
+        filename,message = checks[stage]
+        path = output/filename
+        if path.is_file() and _read(path)['decision']=='revise':
+            return InsufficientEvidence(stage,message,output)
+    log = output/'job/logs'/f'{stage}.log'
+    if log.is_file():
+        lines = log.read_text(errors='replace').strip().splitlines()
+        if lines:
+            reason = lines[-1]
+    return ReconstructionError(stage,reason,output)
 
 
 def _load(output):
@@ -60,14 +91,5 @@ def reconstruct_room(photos: str | Path) -> RoomPreview:
                '--input',Path(photos).expanduser().resolve(),'--run-id',run_id]
     result = subprocess.run(command,cwd=ROOT)
     if result.returncode:
-        status = output/'job/status.json'
-        if not status.is_file():
-            raise ReconstructionError('startup',f'Runner exited with code {result.returncode}.',output)
-        job = _read(status)
-        stage = job['current']
-        reason = job.get('error','No preview available.')
-        log = output/'job/logs'/f'{stage}.log'
-        if log.is_file():
-            reason = log.read_text(errors='replace').strip().splitlines()[-1]
-        raise ReconstructionError(stage,reason,output)
+        raise _failure(output,result.returncode)
     return _load(output)

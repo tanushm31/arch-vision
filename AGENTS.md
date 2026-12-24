@@ -26,6 +26,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 
 - Phase C function — three synthetic function checks passed. Independent calls use unique fresh jobs. The interface preserves a revise verdict and rejects replay, promotion, collisions and missing previews. Started a photo-only run from an empty folder with the invoking Python for every stage. Evaluation pending.
 
+- Phase C input and coverage checks — the camera gate requires three connected views, so the public path now rejects fewer than three photos before inference. A real two-photo call stopped in preflight without geometry. All 19 Try 5 tests passed. The full run connected 16 cameras over 29 supported pairs. Calibration emitted numerical warnings, but camera matrices and centers agreed with the earlier independently executed fresh run to within 5 × 10⁻¹².
+
 ## Try 4 — Wall-centric reconstruction from ordinary photos
 
 Recover editable, approximate architecture and durable attached assemblies from unordered RGB photos. Keep a separate appearance layer. No new capture, LiDAR, measured scale or human editing required for the experiment. Defer materials, quantities and design until geometry passes. Preserve uncertainty and report missing coverage. No room-specific coordinates, filenames, counts, named wall assignments, old model placements or user descriptions as inference inputs. Room 001 feedback is evaluation only.

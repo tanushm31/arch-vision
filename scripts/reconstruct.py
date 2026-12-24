@@ -311,6 +311,9 @@ def run(args):
         try:
             identity,paths = inspect_photos(args.input) if args.replay is None else inspect(args.input,args.replay)
             CONTRACT.validate(identity)
+            # The frozen camera gate needs at least three connected views.
+            if args.replay is None and len(paths)<3:
+                raise ValueError('Camera validation needs at least three overlapping photos.')
             if manifest.exists():
                 if read(manifest)!=identity:
                     raise ValueError('Inputs or alignment changed. Use a new run ID.')
