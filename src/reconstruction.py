@@ -79,13 +79,16 @@ def _load(output):
     return RoomPreview(geometry,report,preview)
 
 
-def reconstruct_room(photos: str | Path) -> RoomPreview:
+def reconstruct_room(photos: str | Path, *, on_start=None) -> RoomPreview:
     """Build a relative-scale, review-only preview from a folder of working photos.
 
     Runs fresh inference in a new folder. A completed preview can still receive
     a 'revise' decision. Check report before using any provisional geometry.
+    Optional on_start receives the new run ID for monitoring job/status.json.
     """
     run_id = 'try5-'+uuid.uuid4().hex[:12]
+    if on_start is not None:
+        on_start(run_id)
     output = ROOT/'data/runs'/run_id/'output_try4'
     command = [sys.executable,ROOT/'scripts/reconstruct.py','--fresh',
                '--input',Path(photos).expanduser().resolve(),'--run-id',run_id]

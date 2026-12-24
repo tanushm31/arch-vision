@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArchVision · Room reconstruction</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<a href="/" class="brand"><svg width="34" height="36" viewBox="0 0 34 36" fill="none" aria-hidden="true"><path d="M2 9 17 1l15 8v17l-15 9L2 26Z" fill="#1a5046"/><path d="m4 13 13 7.5L30 13M17 21v12M9 16v-5l8-4 8 4v5" stroke="#fff" stroke-width="2.2"/></svg>ArchVision</a>
+<div id="homeTools"><span class="local">Local workspace</span><button id="guideBtn" class="outline"><svg viewBox="0 0 24 24"><path d="M3 6h5l2-3h4l2 3h5v14H3z"/><circle cx="12" cy="13" r="4"/></svg>Capture tips</button></div>
+<div id="tools" hidden><a href="/" class="back">← All scans</a><a id="report">Report</a><a id="offline">Offline viewer</a><a id="geometry" class="primary">Geometry JSON ↓</a></div>
+</div></header>
+<main id="home" class="wrap">
+<div class="intro"><h1>Room reconstruction</h1><p>Turn overlapping photos of one room into an interactive 3D model.</p></div>
+<div class="workspace">
+<section class="panel" id="uploadPanel">
+<div class="row"><h2>New scan</h2><button class="link" id="clear" hidden>Clear all</button></div>
+<input type="file" id="files" accept="image/jpeg,image/webp,image/png" multiple hidden>
+<div id="drop">
+<div id="empty">
+<svg class="pictures" viewBox="0 0 106 80" fill="none" aria-hidden="true">
+<g transform="rotate(-13 49 42)"><rect x="13" y="12" width="66" height="50" rx="7" fill="#e3ece5" stroke="#65887e" stroke-width="1.6"/><path d="M21 22h44" stroke="#97b3a4" stroke-width="2"/></g>
+<g transform="rotate(9 59 41)"><rect x="27" y="16" width="65" height="49" rx="7" fill="#fff" stroke="#305f54" stroke-width="1.8"/><path d="m34 52 14-16 12 13 9-8 16 15v2H34Z" fill="#c6ded0"/><path d="m34 52 14-16 12 13 9-8 16 15" stroke="#305f54" stroke-width="1.7" stroke-linejoin="round"/><circle cx="73" cy="30" r="5" fill="#e6a84b"/></g>
+<circle cx="86" cy="60" r="14" fill="#1a594b" stroke="#fafbf9" stroke-width="3"/><path d="M80 60h12m-6-6v12" stroke="#fff" stroke-width="2"/></svg>
+<h3>Drop room photos here</h3><p>JPEG, PNG or WebP · 256 MB total</p>
+</div>
+<div id="selection" hidden><strong id="count"></strong><div id="thumbs"></div></div>
+<button id="browse" class="outline">Choose photos</button>
+</div>
+<p class="hint" id="hint">Aim for 8–16 overlapping views, including corners.</p>
+<p id="error" role="alert" hidden></p>
+<button id="start" class="primary" disabled>Reconstruct room <svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+</section>
+<section class="panel" id="progress" hidden aria-live="polite">
+<div class="row"><h2>Reconstructing room</h2><span class="spin"></span></div>
+<div id="progressMain"><span id="step" class="eyebrow"></span><h3 id="stage"></h3><progress id="meter"></progress><p id="explanation"></p></div>
+<p id="runningNote">Keep this Mac awake and the local server running. You can leave this page and come back.</p>
+</section>
+<section id="latest" class="preview">
+<div class="row"><h2>Latest model</h2><a id="open">Open viewer ↗</a></div>
+<iframe title="Latest room cutaway" id="cutaway"></iframe>
+<div class="row" id="viewBar"><span>Drag to rotate</span><div id="poses"><button data-view="main" aria-pressed="true">Main</button><button data-view="reverse">Reverse</button><button data-view="plan">Plan</button></div></div>
+</section>
+<section id="first" class="preview" hidden><h2>Capture the whole room</h2><div id="tips"><ol><li>Stand near each corner and face the opposite walls.</li><li>Move around the room, keeping part of the previous view in each photo.</li><li>Include the floor, ceiling, doors and windows. Use the same lens throughout.</li></ol></div></section>
+</div>
+<section id="recent" hidden><h2>Recent scans</h2><div id="list"></div></section>
+<footer>Photos and models stay on this Mac. Dimensions are relative.</footer>
+</main>
+<iframe title="Room reconstruction reviewer" id="review" hidden></iframe>
+<dialog id="guide"><div class="row"><h2>Capture tips</h2><button class="outline" id="close" aria-label="Close">×</button></div></dialog>
+</body></html>
