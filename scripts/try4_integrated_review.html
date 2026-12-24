@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Room alignment · Step 9.3</title>
+<title>Room alignment · Diagnostic preview</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f0f3f1;color:#19303b;font:14px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}
 main{max-width:1640px;margin:auto;padding:24px 32px}header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -30,9 +30,9 @@ table{border-collapse:collapse;text-align:left;width:100%;font-variant-numeric:t
 @media(max-width:600px){.stats{grid-template-columns:1fr 1fr}main{padding:9px}section{padding:10px}#pair{height:330px}button,select{padding:6px;font-size:12px}#pair figcaption{font-size:8px;left:3px}#wide #pair{height:50vh}}
 </style>
 <main>
-<header><div><small>Try 4 &nbsp; / &nbsp; Step 9.3 &nbsp; / &nbsp; Relative scale</small><h1>Room reconstruction</h1></div>
-<div class="row"><span id="coverage"></span><span class="label">Review only · Revise</span></div></header>
-<nav><div id="variants"><button data-key="full">Combined room</button><button data-key="thin">Shallow shelf</button><button data-key="baseline">Step 8 baseline</button></div>
+<header><div><small>Diagnostic preview &nbsp; / &nbsp; Relative scale</small><h1>Room reconstruction</h1></div>
+<div class="row"><span id="coverage"></span><span class="label" id="quality"></span></div></header>
+<nav><div id="variants"><button data-key="full">Combined room</button><button data-key="thin">Shallow shelf</button><button data-key="baseline">Base geometry</button></div>
 <div><select id="filter" aria-label="Feature"></select><button id="weak" hidden>Weakest view</button><button id="expand">Expand photos</button></div></nav>
 <div class="grid">
 <section id="modelCard">
@@ -52,7 +52,7 @@ table{border-collapse:collapse;text-align:left;width:100%;font-variant-numeric:t
 <footer><span id="why"></span><span id="legend">Median visible edge agreement · 1% short-side tolerance</span></footer>
 <details id="measurements"><summary>Results by feature, source coverage and limitations</summary>
 <p>Green marks match a photo edge. Orange marks fall outside tolerance. Pink marks have no reliable edge. Hidden and cropped samples are excluded. The model has no movable furniture. The original photos are resized here for display. Measurements use original image pixels.</p>
-<table><thead><tr><th>Boundary</th><th>Step 8</th><th>Combined</th><th>Shallow</th><th>Scored views</th><th>Other views</th><th>Median error</th><th>Control gain</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table>
+<table><thead><tr><th>Boundary</th><th>Base</th><th>Combined</th><th>Shallow</th><th>Scored views</th><th>Other views</th><th>Median error</th><th>Control gain</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table>
 <p>The opening photograph prioritizes coverage of fitted features. Select a boundary to inspect its weakest scored view. The last five columns describe the selected variant. Other views exclude photos used for fitting this feature, but share camera calibration and room planes. Errors use matched stations. Unmatched stations still lower agreement. Gain compares predictions against shifted controls on common samples. A dash means the comparison is unavailable.</p>
 <p id="assumptions"></p><p id="excluded"></p>
 <div class="row"><label>Selected view <select id="decision"><option>Unreviewed</option><option>Plausible</option><option>Revise</option><option>Unclear</option></select></label><button id="save">Save QA file</button></div>
@@ -61,20 +61,23 @@ table{border-collapse:collapse;text-align:left;width:100%;font-variant-numeric:t
 const data=__DATA__,$=id=>document.getElementById(id)
 __ORBIT__
 const {variants,bodies,images}=data
+const hasShelf=data.adjustments.length>0
+document.querySelector('#variants [data-key="thin"]').hidden=!hasShelf
+if(!hasShelf)document.querySelector('#measurements th:nth-child(4)').hidden=true
 const titles={tv_backing:'TV backing',display:'Screen',tv_backing_seams:'Backing seam',shelving:'Shelf outline',shelf_boards:'Shelf boards',
  cabinet:'Cabinet',cabinet_seams:'Cabinet seams',surround_sides:'Surround sides',tray_edges:'Tray edges',door_candidate:'Doorway',window_area:'Window',floor_joint:'Floor joint',wall_joint:'Wall joint',wall_top:'Wall top'}
-const primary=['shelving','shelf_boards','tv_backing','cabinet','tray_edges','surround_sides']
+const priority=r=>Number(r.feature)*2+Number(r.result==='reject')
 const show=n=>n==null?'—':(n*100).toFixed(1)+'%'
 const preset=location.hash.slice(1)
 let variant='full',mode=['below','reverse','plan'].includes(preset)?preset:'main',camera=0
-const ordered=[...variants.full.records].sort((a,b)=>(primary.includes(b.kind)?1:0)-(primary.includes(a.kind)?1:0))
+const ordered=[...variants.full.records].sort((a,b)=>priority(b)-priority(a))
 const record=(key,id)=>variants[key].records.find(r=>r.id===id)
 const walls=bodies.full.filter(n=>n.kind==='wall')
 const weights=[0,0]
 for(const w of walls)weights[w.axis]-=w.side*bodies.full.filter(n=>n.wall===w.id&&n.depth).length
 const angle=Math.atan2(Math.sign(weights[0])||1,-Math.sign(weights[1])||1)
 const nodes=()=>bodies[variant]
-const itemName=r=>titles[r.kind]+' · '+r.id
+const itemName=r=>(titles[r.kind]||r.kind)+' · '+r.id
 function boxes(n,faces){
   for(const b of n.boxes){
     const [x,y,z,u,v,t]=b
@@ -117,16 +120,15 @@ function pose(){
   controls('camera',mode)
   draw.pose(mode==='plan'?0:angle+(mode==='reverse'?Math.PI:0),({plan:Math.PI/2,main:.43,reverse:.46,below:-.63})[mode],mode==='below')
   $('tag').textContent=mode==='below'?'From below · Floor hidden':mode==='plan'?'Plan · Roof hidden':'Drag to rotate · Roof hidden'
-  $('caption').textContent=variant==='baseline'?'Original envelopes without the tray and internal details.':mode==='below'?'Blue shows the exposed ceiling between the two rounded trays.':variant==='thin'?'The shallow variant preserves the fused front plane. Actual board depth is unknown.':'Shelf depth is illustrative. Choose Ceiling to inspect the underside.'
+  $('caption').textContent=variant==='baseline'?'Original envelopes without the tray and internal details.':mode==='below'?'The default ceiling is illustrative. Blue shows exposed ceiling.':variant==='thin'?'The shallow variant preserves the fused front plane. Actual board depth is unknown.':(hasShelf?'Shelf depth is illustrative. ':'')+'Choose Ceiling to inspect the underside.'
 }
 function chooseView(){
   const selected=$('filter').value
   const ranked=variants[variant].views.map((v,i)=>{
     const score=v.items.reduce((n,r)=>{
-      const kind=record(variant,r.id).kind
       if(!r.scored)return n
       if(selected)return n+(r.id===selected?r.visible:0)
-      return n+(['cabinet','tv_backing','shelving','display'].includes(kind)?Math.min(500,r.visible)+(r.used_in_fit?500:0):0)
+      return n+(record(variant,r.id).feature?Math.min(500,r.visible)+(r.used_in_fit?500:0):0)
     },0)
     return {i,score}
   })
@@ -162,6 +164,8 @@ function photo(){
 }
 function refresh(){
   controls('variants',variant)
+  const result=variants[variant]
+  $('quality').textContent='Review only · '+result.decision.replaceAll('_',' ')
   const current=$('filter').value
   $('filter').replaceChildren(new Option('All boundaries',''))
   const rows=$('rows')
@@ -176,6 +180,7 @@ function refresh(){
     for(const val of [itemName(r),med('baseline'),med('full'),med('thin'),s?.scored??'—',more,
         s?.median_error_px==null?'—':s.median_error_px+' px',show(s?.gain),selected?.result||'—']){
       const cell=tr.insertCell();cell.textContent=val
+      if(!hasShelf&&cell.cellIndex===3)cell.hidden=true
       if(val==='reject')cell.className='weak'
     }
   }
@@ -183,16 +188,20 @@ function refresh(){
   $('weak').hidden=!$('filter').value
   const metrics=$('metrics')
   metrics.replaceChildren()
-  for(const kind of primary){
+  for(const kind of [...new Set(ordered.filter(r=>record(variant,r.id)).map(r=>r.kind))].slice(0,6)){
     const matching=variants[variant].records.filter(r=>r.kind===kind)
     const s=matching.length===1?matching[0].overall:null
     const box=document.createElement('div'),title=document.createElement('small'),value=document.createElement('b'),sub=document.createElement('p')
-    title.textContent=titles[kind];value.textContent=show(s?.median_agreement)
+    title.textContent=titles[kind]||kind;value.textContent=show(s?.median_agreement)
     if(s?.median_agreement<.65)value.className='weak'
     sub.textContent=s?s.scored+' scored views':matching.length>1?'See results table':'No baseline'
     box.append(title,value,sub);metrics.append(box)
   }
-  $('why').textContent=variant==='baseline'?'The baseline has no false ceiling.':data.risks.length?'Unresolved tray clearance.':'The default tray and surround edges remain uncertain.'
+  const rejected=result.records.filter(r=>r.result==='reject').length
+  $('why').textContent=rejected+(rejected===1?' rejected boundary. ':' rejected boundaries. ')+(variant==='baseline'?'The baseline has no false ceiling.':data.risks.length?'Unresolved tray clearance.':'The ceiling tray is a default illustration.')
+  const provisional=nodes().filter(n=>n.status==='provisional').map(n=>n.id===n.kind?n.kind:(titles[n.kind]||n.kind)+' '+n.id)
+  $('assumptions').textContent=(provisional.length?'Provisional geometry includes '+provisional.join(', ')+'. ':'')+
+    (variant==='full'?data.adjustments.map(a=>'Shelf '+a.id+' uses an assumed depth. The upper cap is lowered by '+show(a.cap_lowered/data.height)+' of room height to fit below the default tray.').join(' '):'')+' Colors are illustrative.'
   pose();photo()
 }
 for(const button of $('camera').children)button.onclick=()=>{mode=button.dataset.key;pose()}
@@ -223,9 +232,8 @@ $('expand').onclick=()=>{
   document.body.id=wide?'wide':''
   $('expand').textContent=wide?'Show 3D room':'Expand photos'
 }
-$('coverage').textContent=images.length+' source cameras · '+data.excluded.length+' excluded'
-$('assumptions').textContent=data.adjustments.map(a=>'Shelf '+a.id+' uses an assumed depth. The upper cap is lowered by '+show(a.cap_lowered/data.height)+' of room height to fit below the default tray.').join(' ')+' Cabinet position is provisional. Screen depth comes from Step 8. The unverified extra cabinet seam is omitted. Colors and vertical repeats are illustrative.'
-$('excluded').textContent='Unsupported cameras — '+data.excluded.map(r=>r.name).join(', ')
+$('coverage').textContent=images.length+' source camera'+(images.length===1?'':'s')+' · '+data.excluded.length+' excluded'
+$('excluded').textContent=data.excluded.length?'Unsupported cameras — '+data.excluded.map(r=>r.name).join(', '):''
 $('save').onclick=()=>{
   const review={schema_version:'try4.integrated.review.1',study:data.digest,evaluation_only:true,
     variant,view:images[camera].name,feature:$('filter').value,verdict:$('decision').value}

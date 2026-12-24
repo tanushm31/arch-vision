@@ -28,6 +28,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 
 - Phase C input and coverage checks — the camera gate requires three connected views, so the public path now rejects fewer than three photos before inference. A real two-photo call stopped in preflight without geometry. All 19 Try 5 tests passed. The full run connected 16 cameras over 29 supported pairs. Calibration emitted numerical warnings, but camera matrices and centers agreed with the earlier independently executed fresh run to within 5 × 10⁻¹².
 
+- Phase C diagnostic viewer — removed fixed verdict text and room-dependent assumptions from the presentation. A synthetic shell test deferred unsupported shelf and window candidates. Headless Chrome hid the shelf controls and showed the correct review status. All 20 focused tests passed and the earlier 21-stage replay still passed its frozen comparison.
+
 ## Try 4 — Wall-centric reconstruction from ordinary photos
 
 Recover editable, approximate architecture and durable attached assemblies from unordered RGB photos. Keep a separate appearance layer. No new capture, LiDAR, measured scale or human editing required for the experiment. Defer materials, quantities and design until geometry passes. Preserve uncertainty and report missing coverage. No room-specific coordinates, filenames, counts, named wall assignments, old model placements or user descriptions as inference inputs. Room 001 feedback is evaluation only.

@@ -55,7 +55,7 @@ def pack(room):
     contact_sheet(out,full['views'],photos)
     variants = dict(full=full,thin=flat,baseline=baseline)
     def prune(data):
-        return dict(records=data['records'],views=[dict(name=v['name'],items=[
+        return dict(decision=data['decision'],records=data['records'],views=[dict(name=v['name'],items=[
             {k:r[k] for k in ('id','visible','scored','agreement','marks','used_in_fit','median_px','blocked','foreground')}
             for r in v['items']]) for v in data['views']])
     bodies = dict(full=preview['nodes'],thin=thin['nodes'],baseline=model['nodes'])

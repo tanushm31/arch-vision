@@ -26,3 +26,9 @@ The public function raises `InsufficientEvidence` when there are too few photos 
 Ran `.venv-try4/bin/python -W error -m unittest discover -s tests -p 'test_try5*.py'`. All 19 tests passed. The photo-to-room job had already started when the error path was added. That run exercises the unchanged success path.
 
 The new run used just the Try 4 Python environment, including calibration. The earlier fresh run used a second interpreter for calibration. Matrix arithmetic in the new run emitted warnings. Compared the camera outputs after the camera stage. Across all 18 cameras the largest absolute differences were 4.33 × 10⁻¹² in intrinsic matrix entries, below 2 × 10⁻¹⁴ in rotation entries and below 7 × 10⁻¹⁴ in center coordinates. Both runs supported 29 pairs and connected 16 cameras. The comparison did not supply any inference data.
+
+## Optional features and verification
+
+The synthetic shell fixture defers a shelf with too few votes and a window without a shared outline. Only floor and wall nodes remain. The tray stays labeled as a default study. In a separate synthetic viewer check under job/checks, headless Chrome displayed the review-required status, no shelf variant and no assumed cabinet. No synthetic evidence entered the room job. The viewer takes each variant’s verdict, provisional records and metrics from its outputs. Geometry fitting and camera thresholds are unchanged.
+
+All 20 Try 5 tests passed with warnings treated as errors. The read-only verifier now selects the recorded or fresh workflow from the manifest. Its previous replay comparison passed for all 21 checkpoints, eight structured records and the camera comparison image.

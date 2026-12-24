@@ -1,8 +1,8 @@
-"""Read-only regression check for a completed replay. Never imported by reconstruction."""
+"""Verify a finished room job. Optionally compare a replay with its reference."""
 import argparse
 from pathlib import Path
 
-from reconstruct import CONTRACT, STEPS, digest, inventory, read, summary, verify_step
+from reconstruct import CONTRACT, digest, inventory, read, summary, verify_step, workflow
 
 # Compare all structured artifacts preserved in the geometry freeze.
 RECORDS = ('construction_input', 'construction', 'camera_alignment', 'architecture_studies',
@@ -19,20 +19,28 @@ def compare_record(current, reference):
         raise ValueError('Changed reconstruction in '+current.name)
 
 
-def verify(out, reference):
-    if out.resolve() == reference.resolve():
+def verify(out, reference=None):
+    if reference and out.resolve() == reference.resolve():
         raise ValueError('Supply a separate frozen reference')
     status = read(out/'job/status.json')
     manifest = read(out/'job/manifest.json')
     result = read(out/'result.json')
     for data in (status,manifest,result):
         CONTRACT.validate(data)
-    if status['status']!='completed' or status['quality']!=result['decision'] or summary(out)!=result:
+    fresh = manifest['version']=='try5.photos.1'
+    mode = 'fresh_alignment' if fresh else 'recorded_alignment'
+    if status['status']!='completed' or status['quality']!=result['decision'] or summary(out,mode)!=result:
         raise ValueError('Missing completion or inconsistent verdict')
-    for name,_,_,outputs in STEPS:
+    steps = workflow(fresh)
+    if set(status['steps'])!={step[0] for step in steps}:
+        raise ValueError('Unexpected workflow for '+mode)
+    for name,_,_,outputs in steps:
         if status['steps'][name]['files']!=inventory(out,outputs):
             raise ValueError('Changed artifacts for '+name)
         verify_step(out,name,outputs,manifest)
+    print(mode,len(steps),'stages verified. Camera verdict:',result['decision'])
+    if reference is None:
+        return
     for stem in RECORDS:
         name = stem+'.json'
         compare_record(out/name, reference/name)
@@ -47,6 +55,6 @@ def verify(out, reference):
 if __name__=='__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output',type=Path)
-    parser.add_argument('reference',type=Path)
+    parser.add_argument('reference',type=Path,nargs='?')
     args = parser.parse_args()
     verify(args.output,args.reference)

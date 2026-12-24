@@ -112,3 +112,23 @@ class FunctionTests(unittest.TestCase):
         output = self.root/'tiny/output_try4'
         self.assertFalse((output/'result.json').exists())
         self.assertIsInstance(api._failure(output,1),api.InsufficientEvidence)
+
+    def test_weak_optional_features_leave_a_plain_shell(self):
+        from test_try4_construction import fixture, feature
+        from try4_handoff import handoff
+        from try4_construct import construct
+        from try4_integrate import integrate
+        plan = fixture()
+        candidates = [dict(feature('shelving',name='a',offset=.1),votes=[1]*4),
+                      feature('window_area',name='b')]
+        gate = handoff(plan,dict(features=candidates),{},True)
+        self.assertEqual([r['reason'] for r in gate['decisions']],
+                         ['insufficient_checks','no_shared_outline'])
+        self.assertTrue(all(r['status']=='defer' for r in gate['decisions']))
+        base = construct(plan,[])
+        arch = dict(shelving=[],ceiling=dict(default=base['ceiling_study']['profile'],
+                    corners={k:dict(radius_fraction=.06) for k in ('band_outer','band_inner')}))
+        model = integrate(base,arch,dict(assemblies=[]))
+        self.assertEqual({n['kind'] for n in model['nodes']},{'floor','wall'})
+        self.assertEqual(model['audit']['clear_openings'],0)
+        self.assertEqual(model['tray']['source'],'default')
