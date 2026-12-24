@@ -126,7 +126,7 @@ def link_review(review):
         f'<title>Photo review</title><a href="{url}">Open the latest photo review</a>')
 
 
-def run(room,partial=False):
+def run(room,partial=False,publish=True):
     out = room/"output_try4"
     semantic = validate(out,"semantic")
     if not partial:
@@ -215,7 +215,7 @@ def run(room,partial=False):
             models=MODELS,thresholds=[config["threshold"],config["text_threshold"]],
             input_hash=sha(out/"image_transforms.json"),artifacts={k:sha(out/(k+".json")) for k in keys},
             coordinates="uncropped transport pixels. Scale by source_wh / transport_wh before map crop."))
-    if not partial or not (out/"segmentation_review.html").exists():
+    if publish and (not partial or not (out/"segmentation_review.html").exists()):
         link_review(review)
     for group,labels in GROUPS.items():
         print(group, {kind:sum(any(r["kind"]==kind and group in r["review_groups"] and r["pixels"]>0
@@ -227,5 +227,6 @@ if __name__=="__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("room",type=Path)
     parser.add_argument("--semantic-only",action="store_true")
+    parser.add_argument("--no-launcher",action="store_true")
     args = parser.parse_args()
-    run(args.room,args.semantic_only)
+    run(args.room,args.semantic_only,not args.no_launcher)

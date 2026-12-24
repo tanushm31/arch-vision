@@ -10,6 +10,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 
 - Phase A intake — four synthetic replay tests passed. An empty workspace received 18 hash-matched photos, 18 transport images and raw alignment from the recorded model. Verified that the staged arrays contain only points and confidence. Recovered calibration connected 16 cameras after refinement. Proceed to freshly computed segmentation.
 
+- Phase A runner — the single command in docs/verification/try5_phase_a.md completed 21 stages from an empty run folder in 412.099 seconds. All three segmentation models ran locally. The camera decision remains revise. A second workspace recovered from an interrupted capture, reused intake and regenerated capture and pixels after a capture checksum mismatch. Nine focused tests passed. Proceed to offline inspection and comparison against the frozen reference.
+
 ## Try 4 — Wall-centric reconstruction from ordinary photos
 
 Recover editable, approximate architecture and durable attached assemblies from unordered RGB photos. Keep a separate appearance layer. No new capture, LiDAR, measured scale or human editing required for the experiment. Defer materials, quantities and design until geometry passes. Preserve uncertainty and report missing coverage. No room-specific coordinates, filenames, counts, named wall assignments, old model placements or user descriptions as inference inputs. Room 001 feedback is evaluation only.
