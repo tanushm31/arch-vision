@@ -1,6 +1,7 @@
 data/runs/*/input/images/
 data/runs/*/output/
 data/runs/*/output_vggt/
+data/runs/*/output_try3/
 data/runs/*/output_try4/
 data/try4_latest.html
 data/runs/*/output_try2/evidence_overlays/

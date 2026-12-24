@@ -1,124 +1,129 @@
-# Home Renovation AI — Geometry POC
+# ArchVision
 
-## Step 3/4 — Local room scanner
+Turn overlapping photos of one room into a **3D cutaway, a floor plan and a photo-by-photo alignment check**. Upload photos in a local browser, rotate the model and download the geometry as JSON or the viewer as a standalone HTML file.
 
-On the prepared Mac, double-click [Open ArchVision.command](Open%20ArchVision.command) in Finder. Or run the following from the project root.
+**Step 3/4 · Local prototype.** The scanner runs unattended on the tested Mac. Dimensions are relative, the current builder requires a rectangular room envelope, and accuracy on other homes is still untested. A completed scan can have a **Needs revision** verdict.
+
+## Run on a prepared Mac
+
+Double-click [Open ArchVision.command](Open%20ArchVision.command) in Finder, or run this from the project root.
 
 ```bash
 .venv-try4/bin/python scripts/room_ui.py --open
 ```
 
-The [local app](http://127.0.0.1:8765/) uses the existing Try 5 environment and cached models. Keep the Terminal window open and the Mac awake while processing. Press Control-C in that window to stop the server after the scan finishes.
+Open [ArchVision on this Mac](http://127.0.0.1:8765/). Keep the Mac awake and the Terminal window open while processing. Press Control-C in that window to stop the server after the scan finishes.
 
-1. Select or drop overlapping still photos from one room. Use JPEG, PNG, WebP or HEIC/HEIF with the existing `heif-convert` utility. Aim for 8–16 views. The minimum is three and the request limit is 256 MiB. For the development run select all files in `data/runs/room_001/input/images/`.
-2. Optionally name the scan. Names stay in this browser on this Mac and never enter reconstruction. Click **Reconstruct room**. The app processes one scan at a time. Reopening the page during processing reconnects to the active scan.
-3. Rotate the result, switch to the plan or ceiling, or use **Camera check** to compare it with the photos. Reopen completed previews from **Recent scans**. **Geometry JSON**, **Report** and **Offline viewer** download local copies. The offline viewer contains photos.
+1. **Photograph one room.** Aim for 8–16 overlapping views from different corners. Include the floor, ceiling, windows and door frames. Keep the same lens. The minimum is three photos.
+2. **Choose photos** or drop them into **New scan**. Use JPEG, PNG, WebP or HEIC/HEIF with the converter below. The upload limit is 256 MiB. An optional room name stays in your browser.
+3. **Reconstruct room.** The app runs one scan at a time. You can reload the page to reconnect to the active job. **Recent scans** reopens finished previews.
+4. **Inspect the result.** Drag to rotate, switch to **Reverse**, **Plan** or **Ceiling**, and compare the projection with the originals under **Camera check**. Look for shifted openings, missing features and poorly aligned corners before using the geometry.
 
-Results are approximate and carry a separate camera verdict. **Needs revision** means that a preview was generated and some boundaries failed validation. The original and converted working inputs are handled locally. Each job keeps a copy of its working images and artifacts in `data/runs/<run-id>/output_try4/`. This service binds only to the local machine. See the [UI verification notes](docs/verification/try5_ui.md).
+## First-time setup
 
-## Step 3/4 — Get a room preview from photos
+Tested on Apple Silicon with macOS, Python 3.12 and CPU inference. Start with Git and Homebrew installed. The following commands install [uv](https://github.com/astral-sh/uv) and the optional HEIC converter, create an isolated Python environment and fetch the pinned models.
 
-Use the prepared Python environment from the project root. Supply a folder of overlapping JPEG, PNG or WebP photos of one room. The function reads only working photos from the folder and starts a new local job every time.
+```bash
+git clone https://github.com/tanushm31/arch-vision.git
+cd arch-vision
+brew install uv libheif
+uv venv --python 3.12 .venv-try4
+uv pip install --python .venv-try4/bin/python -r requirements-try4.txt
+.venv-try4/bin/python scripts/try4_weights.py
+sh scripts/setup_try5_alignment.sh
+.venv-try4/bin/python scripts/room_ui.py --open
+```
+
+Setup needs internet access for packages, GitHub and Hugging Face. The model cache on the test Mac used about 5.6 GB, plus the Python environment and space for scans. After setup, reconstruction runs locally. Supply your own photos. The scanner does not require a previous room, a recorded alignment or a cloud worker.
+
+## From photos to a room model
+
+```mermaid
+flowchart TD
+    A[Overlapping room photos] --> B[Check coverage and align cameras]
+    B --> C{Enough shared evidence?}
+    C -->|No| D[Stop and report the missing evidence]
+    C -->|Yes| E[Detect surfaces and trace feature masks]
+    E --> F[Fit walls and match features across photos]
+    F --> G[Build the room and check physical fit]
+    G --> H[Project the model into the original photos]
+    H --> I[Interactive viewer, geometry JSON and quality report]
+```
+
+### The 22 stages of a fresh scan
+
+The [browser app](scripts/room_ui.py) calls [`reconstruct_room()`](src/reconstruction.py). The [runner](scripts/reconstruct.py) uses the same stages for a fresh CLI job. The stage names below also identify the log files.
+
+| # | Stage | What happens |
+|---:|---|---|
+| 1 | `intake` | Copy working photos into a new run and verify their content hashes. |
+| 2 | `capture` | Check photo quality, duplicates and overlap. Record coverage warnings. |
+| 3 | `align` | Run MapAnything to estimate camera poses, dense 3D points and confidence for each image. |
+| 4 | `pixels` | Map coordinates between original and resized images. Exclude invalid depth samples. |
+| 5 | `cameras` | Refine camera calibration using matched image features and test it on withheld matches. |
+| 6 | `planes` | Estimate vertical direction and candidate floor, ceiling and wall planes. |
+| 7 | `semantic` | Use UPerNet to label broad surfaces and objects in each photo. |
+| 8 | `detector` | Use Grounding DINO to locate candidate features such as doors, windows and cabinets. |
+| 9 | `mask` | Use SAM 2.1 to trace boundaries inside the detection boxes. |
+| 10 | `evidence` | Gather labels, masks, scores and exclusions for each view. |
+| 11 | `consensus` | Compare competing labels across views and preserve unresolved cases. |
+| 12 | `outlines` | Test opening shapes against frame edges, depth and floor contact. |
+| 13 | `walls` | Fit wall segments and estimate the floor plan, including uncertain junctions. |
+| 14 | `associate` | Match observations of the same feature across cameras using wall support and visibility. |
+| 15 | `fuse` | Combine outlines and depths in wall coordinates. Check predictions in withheld views. |
+| 16 | `handoff` | Mark each feature as supported, provisional or deferred for preview construction. |
+| 17 | `construct` | Build the shell, openings, frames and attached solids. Check contact, containment and collisions. |
+| 18 | `alignment` | Project the base geometry into the source cameras and measure visible edge agreement. |
+| 19 | `architecture` | Test shelf boards and ceiling profiles. Keep the default tray illustrative. |
+| 20 | `media` | Estimate visible TV panel, surround and cabinet details where supported. |
+| 21 | `integrate` | Combine the shell and assemblies. Recheck collisions and flag ceiling clearance risks. |
+| 22 | `review` | Compare the combined model with the photos and generate the viewer, camera sheet and verdict. |
+
+## Read the outputs
+
+Each job writes to `data/runs/<run-id>/output_try4/`. The folder name reflects the geometry engine used by the current Try 5 runner.
+
+| File | Purpose |
+|---|---|
+| `integrated_review.html` | Offline 3D viewer and photo comparison. **Contains room photos.** |
+| `integrated_preview.json` | Structured geometry with parent relationships, solids, openings, assumptions and clearance warnings. |
+| `result.json` | Camera verdict, rejected boundaries, provisional and deferred features, excluded cameras and output paths. |
+| `integrated_alignment.json` and `integrated_cameras.jpg` | Per-view measurements and a visual comparison sheet. |
+| `job/manifest.json`, `job/status.json` and `job/logs/` | Input hashes, progress, timing and stage-specific diagnostics. |
+
+**Completion and accuracy are separate.** A job can finish with `decision: revise`. Check rejected boundaries and provisional features in the report. The default ceiling is a design assumption. The model does not establish real-world dimensions for construction.
+
+## Run without the browser
+
+The Python and CLI entry points take a folder of working JPEG, PNG or WebP images. Convert HEIC first or use the browser uploader. Replace the example folder with your own.
+
+```bash
+.venv-try4/bin/python scripts/reconstruct.py --fresh --input "/path/to/room-photos"
+```
+
+To pause after calibration, add `--stop-after cameras`. To resume a CLI job, repeat the command with the same input and `--run-id <printed-id> --resume`, omitting the stop flag. Use a new job if the photos change.
 
 ```python
 from src.reconstruction import reconstruct_room
 
-room = reconstruct_room("data/runs/room_001/input/images")
-print(room.preview)              # Open this local HTML file in a browser
-print(room.geometry["nodes"])    # Relative-scale solids and attachments
-print(room.report["decision"])   # Camera validation verdict
-print(room.report["rejected"])   # Boundaries that failed validation
+room = reconstruct_room("/path/to/room-photos")
+print(room.preview)
+print(room.geometry["audit"])
+print(room.report["decision"], room.report["rejected"])
 ```
 
-The geometry is **for review only**. Check each node's status, `room.report["provisional"]`, `room.report["deferred"]` and `room.report["excluded"]`. The default ceiling is illustrative. A completed run can return `revise`. The current builder needs a rectangular envelope and does not establish measured dimensions.
+The function creates a fresh job on every call. If `InsufficientEvidence` is raised, check the number and overlap of the views. For other `ReconstructionError` failures, inspect the reported stage and its log. If model files are missing, rerun the two setup scripts.
 
-The job keeps its results beside the HTML file in `data/runs/<run-id>/output_try4/`. See `result.json` for the report, `integrated_preview.json` for geometry, `job/manifest.json` for source names and `job/status.json` for progress. The CLI below supports resuming interrupted work. Omit `--stop-after` and use the same interpreter settings as the original run.
-
-If the photos fail the minimum count or the camera or plane evidence fails validation, the function raises `InsufficientEvidence`. Catch its parent `ReconstructionError` for other runner failures. Both expose `stage` and `output` for diagnosis. See the [end-to-end verification](docs/verification/try5_phase_c.md).
-
-## Step 2/4 — fresh alignment from photos
-
-On the prepared Mac, run `sh scripts/setup_try5_alignment.sh` once to cache the pinned Apache model and inference libraries. The setup uses uv and the existing Try 4 Python environment. Allow about 5 GB for the download. Subsequent inference runs locally.
+## Verification
 
 ```bash
-.venv-try4/bin/python scripts/reconstruct.py --fresh \
-  --input data/runs/room_001/input/images \
-  --geometry-python /opt/homebrew/bin/python3 \
-  --stop-after cameras
+.venv-try4/bin/python -m unittest discover -s tests
+# After a completed scan, replace <run-id> with its directory name.
+.venv-try4/bin/python scripts/verify_try5.py "data/runs/<run-id>/output_try4"
 ```
 
-Replace the input directory with a folder of working JPEG, PNG or WebP photos. The CLI prints a new run ID. Look in `data/runs/<run-id>/output_try4/` for the dense maps and camera metadata under `alignment/`, then inspect `pixel_review.html` and `correspondence_review.html`. A successful stop at the camera checkpoint records `paused`. A failed coverage check blocks further reconstruction. See [fresh alignment verification](docs/verification/try5_phase_b.md).
+In the [development-room browser test](docs/verification/try5_ui.md), 18 photos produced 16 connected cameras in about 12 minutes on an M4 MacBook Air. The preview included four walls, three door openings, a continuous window, shelves and a TV assembly. The camera verdict remained **revise**. One doorway, three wall junctions and the TV surround failed alignment checks. The illustrative tray also conflicted with the shelf.
 
-## Try 5 Phase A — replay a recorded alignment
+For more detail, see the [function and accuracy checks](docs/verification/try5_phase_c.md), [fresh alignment](docs/verification/try5_phase_b.md), [recorded replay for regression testing](docs/verification/try5_phase_a.md), [geometry experiments](docs/verification/room_001_try4.md) and [plan for testing other homes](docs/decisions/try4_generalization.md).
 
-Run from the repository root on the prepared Mac. This example uses the development photos and their recorded MapAnything alignment. The command creates a new run ID and prints its location.
-
-```bash
-.venv-try4/bin/python scripts/reconstruct.py \
-  --input data/runs/room_001/input/images \
-  --replay data/runs/room_001/output_try3 \
-  --geometry-python /opt/homebrew/bin/python3
-```
-
-The photo contents must match the recording exactly. Names and folder order may change. The job stages only the matching photos, transport images, manifest fields, points, confidence and camera data. It regenerates learned masks, wall and feature estimates, diagnostic geometry and camera comparisons. The command runs locally with CPU inference by default.
-
-Open `data/runs/<run-id>/output_try4/integrated_review.html` offline. Read `result.json` there for the camera verdict, rejected boundaries, deferred features and links to the evidence. The approximate model is for review only. The development room still receives **revise**.
-
-- To resume, repeat the command with `--run-id <printed-id> --resume`. Check `job/status.json` for progress and `job/logs/` for stage failures.
-- To pause at a checkpoint, add e.g. `--stop-after pixels`. Remove that option when resuming.
-- For a new job, omit the ID or supply an unused one. New or changed photos require fresh alignment, planned for Phase B.
-
-The local job requires a POSIX environment, the packages in `requirements-try4.txt`, pinned model files in `.try4-models/` (prepared with `scripts/try4_weights.py`) and the local recording. The optional second interpreter reproduces the earlier geometry environment. By default all stages use the invoking Python. See the [verification notes](docs/verification/try5_phase_a.md) for versions, tests and limitations.
-
-## Historical experiments
-
-### Try 2 structured room geometry
-
-The Try 2 script builds a simplified, editable room shell from the frozen room photo bundle. It records line evidence overlays and exports a browser viewer with walls, floor, ceiling, openings, and approximate features.
-
-```bash
-python3 scripts/build_room_model.py \
-  data/runs/room_001/input \
-  data/runs/room_001/output_try2
-```
-
-Open `data/runs/room_001/output_try2/viewer.html` in a browser. The model is an approximate relative-scale hypothesis and explicitly records evidence and uncertainty in `room_model.json`.
-
-The previous VGGT raw point-cloud attempt is retained under `data/runs/room_001/output_vggt/` as a failed geometry experiment. It is not used as the structured model source.
-
-This first executable slice proves the core geometry loop locally:
-
-```text
-room photographs → feature matching → camera poses → sparse 3D point cloud → browser viewer
-```
-
-The original baseline used OpenCV sparse structure from motion with arbitrary relative scale.
-
-### Run the sparse baseline with the supplied room photos
-
-```bash
-python3 scripts/run_room_poc.py "/Users/axstormx/Downloads/Room Angles"
-```
-
-Then open:
-
-```text
-data/runs/room_001/output/viewer.html
-```
-
-The preparation step creates JPEG working copies and a manifest. It does not modify the original HEIC photographs.
-
-### Sparse baseline outputs
-
-- `point_cloud.ply`: colored sparse 3D point cloud.
-- `camera_poses.json`: estimated relative camera poses.
-- `reconstruction_metadata.json`: engine, coordinate convention, runtime, statistics, and limitations.
-- `point_cloud_preview.png`: static front/top/side inspection preview.
-- `viewer.html`: self-contained interactive orbit/zoom/pan viewer.
-
-### Sparse baseline limitations
-
-- Geometry is sparse and relative-scale, not a dimensionally accurate architectural model.
-- Textureless walls, glossy surfaces, and occlusions can produce holes or outliers.
-- Camera intrinsics are approximated because no phone calibration is supplied.
-- A successful render is a geometry baseline, not proof that the model is ready for renovation placement.
+Earlier approaches are documented in the [sparse reconstruction notes](docs/verification/room_001_sparse_sfm.md) and [Try 2 geometry notes](docs/verification/room_001_try2_geometry.md).

@@ -48,6 +48,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 
 - Step 3/4 Zen UI fix — reproduced missing styles by opening viewer/index.html directly. Relative assets now load a local launch page. Zen followed the link to the scanner, rendered the model and opened a saved review. All 134 tests passed. No inference or geometry changes.
 
+- Step 3/4 GitHub checkpoint — README now covers setup, the local UI, the Python and CLI entry points, all 22 fresh stages and a workflow diagram. An isolated copy with a new Python 3.12 environment and cached downloads passed all 134 tests. Alignment and segmentation imports passed. The README stage sequence matches workflow(True). Generated Try 3 outputs join the other large local run artifacts in .gitignore. No room data or inference changes.
+
 ## Try 4 — Wall-centric reconstruction from ordinary photos
 
 Recover editable, approximate architecture and durable attached assemblies from unordered RGB photos. Keep a separate appearance layer. No new capture, LiDAR, measured scale or human editing required for the experiment. Defer materials, quantities and design until geometry passes. Preserve uncertainty and report missing coverage. No room-specific coordinates, filenames, counts, named wall assignments, old model placements or user descriptions as inference inputs. Room 001 feedback is evaluation only.
