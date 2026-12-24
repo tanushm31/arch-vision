@@ -1,8 +1,10 @@
 # Home Renovation AI POC — Execution Guide
 
-**Step 3/4 architecture revision tested. Camera verdict remains revise. Blind evaluation is pending.** Keep the Try 4 Step 9.3 and original Phase C artifacts as frozen references. The new opening and shelf hypotheses remain provisional. Preserve validation and uncertainty rules. Earlier plans and completion claims are historical.
+**Step 3/4 local UI verified. Camera verdict remains revise. Step 4/4 blind evaluation is pending.** Keep the Try 4 Step 9.3 and original Phase C artifacts as frozen references. The new opening and shelf hypotheses remain provisional. Preserve validation and uncertainty rules. Earlier plans and completion claims are historical.
 
 ## Try 5 — Unattended room preview
+
+Run the local upload and review UI with `Open ArchVision.command` or `.venv-try4/bin/python scripts/room_ui.py --open`. See docs/verification/try5_ui.md. Keep the UI on the same public function for all rooms. Never use scan names or earlier results to guide inference.
 
 Phase C exposes `from src.reconstruction import reconstruct_room` for a folder of working photos. Test each call in a new workspace with fresh inference. Keep job completion separate from camera validation. Return relative geometry, an offline preview and its diagnostic report. See docs/verification/try5_phase_c.md. Start progress updates with the step number. Hold unseen rooms for Step 4/4.
 
@@ -41,6 +43,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 - Step 3/4 local UI — the loopback upload service starts the public reconstruction function with a fresh job ID. Four synthetic HTTP checks passed. Chrome submitted the 18 development photos through the file picker. All source hashes matched and the fresh run started with no reused stages. Confirmed that reloading shows live progress and the earlier viewer remains usable. See docs/verification/try5_ui.md. Blind evaluation is still pending.
 
 - Step 3/4 UI checks — added the Mac launcher and reused the existing HEIC converter. All 18 original HEIC files converted to the same hashes as the prepared working photos. Chrome checked selection, removal, duplicate handling, an invalid photo, progress after refresh, the four reviewer poses, switching photos, alternate depth and Back navigation. All 133 tests passed with the known camera warnings. Keep optional room labels browser-local and independent from the reconstruction.
+
+- Step 3/4 UI verified — the 18-photo browser job completed 22 fresh stages in 714.713 seconds with no reuse. The model and camera measurements matched the revised development run except for source digests. The camera sheet and summary were byte-identical. Browser downloads matched the three generated files. Verified reopening the completed scan after restarting the final server. Keep the revise verdict and the shelf clearance warning. No unseen room has been processed.
 
 ## Try 4 — Wall-centric reconstruction from ordinary photos
 
