@@ -1,6 +1,6 @@
 # Home Renovation AI POC — Execution Guide
 
-**Try 5 Phase C is active. Step 3/4 toward photo-to-geometry.** Try 4 Step 9.3 is the frozen geometry engine. Its validation and uncertainty rules remain in force. Earlier plans and completion claims are historical.
+**Try 5 Phase C completed locally. Step 3/4 passed as an automation test. Step 4/4 blind evaluation is pending.** Try 4 Step 9.3 is the frozen geometry engine. Its validation and uncertainty rules remain in force. Earlier plans and completion claims are historical.
 
 ## Try 5 — Unattended room preview
 
@@ -29,6 +29,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 - Phase C input and coverage checks — the camera gate requires three connected views, so the public path now rejects fewer than three photos before inference. A real two-photo call stopped in preflight without geometry. All 19 Try 5 tests passed. The full run connected 16 cameras over 29 supported pairs. Calibration emitted numerical warnings, but camera matrices and centers agreed with the earlier independently executed fresh run to within 5 × 10⁻¹².
 
 - Phase C diagnostic viewer — removed fixed verdict text and room-dependent assumptions from the presentation. A synthetic shell test deferred unsupported shelf and window candidates. Headless Chrome hid the shelf controls and showed the correct review status. All 20 focused tests passed and the earlier 21-stage replay still passed its frozen comparison.
+
+- Phase C end-to-end — one call from just the 18 working photos completed 22 stages in 619.443 seconds with no cached stages or retries. All 22 checkpoints verified. The model has four walls, two doors, one continuous window, the TV assembly and an illustrative tray. The bookshelf fell behind its support and the third door lost cross-view support. All 300 solid pairs cleared. Three wall junctions and the surround sides failed camera validation. Retain revise. All 121 tests and 20 freeze hashes passed with numerical warnings noted in verification. Step 3/4 passed for execution. Freeze before Step 4/4 blind testing.
 
 ## Try 4 — Wall-centric reconstruction from ordinary photos
 

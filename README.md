@@ -1,5 +1,25 @@
 # Home Renovation AI — Geometry POC
 
+## Step 3/4 — Get a room preview from photos
+
+Use the prepared Python environment from the project root. Supply a folder of overlapping JPEG, PNG or WebP photos of one room. The function reads only working photos from the folder and starts a new local job every time.
+
+```python
+from src.reconstruction import reconstruct_room
+
+room = reconstruct_room("data/runs/room_001/input/images")
+print(room.preview)              # Open this local HTML file in a browser
+print(room.geometry["nodes"])    # Relative-scale solids and attachments
+print(room.report["decision"])   # Camera validation verdict
+print(room.report["rejected"])   # Boundaries that failed validation
+```
+
+The geometry is **for review only**. Check each node's status, `room.report["provisional"]`, `room.report["deferred"]` and `room.report["excluded"]`. The default ceiling is illustrative. A completed run can return `revise`. The current builder needs a rectangular envelope and does not establish measured dimensions.
+
+The job keeps its results beside the HTML file in `data/runs/<run-id>/output_try4/`. See `result.json` for the report, `integrated_preview.json` for geometry, `job/manifest.json` for source names and `job/status.json` for progress. The CLI below supports resuming interrupted work. Omit `--stop-after` and use the same interpreter settings as the original run.
+
+If the photos fail the minimum count or the camera or plane evidence fails validation, the function raises `InsufficientEvidence`. Catch its parent `ReconstructionError` for other runner failures. Both expose `stage` and `output` for diagnosis. See the [end-to-end verification](docs/verification/try5_phase_c.md).
+
 ## Step 2/4 — fresh alignment from photos
 
 On the prepared Mac, run `sh scripts/setup_try5_alignment.sh` once to cache the pinned Apache model and inference libraries. The setup uses uv and the existing Try 4 Python environment. Allow about 5 GB for the download. Subsequent inference runs locally.

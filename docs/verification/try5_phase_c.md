@@ -32,3 +32,27 @@ The new run used just the Try 4 Python environment, including calibration. The e
 The synthetic shell fixture defers a shelf with too few votes and a window without a shared outline. Only floor and wall nodes remain. The tray stays labeled as a default study. In a separate synthetic viewer check under job/checks, headless Chrome displayed the review-required status, no shelf variant and no assumed cabinet. No synthetic evidence entered the room job. The viewer takes each variant’s verdict, provisional records and metrics from its outputs. Geometry fitting and camera thresholds are unchanged.
 
 All 20 Try 5 tests passed with warnings treated as errors. The read-only verifier now selects the recorded or fresh workflow from the manifest. Its previous replay comparison passed for all 21 checkpoints, eight structured records and the camera comparison image.
+
+## End-to-end outcome
+
+The single public function call above ran from a new directory with no previous attempts, no reused stages and no manual feature decisions. The Mac used CPU inference in the prepared environment. All 22 stages completed in 619.443 seconds including 199.484 seconds for alignment and 186.046 for detection. The job started with the success path in commit b4debbd. While it ran, input failure handling was added and the viewer was updated before its generation stage. Rechecked the returned geometry and verdict with the final loader. No geometry thresholds or room-specific exceptions changed.
+
+```bash
+out=data/runs/try5-65673062c52b/output_try4
+.venv-try4/bin/python -W error scripts/verify_try5.py "$out"
+.venv-try4/bin/python -m unittest discover -s tests
+shasum -a 256 -c docs/verification/try4_geometry_freeze.sha256
+```
+
+All 22 stages verified independently. The 121-test suite passed with existing numerical warnings in synthetic calibration. The actual camera and plane logs also show NumPy matrix warnings. The 13 plane candidate offsets agreed with the Step 2 run within 6 × 10⁻¹⁴ relative units. The mask loader warned about the SAM 2 video model configuration. The masks passed the coverage and artifact checks. All 20 frozen reference hashes passed.
+
+The capture audit requested review. Sixteen of 18 cameras were used. The segmentation review contains 1,048 layers. Association produced 14 tracks, with 42 observations left unlinked. Of nine fused records, three were supported, three provisional and three deferred. The relative-scale preview contains four walls, a floor, two door openings, a continuous window hypothesis, TV backing, display and cabinet. The ceiling is a default illustration. All three framed openings are clear and none of the 300 solid pairs collide.
+
+Opened `integrated_review.html` in headless Chrome. The screenshot is `room_preview.png` beside the page. The 3D cutaway and source comparison render together. The shelf controls are hidden. The validator rejected three wall junctions and the TV surround sides. Median edge agreement was 97.4% for the backing, 85.3% for the cabinet and 53.3% for the window. These are boundary checks, not accuracy estimates for entire objects.
+
+### Changes versus the earlier replay
+
+- Six views still support the shelf outline at 76.5% median agreement during fusion. Its front offset shifted from +0.0064 to −0.0044 relative units, just behind the wall. The attachment gate deferred it. No offset override was applied.
+- The earlier third door was a provisional two-view match. Its ambiguous ninth-view proposal no longer produced an opening outline. The thirteenth-view candidate stayed unlinked. No door was inserted from the earlier result.
+
+**Decision — Step 3/4 passed as an automation test. Camera quality remains revise.** Keep this implementation fixed for evaluation on unseen photos. No export acceptance or cross-home claim follows from this test.
