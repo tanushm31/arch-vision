@@ -68,3 +68,40 @@ class Outlines(unittest.TestCase):
         jsonschema.validate(data,schema)
         with self.assertRaises(jsonschema.ValidationError):
             jsonschema.validate(dict(data,decision="proceed"),schema)
+
+
+class OpenFrameTests(unittest.TestCase):
+    def setUp(self):
+        uv = np.indices((10,10)).reshape(2,-1).T+5
+        self.view = dict(points=(uv,np.ones((100,3))), C=[0,0,0],
+                         floor=np.ones((20,20),bool), occluded=np.zeros((20,20),bool))
+        self.row = dict(name='first',proposal=1,kind='door',axis=1,offset=2.,rect=[0,0,1,2],
+                        quad=corners([0,0,19,19]),rim_error=.03,floor_proximity=.9,
+                        edges=[dict(parallel=.8) for _ in range(4)])
+
+    def test_open_leaf_and_reverse_wall(self):
+        from try4_outlines import passage_evidence
+        xyz = self.view['points'][1]
+        for side in (1,-1):
+            self.row['offset'] = side*2.
+            xyz[:,1] = 2*side
+            self.assertIsNone(passage_evidence(self.view,self.row))
+            xyz[:70,1] = 3*side
+            self.assertEqual(passage_evidence(self.view,self.row)['beyond'],70)
+        self.view['occluded'][:] = True
+        self.assertIsNone(passage_evidence(self.view,self.row))
+
+    def test_frame_requires_floor_jambs_header_and_a_peer(self):
+        from try4_outlines import passage_evidence, supported_outlines
+        self.view['points'][1][:,1] = 4.
+        self.assertIsNone(passage_evidence(self.view,dict(self.row,floor_proximity=0)))
+        for index in (1,2,3):
+            self.row['edges'][index]['parallel'] = .1
+            self.assertIsNone(passage_evidence(self.view,self.row))
+            self.row['edges'][index]['parallel'] = .8
+        self.row['passage'] = passage_evidence(self.view,self.row)
+        self.assertFalse(supported_outlines([self.row,dict(self.row,proposal=2)],3))
+        other = dict(self.row,name='second')
+        self.assertEqual(len(supported_outlines([self.row,other],3)),2)
+        other['rect'] = [0,0,1,2.6]
+        self.assertFalse(supported_outlines([self.row,other],3))

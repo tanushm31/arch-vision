@@ -22,6 +22,9 @@
       "properties":{
         "name":{"type":"string"},"proposal":{"type":"integer","minimum":1},
         "kind":{"enum":["window","door"]},"axis":{"enum":[0,1]},"offset":{"type":"number"},
+        "passage":{"type":"object","required":["samples","beyond","margin"],"properties":{
+          "samples":{"type":"integer","minimum":40},"beyond":{"type":"integer","minimum":1},
+          "margin":{"type":"number","exclusiveMinimum":0}}},
         "rect":{"$ref":"#/$defs/rect"},"observed_bottom":{"type":"number"},
         "quad":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"array","minItems":2,"maxItems":2,"items":{"type":"number"}}},
         "edges":{"type":"array","minItems":4,"maxItems":4,"items":{"type":"object","required":["parallel","runs"],"properties":{"parallel":{"$ref":"#/$defs/ratio"}}}},

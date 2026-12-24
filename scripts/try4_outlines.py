@@ -218,6 +218,29 @@ def edge_checks(v,H,rect):
     return result
 
 
+def passage_evidence(v,row):
+    """Look through the frame, without requiring a closed door leaf."""
+    # corners() starts at the sill. Both jambs and the head must be visible.
+    if row['floor_proximity']<.5 or any(e['parallel']<.5 for e in row['edges'][1:]):
+        return None
+    uv,xyz = v['points']
+    axis,s = row['axis'],row['offset']
+    _,z,_,t = row['rect']
+    # Sample inside the jambs. A flush wardrobe may also have a strong frame.
+    quad = np.asarray(row['quad'])
+    core = quad.mean(0)+.75*(quad-quad.mean(0))
+    mask = np.zeros(v['floor'].shape,np.uint8)
+    cv.fillConvexPoly(mask,np.rint(core).astype(np.int32),1)
+    col,line = uv.T
+    inside = (mask[line,col]>0) & ~v['occluded'][line,col]
+    depth = (xyz[inside,axis]-s)*np.sign(s-v['C'][axis])
+    margin = max(row['rim_error'],.1*(t-z))
+    beyond = int((depth>margin).sum())
+    if len(depth)<40 or beyond<=len(depth)/2:
+        return None
+    return dict(samples=len(depth),beyond=beyond,margin=margin)
+
+
 def opening_candidates(out,v,frame):
     floor,top = level(frame,-1),level(frame,1)
     scale = top-floor
@@ -226,8 +249,7 @@ def opening_candidates(out,v,frame):
         window = r["result"]=="window_area"
         if not window and ("door" not in r["scores"] or r["result"]=="storage_likely"):
             continue
-        if not window and max([p["semantic"].get("door",0) for p in [r,*r["others"]]])<.25:
-            continue
+        weak = not window and max(p["semantic"].get("door",0) for p in [r,*r["others"]])<.25
         i = r["representative"]
         mask = load_layer(out,v["items"][i-1]["mask"],v["floor"].shape)
         if not mask.any():
@@ -251,10 +273,17 @@ def opening_candidates(out,v,frame):
             rect[1] = floor
         H = refine_edges(v,mask,H,rect,window)
         edges = edge_checks(v,H,rect)
-        result.append(dict(name=v["name"],proposal=i,kind="window" if window else "door",
+        row = dict(name=v["name"],proposal=i,kind="window" if window else "door",
                            axis=k,offset=s,rect=rect.tolist(),rim_error=err,
                            observed_bottom=float(y),edges=edges,quad=transform(H,corners(rect)).tolist(),classification=r["result"],
-                           cuts=divisions(v,H,rect) if window else [],peers=[]))
+                           cuts=divisions(v,H,rect) if window else [],peers=[])
+        opening_support(v,row)
+        if weak:
+            evidence = passage_evidence(v,row)
+            if not evidence:
+                continue
+            row['passage'] = evidence
+        result.append(row)
     return result
 
 
@@ -278,6 +307,15 @@ def compare_rectangles(rows,scale):
             r["status"] = "repeated_shape"
         elif best:
             r["status"] = "partial_overlap"
+
+
+def supported_outlines(rows,height):
+    compare_rectangles(rows,height)
+    # A geometrically recovered opening needs another view of the same frame.
+    kept = [r for r in rows if 'passage' not in r or r['status']=='repeated_shape']
+    if len(kept)!=len(rows):
+        compare_rectangles(kept,height)
+    return kept
 
 
 def refine_edges(v,mask,H,rect,window):
@@ -515,12 +553,11 @@ def run(room):
     rows = []
     for v in views:
         for r in opening_candidates(out,v,frame):
-            opening_support(v,r)
             r["height_ratio"] = (r["rect"][3]-r["rect"][1])/height
             H = cv.getPerspectiveTransform(corners(r["rect"]).astype(np.float32),np.array(r["quad"],np.float32))
             r["dividers_px"] = [transform(H,[[c["at"],r["rect"][i]] for i in (1,3)]).tolist() for c in r["cuts"]]
             rows.append(r)
-    compare_rectangles(rows,height)
+    rows = supported_outlines(rows,height)
     alternatives,folds = test_trays(views,frame)
     data = dict(schema_version="try4.outlines.1",decision="review_required",
                 sources={name:sha(out/name) for name in ("plane_candidates.json","consensus.json")},

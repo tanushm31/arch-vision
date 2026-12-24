@@ -56,3 +56,13 @@ Opened `integrated_review.html` in headless Chrome. The screenshot is `room_prev
 - The earlier third door was a provisional two-view match. Its ambiguous ninth-view proposal no longer produced an opening outline. The thirteenth-view candidate stayed unlinked. No door was inserted from the earlier result.
 
 **Decision — Step 3/4 passed as an automation test. Camera quality remains revise.** Keep this implementation fixed for evaluation on unseen photos. No export acceptance or cross-home claim follows from this test.
+
+## Step 3/4 architecture revision
+
+The user requested a review of the two omissions before blind evaluation. Keep the prior run and Try 4 reference unchanged. Investigate with copies of the hash-verified stages through consensus in a separate diagnostic workspace. Recompute the downstream stages there and separately run the public function from photos.
+
+The detector found competing door and storage labels. The maximum door fraction in the first observation fell from 0.253 in replay to 0.197 in fresh alignment. A cutoff of 0.25 previously discarded it before testing geometry. Inspected both photos. One shows the opening head-on and the other shows the door leaf obliquely.
+
+Preserve the existing semantic path. For weak labels, require a door proposal without a storage veto, floor contact, two jambs, a header, and a majority of visible central depths beyond the wall by more than the rim error or a tenth of the aperture height, whichever is larger. Require at least 40 samples and a repeated rectangle in another view. Existing reciprocal association and containment rules still apply. This cannot establish an exact frame width or a leaf angle.
+
+The isolated test found 1,980 of 1,988 samples beyond the margin and a second frame with 0.821 overlap. The two-view fused outline remains sensitive to viewpoint. Run `.venv-try4/bin/python -W error -m unittest discover -s tests -p test_try4_outlines.py`. All eight tests passed. Proceed to provisional construction and camera checks.
