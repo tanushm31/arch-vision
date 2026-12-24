@@ -1,6 +1,6 @@
 # Home Renovation AI POC — Execution Guide
 
-**Try 5 Phase B is active. Step 2/4 toward photo-to-geometry.** Try 4 Step 9.3 is the frozen geometry engine. Its validation and uncertainty rules remain in force. Earlier plans and completion claims are historical.
+**Try 5 Phase B completed locally. Step 2/4 toward photo-to-geometry passed on the development room.** Try 4 Step 9.3 is the frozen geometry engine. Its validation and uncertainty rules remain in force. Earlier plans and completion claims are historical.
 
 ## Try 5 — Unattended room preview
 
@@ -19,6 +19,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 - Phase B intake — two synthetic checks passed for mixed formats, identical stems, ordering, exclusion of unrelated files, minimum count and changed inputs. The local inference package imports on the M4. Proceed to fresh dense inference. No previous recording enters photo intake.
 
 - Phase B integration — `--fresh` staged 18 photos and ran capture checks in the isolated try5-fresh workspace. The overlap audit warned of disconnected groups. Preserve this warning and check actual camera matches. All 14 Try 5 tests passed, including synthetic alignment, source order, invalid depth, corruption and an intake test with replay disabled. No real alignment result claimed at this checkpoint.
+
+- Phase B result — local CPU inference from 18 working photos generated 18 new dense maps. The first five stages took 211.186 seconds in total. Calibration connected 16 views, with 29 supported pairs and median held-out pair error dropping from 16.21 to 1.89 depth pixels. Two cameras remain unsupported. Resumed to the frozen plane check and paused there. All 115 tests passed with existing synthetic camera warnings. All 20 freeze hashes passed. Step 3/4 is next. No new room or full downstream build has been verified with fresh alignment.
 
 ## Try 4 — Wall-centric reconstruction from ordinary photos
 

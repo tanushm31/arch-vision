@@ -1,6 +1,19 @@
 # Home Renovation AI — Geometry POC
 
-## Try 5 Phase A — local reconstruction
+## Step 2/4 — fresh alignment from photos
+
+On the prepared Mac, run `sh scripts/setup_try5_alignment.sh` once to cache the pinned Apache model and inference libraries. The setup uses uv and the existing Try 4 Python environment. Allow about 5 GB for the download. Subsequent inference runs locally.
+
+```bash
+.venv-try4/bin/python scripts/reconstruct.py --fresh \
+  --input data/runs/room_001/input/images \
+  --geometry-python /opt/homebrew/bin/python3 \
+  --stop-after cameras
+```
+
+Replace the input directory with a folder of working JPEG, PNG or WebP photos. The CLI prints a new run ID. Look in `data/runs/<run-id>/output_try4/` for the dense maps and camera metadata under `alignment/`, then inspect `pixel_review.html` and `correspondence_review.html`. A successful stop at the camera checkpoint records `paused`. A failed coverage check blocks further reconstruction. See [fresh alignment verification](docs/verification/try5_phase_b.md).
+
+## Try 5 Phase A — replay a recorded alignment
 
 Run from the repository root on the prepared Mac. This example uses the development photos and their recorded MapAnything alignment. The command creates a new run ID and prints its location.
 
