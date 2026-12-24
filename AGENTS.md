@@ -1,6 +1,6 @@
 # Home Renovation AI POC — Execution Guide
 
-**Step 3/4 architecture revision is active. Blind evaluation is pending.** Keep the Try 4 Step 9.3 and original Phase C artifacts as frozen references. The requested changes concern opening and shelving hypotheses. Its validation and uncertainty rules remain in force. Earlier plans and completion claims are historical.
+**Step 3/4 architecture revision tested. Camera verdict remains revise. Blind evaluation is pending.** Keep the Try 4 Step 9.3 and original Phase C artifacts as frozen references. The new opening and shelf hypotheses remain provisional. Preserve validation and uncertainty rules. Earlier plans and completion claims are historical.
 
 ## Try 5 — Unattended room preview
 
@@ -35,6 +35,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 - Step 3/4 opening revision — a weak door label previously vetoed a physically plausible aperture before frame fitting. A new proposal path requires two matching views, floor, lintel, jambs and visible depth through the wall. The isolated check recovered a two-view provisional opening. Eight outline tests passed, including flat surfaces, missing edges, occlusion and duplicate views. No leaf angle, material or hidden construction inferred.
 
 - Step 3/4 shelf revision — the new 22-stage photo run recovered the third door as provisional. Its six-view camera check rejected placement. The shelf median was 0.00439 relative units behind a stable wall, within the 0.00599 median absolute deviation. Testing the room-facing depth improved grouped mask agreement from 76.5% to 92.1%. All 14 fusion tests passed. The resumed construction cleared 465 pairs and four openings. Integration stopped because the default tray would cut into the top bay. Keep the observed boards and report the clearance conflict.
+
+- Step 3/4 integrated revision — resumed from the verified fresh run. Three doorway openings, one continuous window and the wall-backed shelf are present. All 1,128 solid pairs cleared. The illustrative tray overlaps the shelf, so the preview preserves the detected boards and flags the conflict. Shelf outline agreement was 94.6% overall but 0% in the single extra view. The recovered doorway scored 14.1% in four other views. Reject its placement and retain both hypotheses provisionally. Verified both 22-stage jobs, both cutaways, five repeated preview digests, 127 tests and 20 freeze hashes. Camera warnings persist. See docs/verification/try5_phase_c.md. Blind evaluation is pending.
 
 ## Try 4 — Wall-centric reconstruction from ordinary photos
 

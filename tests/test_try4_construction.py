@@ -98,6 +98,33 @@ class Construction(unittest.TestCase):
     def test_separate_ceiling_study(self):
         model = construct(fixture(), [feature('shelving',[1,0,2,2.98],.1)])
         self.assertEqual(model['ceiling_study']['conflicts'], ['test'])
+
+    def test_provisional_shelf_survives_default_tray_conflict(self):
+        from try4_integrate import integrate
+        from try4_shelving import boards
+        shelf = dict(feature('shelving', [1,0,2,2.98], .1), approval='provisional',
+                     flags=['provisional_shelf_front'])
+        model = construct(fixture(), [shelf])
+        assembly = boards(dict(horizontal=[dict(at=.035,width=.01)], vertical=[]), 1, 2.98)
+        arch = dict(ceiling=dict(default=model['ceiling_study']['profile'], corners={
+            k:dict(radius_fraction=.06) for k in ('band_outer','band_inner')}),
+            shelving=[dict(tracks=['test'], wall=shelf['wall'], assembly=assembly)])
+        for primary in (True, False):
+            scene = integrate(model, arch, dict(assemblies=[]), primary)
+            self.assertEqual(scene['clearance_risks'], ['test'])
+            self.assertEqual(scene['audit']['clear_openings'], 0)
+            self.assertEqual(scene['audit']['collisions'], 0)
+            node = next(n for n in scene['nodes'] if n['kind']=='shelving')
+            self.assertEqual(node['depth'], [0., .1 if primary else assembly['depth']])
+            self.assertEqual(node['rect'], shelf['rect'])
+            self.assertEqual(len(node['boxes']), len(assembly['pieces']))
+
+        # A tall top bay may still have a divider meeting the cap.
+        layout = dict(horizontal=[], vertical=[dict(at=.5, width=.03, bays=[dict(active=True)])])
+        arch['shelving'][0]['assembly'] = boards(layout, 1, 2.98)
+        scene = integrate(model, arch, dict(assemblies=[]))
+        self.assertEqual(scene['adjustments'][0]['cap_lowered'], 0)
+        self.assertEqual(scene['clearance_risks'], ['test'])
         self.assertEqual(model['checks']['collisions'], 0)
 
     def test_provisional_window_is_one_void(self):

@@ -127,7 +127,7 @@ def media_parts(item,index,wall,faces,details):
             edges={str(i):[world(wall,a,h,0.) for h in (z,t)] for i,a in enumerate((x,u))})
 
 
-def integrate(model,architecture,media,use_template_depth=True):
+def integrate(model,architecture,media,primary=True):
     nodes = deepcopy(model['nodes'])
     index = {n['id']:n for n in nodes}
     tray = architecture['ceiling']
@@ -145,10 +145,20 @@ def integrate(model,architecture,media,use_template_depth=True):
         if node['kind']!='shelving' or node['wall']!=s['wall']:
             raise ValueError('Unlinked shelving')
         old = node['depth'][1]
-        depth = s['assembly']['depth'] if use_template_depth else old
-        cut,lines = shelf_parts(node,s['assembly'],index[node['wall']],profile['projection_z'],depth)
-        adjustments.append(dict(id=node['id'],cap_lowered=cut,old_depth=old,depth=depth,
-                                source='illustrative_depth' if use_template_depth else 'fusion_plane'))
+        assembly = s['assembly']
+        tested = 'provisional_shelf_front' in node.get('flags', [])
+        use_front = tested if primary else not tested
+        depth = old if use_front else assembly['depth']
+        source = ('visible_front_p90' if tested else 'fusion_plane') if use_front else 'illustrative_depth'
+        limit = profile['projection_z']
+        # A default tray cannot displace an observed board. Leave the conflict for the audit below.
+        base, top = node['rect'][1::2]
+        highest = max((p['box'][5] for p in assembly['pieces'] if p['kind'] in ('shelf', 'divider')),
+                      default=assembly['stock'])
+        if limit - assembly['stock'] <= base + highest + EPS:
+            limit = top
+        cut,lines = shelf_parts(node,assembly,index[node['wall']],limit,depth)
+        adjustments.append(dict(id=node['id'],cap_lowered=cut,old_depth=old,depth=depth,source=source))
         details[node['id']+'/boards'] = dict(kind='shelf_boards',parent=node['id'],edges=lines)
     for item in media['assemblies']:
         media_parts(item,index,index[item['wall']],faces,details)

@@ -120,7 +120,7 @@ def experiment(room,alternate=False,images=False):
     if len(views)!=len(baseline['views']) or excluded!=baseline['excluded']:
         raise ValueError('Camera coverage changed')
     records = summarize(nodes,views)
-    name = 'fusion_plane' if alternate else 'illustrative_depth'
+    name = ','.join(sorted({a['source'] for a in scene['adjustments']})) or 'none'
     paths = dict(baseline['sources'])
     for key in ('integrated_preview.json','camera_alignment.json'):
         paths[key] = sha(out/key)

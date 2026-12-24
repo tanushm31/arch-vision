@@ -74,3 +74,27 @@ A separate fresh call created `data/runs/try5-35e54add63ae/output_try4`. Verifie
 For shelf tracks with consistent wall support, test the 90th percentile of visible depth in each view when the median is indistinguishable from the wall and the views agree on depth spanning it. Fit a front on the room side, refitting without each target and its neighboring cameras. Require improved median agreement on the same masks and all normal outline, stability and support checks. Retain the original offset, scatter and score. This is model selection on the development masks. The independent camera verdict remains separate.
 
 Run `.venv-try4/bin/python -W error -m unittest discover -s tests -p test_try4_fuse.py`. All 14 tests passed including ambiguous depths, stable and unstable supports, alternate classes and a candidate with no improvement. With the first 14 verified stages reused, the candidate front at +0.09735 increased median agreement from 76.5% to 92.1%. Construction attached the shelf without a wall cut and passed all 465 pairs and four opening checks. Integration stopped because shortening the top bay for an illustrative tray would remove a detected level. Revise the preview to retain and report that conflict.
+
+### Integrated photo check
+
+The public call first ran from all 18 photos. After the shelf change we resumed at fusion, then at integration after the clearance fix. The final implementation used the original fresh alignment and learned masks from that job. No reviewer geometry entered the pipeline. Reproduce this incremental check from the repository root with the existing job, or use the function above for a new cold job.
+
+```bash
+.venv-try4/bin/python scripts/reconstruct.py --fresh --input data/runs/room_001/input/images --run-id try5-35e54add63ae --resume
+.venv-try4/bin/python scripts/verify_try5.py data/runs/try5-35e54add63ae/output_try4
+.venv-try4/bin/python scripts/verify_try5.py data/runs/try5-65673062c52b/output_try4
+.venv-try4/bin/python -m unittest discover -s tests
+shasum -a 256 -c docs/verification/try4_geometry_freeze.sha256
+```
+
+The combined view now uses the provisional shelf front and compares the illustrative depth in the alternate view. A cap that would intersect an observed board or divider stays in place. The diagnostic ceiling still overlaps the shelf and is excluded from the solid collision count. The audit found wall contact, 48 solids, 1,128 clear pairs and four clear framed openings. The continuous window, TV assembly and four walls remain. No door leaf angle, material or real scale is inferred.
+
+| Source camera edge agreement | Fitting views | Other views | Overall | Verdict |
+| --- | --- | --- | --- | --- |
+| Shelf outline | 95.7% (6) | 0% (1) | 94.6% | Mixed |
+| Shelf boards | 96.5% (6) | 1.4% (1) | 95.5% | Mixed |
+| Recovered doorway | 74.8% (2) | 14.1% (4) | 32.8% | Reject placement |
+
+Examined both cutaways in Chrome and the 16-camera comparison sheet. The side view in image 7 shows a narrow side of the shelf where the projection shows multiple front boards. At the illustrative depth the extra view improves to 47.0% outline agreement but the overall median falls to 82.2%. The door is clear in image 13. In image 3 the projected opening extends too far into the frame. Three wall junctions and the TV surround sides also fail. Two cameras remain unsupported. These photo checks do not supply fitting parameters.
+
+All 127 tests passed, with numerical warnings in camera calibration and synthetic camera tests. Verified both 22-stage jobs and all 20 frozen hashes. **Decision — retain provisional geometry for review and keep the camera verdict at revise.** The development room cannot establish generalization. Reserve unseen rooms for Step 4/4.

@@ -32,7 +32,7 @@ table{border-collapse:collapse;text-align:left;width:100%;font-variant-numeric:t
 <main>
 <header><div><small>Diagnostic preview &nbsp; / &nbsp; Relative scale</small><h1>Room reconstruction</h1></div>
 <div class="row"><span id="coverage"></span><span class="label" id="quality"></span></div></header>
-<nav><div id="variants"><button data-key="full">Combined room</button><button data-key="thin">Shallow shelf</button><button data-key="baseline">Base geometry</button></div>
+<nav><div id="variants"><button data-key="full">Combined room</button><button data-key="thin">Alternate depth</button><button data-key="baseline">Base geometry</button></div>
 <div><select id="filter" aria-label="Feature"></select><button id="weak" hidden>Weakest view</button><button id="expand">Expand photos</button></div></nav>
 <div class="grid">
 <section id="modelCard">
@@ -52,7 +52,7 @@ table{border-collapse:collapse;text-align:left;width:100%;font-variant-numeric:t
 <footer><span id="why"></span><span id="legend">Median visible edge agreement · 1% short-side tolerance</span></footer>
 <details id="measurements"><summary>Results by feature, source coverage and limitations</summary>
 <p>Green marks match a photo edge. Orange marks fall outside tolerance. Pink marks have no reliable edge. Hidden and cropped samples are excluded. The model has no movable furniture. The original photos are resized here for display. Measurements use original image pixels.</p>
-<table><thead><tr><th>Boundary</th><th>Base</th><th>Combined</th><th>Shallow</th><th>Scored views</th><th>Other views</th><th>Median error</th><th>Control gain</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table>
+<table><thead><tr><th>Boundary</th><th>Base</th><th>Combined</th><th>Alternate</th><th>Scored views</th><th>Other views</th><th>Median error</th><th>Control gain</th><th>Result</th></tr></thead><tbody id="rows"></tbody></table>
 <p>The opening photograph prioritizes coverage of fitted features. Select a boundary to inspect its weakest scored view. The last five columns describe the selected variant. Other views exclude photos used for fitting this feature, but share camera calibration and room planes. Errors use matched stations. Unmatched stations still lower agreement. Gain compares predictions against shifted controls on common samples. A dash means the comparison is unavailable.</p>
 <p id="assumptions"></p><p id="excluded"></p>
 <div class="row"><label>Selected view <select id="decision"><option>Unreviewed</option><option>Plausible</option><option>Revise</option><option>Unclear</option></select></label><button id="save">Save QA file</button></div>
@@ -120,7 +120,7 @@ function pose(){
   controls('camera',mode)
   draw.pose(mode==='plan'?0:angle+(mode==='reverse'?Math.PI:0),({plan:Math.PI/2,main:.43,reverse:.46,below:-.63})[mode],mode==='below')
   $('tag').textContent=mode==='below'?'From below · Floor hidden':mode==='plan'?'Plan · Roof hidden':'Drag to rotate · Roof hidden'
-  $('caption').textContent=variant==='baseline'?'Original envelopes without the tray and internal details.':mode==='below'?'The default ceiling is illustrative. Blue shows exposed ceiling.':variant==='thin'?'The shallow variant preserves the fused front plane. Actual board depth is unknown.':(hasShelf?'Shelf depth is illustrative. ':'')+'Choose Ceiling to inspect the underside.'
+  $('caption').textContent=variant==='baseline'?'Original envelopes without the tray and internal details.':mode==='below'?'The default ceiling is illustrative. Blue shows exposed ceiling.':variant==='thin'?'Alternate shelf depth for comparison. Actual board depth is unknown.':(hasShelf?'Shelf depth is approximate. ':'')+'Choose Ceiling to inspect the underside.'
 }
 function chooseView(){
   const selected=$('filter').value
@@ -201,7 +201,7 @@ function refresh(){
   $('why').textContent=rejected+(rejected===1?' rejected boundary. ':' rejected boundaries. ')+(variant==='baseline'?'The baseline has no false ceiling.':data.risks.length?'Unresolved tray clearance.':'The ceiling tray is a default illustration.')
   const provisional=nodes().filter(n=>n.status==='provisional').map(n=>n.id===n.kind?n.kind:(titles[n.kind]||n.kind)+' '+n.id)
   $('assumptions').textContent=(provisional.length?'Provisional geometry includes '+provisional.join(', ')+'. ':'')+
-    (variant==='full'?data.adjustments.map(a=>'Shelf '+a.id+' uses an assumed depth. The upper cap is lowered by '+show(a.cap_lowered/data.height)+' of room height to fit below the default tray.').join(' '):'')+' Colors are illustrative.'
+    (variant==='full'?data.adjustments.map(a=>'Shelf '+a.id+(a.source==='visible_front_p90'?' uses a provisional front estimated from the photos.':' uses an assumed depth.')+(data.risks.includes(a.id)?' The illustrative ceiling overlaps the shelf. Board heights are unchanged.':a.cap_lowered?' The cap is lowered by '+show(a.cap_lowered/data.height)+' of room height to clear the default tray.':'')).join(' '):'')+' Colors are illustrative.'
   pose();photo()
 }
 for(const button of $('camera').children)button.onclick=()=>{mode=button.dataset.key;pose()}
