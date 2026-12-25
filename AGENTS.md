@@ -14,6 +14,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 
 ### Try 5 findings log
 
+- Step 3/4 Colab pin — the clean notebook now fetches 96763eb with three-fold camera validation. Preserved the existing FP32 comparison, model revisions, geometry settings and fresh upload path. Three offline notebook checks passed. The original T4 timings predate this change.
+
 - Step 3/4 camera validation — canonicalized and deduplicated correspondence endpoints, scored each withheld once across three fits and refit after scoring. The original Mac and T4 match sets now give 7.42 and 7.62 map pixels on the disputed pair with identical scores under shuffling. Retained gates of 8 distinct correspondences, 60 px span, 12 px median and 2 px intrinsic fit. Replayed T4 alignment connects 16 views. All 141 tests passed with existing numerical warnings. Full geometry checks pending.
 
 - Step 3/4 calibration diagnosis — held the camera estimates, matches and all other pairs fixed. Reordering just one pair flipped Mac held-out error from 5.92 to 33.33 map pixels and T4 from 30.81 to 5.79. Nine records represented eight unique matches. Added isolated raw replay for Try 5 jobs and verified T4 intake through pixel checks. All 23 Try 5 tests passed. No threshold or geometry changes.
