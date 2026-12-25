@@ -26,20 +26,36 @@ def write(path,data):
 
 
 def inspect(images,recording):
-    manifest = read(recording/'frozen_manifest.json')
     metadata = read(recording/'alignment/alignment_metadata.json')
-    if metadata['model']!=MODEL or metadata['schema_version']!='0.1':
-        raise ValueError('Unsupported alignment model or version')
-    names = [x['filename'] for x in manifest['images']]
-    if (len(names)<2 or len(names)!=manifest['image_count'] or len(names)!=metadata['image_count']
-            or names!=metadata['input_images'] or names!=[c['filename'] for c in metadata['cameras']]):
-        raise ValueError('Inconsistent image order or count in recorded alignment')
+    if metadata['schema_version']=='try5.alignment.1':
+        # A completed photo job can supply just its raw alignment. Never load
+        # its recovered cameras, segmentation, decisions or geometry.
+        from try5_align import validate
+        manifest_file = 'job/input/manifest.json'
+        archive_file = 'alignment/images.zip'
+        manifest = read(recording/manifest_file)
+        frozen = {r['filename']:r['working_sha256'] for r in manifest['images']}
+        names = list(frozen)
+        if len(names)!=len(manifest['images']) or len(names)!=manifest['image_count'] or len(names)<3:
+            raise ValueError('Inconsistent working photo manifest')
+        if any(Path(n).name!=n for n in names):
+            raise ValueError('Unsafe filename')
+        validate(recording/'alignment',frozen)
+    else:
+        manifest_file,archive_file = 'frozen_manifest.json',ARCHIVE
+        manifest = read(recording/manifest_file)
+        if metadata['model']!=MODEL or metadata['schema_version']!='0.1':
+            raise ValueError('Unsupported alignment model or version')
+        names = [r['filename'] for r in manifest['images']]
+        if (len(names)<2 or len(names)!=manifest['image_count'] or len(names)!=metadata['image_count']
+                or names!=metadata['input_images'] or names!=[c['filename'] for c in metadata['cameras']]):
+            raise ValueError('Inconsistent image order or count in recorded alignment')
+        frozen = {r['filename']:r['working_sha256'] for r in manifest['images']}
+        if frozen!=manifest['freeze']['frozen_image_sha256']:
+            raise ValueError('Inconsistent frozen image hashes')
     if (len(set(Path(n).stem.casefold() for n in names))!=len(names)
             or any(Path(n).name!=n or Path(n).suffix.lower() not in EXTENSIONS for n in names)):
         raise ValueError('Unsafe filename or duplicated image stem')
-    frozen = {r['filename']:r['working_sha256'] for r in manifest['images']}
-    if frozen!=manifest['freeze']['frozen_image_sha256']:
-        raise ValueError('Inconsistent frozen image hashes')
     # Match by content so a renamed folder or different enumeration order is harmless.
     by_hash = {}
     for path in sorted(images.iterdir()):
@@ -53,7 +69,7 @@ def inspect(images,recording):
         paths[name] = matches.pop()
     if any(by_hash.values()):
         raise ValueError('Extra photos are not covered by this recorded alignment')
-    raw = ['frozen_manifest.json',ARCHIVE,'alignment/alignment_metadata.json']
+    raw = [manifest_file,archive_file,'alignment/alignment_metadata.json']
     raw += ['alignment/'+Path(n).stem+'_alignment.npz' for n in names]
     for pose in metadata['cameras']:
         for k,size in [('cam_trans',3),('cam_quats',4)]:
@@ -78,7 +94,8 @@ def stage(dest,recording,identity,paths):
     raw = read(recording/'alignment/alignment_metadata.json')
     cameras = [{k:c[k] for k in ('filename','cam_trans','cam_quats')} for c in raw['cameras']]
     write(align/'alignment_metadata.json',dict(input_images=list(paths),cameras=cameras,model=MODEL))
-    with zipfile.ZipFile(recording/ARCHIVE) as original, zipfile.ZipFile(legacy/ARCHIVE,'w') as clean:
+    archive = ARCHIVE if ARCHIVE in identity['recording'] else 'alignment/images.zip'
+    with zipfile.ZipFile(recording/archive) as original, zipfile.ZipFile(legacy/ARCHIVE,'w') as clean:
         for name,source in paths.items():
             shutil.copyfile(source,photos/name)
             if digest(photos/name)!=identity['photos'][name]:

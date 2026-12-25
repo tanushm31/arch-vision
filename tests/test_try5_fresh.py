@@ -68,6 +68,17 @@ class Photos(unittest.TestCase):
         path = dest/'alignment_metadata.json'
         write(path,data)
         validate(dest,identity['photos'])
+        from try5_replay import inspect, stage
+        (self.root/'job').mkdir()
+        (self.root/'input').rename(self.root/'job/input')
+        write(self.root/'camera_calibration.json', {'forbidden': True})
+        replay, originals = inspect(self.images,self.root)
+        self.assertEqual(replay['photos'],identity['photos'])
+        self.assertNotIn('camera_calibration.json',replay['recording'])
+        stage(self.root/'replayed',self.root,replay,originals)
+        for raw in (self.root/'replayed/output_try3/alignment').glob('*.npz'):
+            with np.load(raw) as arrays:
+                self.assertEqual(set(arrays.files),{'points','confidence'})
         write(path,dict(data,cameras=cameras[::-1]))
         with self.assertRaisesRegex(ValueError,'order'):
             validate(dest,identity['photos'])
