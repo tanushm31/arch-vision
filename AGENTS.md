@@ -16,6 +16,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 
 - Step 3/4 GPU preparation — see docs/ASTRA_HANDOFF.md. Verified the 22-stage Mac job try5-4a13a75d9587 (627.014 seconds, revise). Packaged only the original 18 working JPEGs after matching every ordered SHA-256. No new inference or geometry changes yet.
 
+- Step 3/4 Colab adapter — notebooks/archvision_colab.ipynb stages just photos, calls the pinned fresh CUDA runner with AMP and TF32 disabled, embeds the reviewer and exports the job. Locally checked all 18 ordered hashes and generated the inline viewer. scripts/compare_try5.py verified two independent Mac jobs with zero relative span and feature rectangle changes. GPU test pending. See docs/verification/try5_colab.md.
+
 - Phase A intake — four synthetic replay tests passed. An empty workspace received 18 hash-matched photos, 18 transport images and raw alignment from the recorded model. Verified that the staged arrays contain only points and confidence. Recovered calibration connected 16 cameras after refinement. Proceed to freshly computed segmentation.
 
 - Phase A runner — the single command in docs/verification/try5_phase_a.md completed 21 stages from an empty run folder in 412.099 seconds. All three segmentation models ran locally. The camera decision remains revise. A second workspace recovered from an interrupted capture, reused intake and regenerated capture and pixels after a capture checksum mismatch. Nine focused tests passed. Proceed to offline inspection and comparison against the frozen reference.

@@ -24,3 +24,4 @@ The user wants a reproducible Colab GPU notebook that takes only photos, execute
 ## Latest checkpoint
 
 - Starting commit `81bf184`. Verified the Mac job with all 22 stages, 16 connected cameras, two excluded and verdict **revise**. Rebuilt and matched all 18 upload hashes. The original Colab notebooks are partial experiments. A full GPU result is pending.
+- [Full notebook](../notebooks/archvision_colab.ipynb) and [benchmark instructions](verification/try5_colab.md) are now available. The notebook pins the public Mac revision and applies one guarded precision change in its own temporary checkout. No new GitHub push needed. Compare verified jobs with scripts/compare_try5.py after inference.

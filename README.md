@@ -127,3 +127,9 @@ In the [development-room browser test](docs/verification/try5_ui.md), 18 photos 
 For more detail, see the [function and accuracy checks](docs/verification/try5_phase_c.md), [fresh alignment](docs/verification/try5_phase_b.md), [recorded replay for regression testing](docs/verification/try5_phase_a.md), [geometry experiments](docs/verification/room_001_try4.md) and [plan for testing other homes](docs/decisions/try4_generalization.md).
 
 Earlier approaches are documented in the [sparse reconstruction notes](docs/verification/room_001_sparse_sfm.md) and [Try 2 geometry notes](docs/verification/room_001_try2_geometry.md).
+
+## Run the full pipeline on Colab
+
+Upload [archvision_colab.ipynb](notebooks/archvision_colab.ipynb) at [Google Colab](https://colab.research.google.com/), select a GPU runtime and choose **Run all**. Select overlapping photos or one ZIP when prompted. Allow several GB of downloads for the isolated environment and models. The notebook shows the camera verdict and embeds the reviewer. Save the private result ZIP and open `output_try4/integrated_review.html` after extracting it. Disconnect the runtime after the download finishes. The ZIP contains the working photos.
+
+See [GPU verification](docs/verification/try5_colab.md) for the benchmark procedure and current test status. For project continuity see the [Astra handoff](docs/ASTRA_HANDOFF.md).
