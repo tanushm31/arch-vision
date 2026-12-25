@@ -5,6 +5,7 @@ from contextlib import redirect_stdout
 import json
 from pathlib import Path
 import sys
+from zipfile import ZipFile
 
 from verify_try5 import verify
 
@@ -38,20 +39,37 @@ def inspect(folder):
         key = f"{wall['axis']}/{wall['side']}/{node['kind']}"
         origin = [wall["rect"][0], geometry["floor"]] * 2
         edges = [(a-b)/height for a,b in zip(node["rect"], origin, strict=True)]
-        features[key].append(dict(edges=edges, status=node["status"], id=node["id"]))
+        features[key].append(dict(edges=edges, depth_per_height=[d/height for d in node.get("depth", [])],
+                                  status=node["status"], id=node["id"]))
     for group in features.values():
         group.sort(key=lambda row: row["edges"][0])
     records = read(folder, "integrated_alignment")["records"]
     info = dict(job=status["run_id"], device=devices.pop(), seconds=status["elapsed_seconds"],
                 stages={k: v["seconds"] for k,v in status["steps"].items()},
                 spans=[right-x, back-y, height], spans_per_height=[(right-x)/height, (back-y)/height],
-                counts=Counter(n["kind"] for n in nodes), features=features,
+                adjustments=geometry["adjustments"], counts=Counter(n["kind"] for n in nodes), features=features,
                 clearance_risks=geometry["clearance_risks"], connected=result["connected"],
                 excluded=result["excluded"], verdict=result["decision"], rejected=result["rejected"],
                 edge_agreement={r["id"]:r["overall"]["median_agreement"] for r in records})
     if (folder/"colab.json").exists():
         info["colab"] = read(folder, "colab")
     return list(read(folder, "job/manifest")["photos"].values()), model_ids, info
+
+
+def transport_differences(first, second):
+    """Compare actual model inputs independently of ZIP timestamps and compression."""
+    import cv2
+    import numpy as np
+    with ZipFile(first/"alignment/images.zip") as a, ZipFile(second/"alignment/images.zip") as b:
+        if set(a.namelist()) != set(b.namelist()):
+            raise ValueError("Transport image names differ")
+        errors = []
+        for name in a.namelist():
+            x, y = [cv2.imdecode(np.frombuffer(z.read(name), np.uint8), cv2.IMREAD_COLOR) for z in (a, b)]
+            if x is None or y is None or x.shape != y.shape:
+                raise ValueError("Invalid or mismatched transport images")
+            errors.append(float(cv2.absdiff(x, y).mean()))
+    return dict(changed_images=sum(e > 0 for e in errors), mean_absolute_channel_error=sum(errors)/len(errors))
 
 
 def compare(first, second):
@@ -67,16 +85,39 @@ def compare(first, second):
             for u,v in zip(left, right)]
     return dict(photos=len(hashes), baseline=a, candidate=b, speedup=a["seconds"]/b["seconds"],
                 span_change_percent=[100*(y/x-1) for x,y in zip(a["spans_per_height"],b["spans_per_height"])],
-                max_rect_shift_per_height=delta,
+                max_rect_shift_per_height=delta, transport=transport_differences(first, second),
                 matching="Same axis/side/kind, sorted by wall position. Null means unequal counts. "
                          "Check camera views for axis flips, identity changes and depth.")
+
+
+def viewer(first, second, report):
+    """Reuse the existing cutaway renderer. Keep original photos out of this file."""
+    from try4_integrate import COLORS
+    scripts = Path(__file__).parent
+    review = (scripts/"try4_integrated_review.html").read_text()
+    mesh = review[review.index("const walls=bodies.full"):review.index("const draw=mount(")]
+    page = (scripts/"compare_try5.html").read_text()
+    page = page.replace("__MESH__", mesh).replace("__ORBIT__", (scripts/"try4_orbit.js").read_text())
+    jobs = []
+    for path, key in [(first, "baseline"), (second, "candidate")]:
+        g, info = read(path, "integrated_preview"), report[key]
+        label = info.get("colab", {}).get("hardware", {}).get("gpu") or info["device"].upper()
+        jobs.append(dict(info, label=label, nodes=g["nodes"], faces=g["faces"],
+                         height=g["top"]-g["floor"], colors=COLORS, photos=report["photos"]))
+    return page.replace("__JOBS__", json.dumps(jobs, allow_nan=False).replace("<", r"\u003c"))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("baseline", type=Path)
     parser.add_argument("candidate", type=Path)
+    parser.add_argument("--viewer", type=Path, help="Also write an offline side-by-side HTML viewer")
     args = parser.parse_args()
     if args.baseline.samefile(args.candidate):
         parser.error("Supply two different job folders")
-    print(json.dumps(compare(args.baseline, args.candidate), indent=2, allow_nan=False))
+    report = compare(args.baseline, args.candidate)
+    if args.viewer:
+        if args.viewer.suffix != ".html" or args.viewer.exists() or args.viewer.is_symlink():
+            parser.error("Choose an unused HTML filename for the comparison")
+        args.viewer.write_text(viewer(args.baseline, args.candidate, report))
+    print(json.dumps(report, indent=2, allow_nan=False))

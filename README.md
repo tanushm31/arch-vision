@@ -132,4 +132,6 @@ Earlier approaches are documented in the [sparse reconstruction notes](docs/veri
 
 Upload [archvision_colab.ipynb](notebooks/archvision_colab.ipynb) at [Google Colab](https://colab.research.google.com/), select a GPU runtime and choose **Run all**. Select overlapping photos or one ZIP when prompted. Allow several GB of downloads for the isolated environment and models. The notebook shows the camera verdict and embeds the reviewer. Save the private result ZIP and open `output_try4/integrated_review.html` after extracting it. Disconnect the runtime after the download finishes. The ZIP contains the working photos.
 
+On the same 18 development photos, processing took **7m 51s on a Colab T4** and **10m 27s on the Mac CPU**. Colab setup and upload added about 8m 19s. The GPU job lost a camera and omitted the provisional window. Both models need revision.
+
 See [GPU verification](docs/verification/try5_colab.md) for the benchmark procedure and current test status. For project continuity see the [Astra handoff](docs/ASTRA_HANDOFF.md).

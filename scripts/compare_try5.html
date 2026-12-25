@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ArchVision · Reconstruction comparison</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f1f4f2;color:#173037;font:15px/1.45 system-ui}
+main{max-width:1580px;margin:auto;padding:25px}
+small{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#286756;font-weight:650}
+h1,h2,p{margin:4px 0}h1{letter-spacing:-.04em;font-size:30px}h2{font-size:20px}
+header,nav,.row{display:flex;gap:6px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+section{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}
+article,table{border:1px solid #d6dfdb;background:white;border-radius:14px}
+article{padding:15px;min-width:0}
+button{border:1px solid #cad6d1;padding:8px 13px;border-radius:9px;font:inherit;cursor:pointer;color:inherit;background:white}
+button[aria-pressed=true]{color:white;background:#18554b}
+canvas{display:block;width:100%;height:clamp(300px,42vh,580px);background:radial-gradient(ellipse at 50% 45%,#485963,#172632);border-radius:10px;cursor:grab;touch-action:none;margin:10px 0}
+p,footer{color:#50666d;font-size:14px}
+b{color:#8f4b17;font-size:13px}
+table{border-spacing:0;width:100%;overflow:hidden}th,td{padding:9px 15px;text-align:right;font-variant-numeric:tabular-nums}th:first-child,td:first-child{text-align:left}td{border-top:1px solid #edf1ee}tr.changed{background:#fff4df}
+footer{margin-top:12px}
+@media(max-width:760px){section{grid-template-columns:1fr}main{padding:12px}th,td{padding:7px}}
+</style>
+<main><small id="title"></small>
+<header><h1>Room comparison</h1>
+<nav><button id="main">Main</button><button id="reverse">Reverse</button><button id="plan">Plan</button><button id="below">Ceiling</button></nav></header>
+<p>Drag either room to rotate it. Choose a preset to reset both views. Each model is scaled to fit.</p>
+<section>
+<article><div class="row"><h2 id="name0"></h2><b id="decision0"></b></div><canvas id="model0"></canvas><p id="features0"></p></article>
+<article><div class="row"><h2 id="name1"></h2><b id="decision1"></b></div><canvas id="model1"></canvas><p id="features1"></p></article>
+</section>
+<table><thead><tr><th>Measured result</th><th>Baseline</th><th>Candidate</th></tr></thead><tbody id="rows"></tbody></table>
+<footer>All dimensions are relative to each room’s height. Timing excludes setup and transfer. The ceiling is illustrative. Review the source-camera checks before relying on placements.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const jobs=__JOBS__
+__ORBIT__
+function model(data,i){
+  const bodies={full:data.nodes},variant='full'
+  let mode='main'
+  __MESH__
+  const draw=mount('model'+i,mesh,angle,.43,false)
+  return key=>{
+    mode=key
+    draw.pose(key==='plan'?0:angle+(key==='reverse'?Math.PI:0),({plan:Math.PI/2,main:.43,reverse:.46,below:-.63})[key],key==='below')
+  }
+}
+const poses=jobs.map(model)
+for(const button of document.querySelectorAll('nav button'))button.onclick=()=>{
+  poses.forEach(pose=>pose(button.id))
+  for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',String(b===button))
+}
+$('main').click()
+$('title').textContent='ArchVision   /   '+jobs[0].photos+' matched photos   /   Review only'
+for(const [i,j] of jobs.entries()){
+  $('name'+i).textContent=j.label+' · '+j.seconds.toFixed(1)+' s'
+  $('decision'+i).textContent=j.verdict.toUpperCase()+' · '+j.rejected.length+' rejected'
+  $('features'+i).textContent=j.connected+' connected cameras · '+j.excluded.length+' excluded · '+j.clearance_risks.length+' tray clearance risks'
+}
+function row(label,get,highlight=false){
+  const tr=$('rows').insertRow()
+  const values=jobs.map(get)
+  if(highlight&&values[0]!==values[1])tr.className='changed'
+  for(const text of [label,...values])tr.insertCell().textContent=text
+}
+row('Floor spans ÷ height',j=>j.spans_per_height.map(v=>v.toFixed(3)).join(' × '))
+row('Connected cameras',j=>j.connected,true)
+for(const kind of new Set(jobs.flatMap(j=>Object.keys(j.counts)))){
+  if(kind==='floor'||kind==='frame')continue
+  row(kind.replaceAll('_',' '),j=>j.counts[kind]||0,true)
+}
+if(jobs.some(j=>j.adjustments.length))row('Shelf depth ÷ height',j=>j.adjustments.map(a=>(100*a.depth/j.height).toFixed(2)+'% · '+a.source.replaceAll('_',' ')).join(', ')||'—',true)
+row('Camera calibration',j=>j.stages.cameras.toFixed(1)+' s')
+row('Four inference stages',j=>['align','semantic','detector','mask'].reduce((s,k)=>s+j.stages[k],0).toFixed(1)+' s')
+</script></html>
