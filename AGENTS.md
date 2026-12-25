@@ -14,6 +14,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 
 ### Try 5 findings log
 
+- Step 3/4 calibration controls — the fresh Mac job and raw T4 replay both connected 16 views. In each archived match set only five of eight distinct points on the fragile link passed 12 px. All fold errors were finite and rotations passed determinant checks. Recorded the ordering intervention, uncertainty and reproducible commands in docs/verification/try5_camera_stability.md. A fresh Colab session confirmed the pinned Git revision.
+
 - Step 3/4 Colab pin — the clean notebook now fetches 96763eb with three-fold camera validation. Preserved the existing FP32 comparison, model revisions, geometry settings and fresh upload path. Three offline notebook checks passed. The original T4 timings predate this change.
 
 - Step 3/4 camera validation — canonicalized and deduplicated correspondence endpoints, scored each withheld once across three fits and refit after scoring. The original Mac and T4 match sets now give 7.42 and 7.62 map pixels on the disputed pair with identical scores under shuffling. Retained gates of 8 distinct correspondences, 60 px span, 12 px median and 2 px intrinsic fit. Replayed T4 alignment connects 16 views. All 141 tests passed with existing numerical warnings. Full geometry checks pending.
