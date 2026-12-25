@@ -117,6 +117,9 @@ def observations(view,tables):
         near = cv.dilate(border,np.ones((9,9),np.uint8))
         node = dict(name=name,representative=i+1,ids=ids,labels=labels,kind=kind,decision=decision,
                     samples=len(pixels),walls=walls,semantic=sem,outline=outline['status'] if outline else None)
+        if kind=='window_area' and outline and outline['cuts']:
+            node['cuts'] = [c['at'] for c in outline['cuts']]
+            node['outline_peers'] = outline['peers']
         nodes.append(dict(record=node,mask=mask,border=border.ravel()>0,near=near.ravel()>0))
     # Only one observation from strongly overlapping alternatives in an image.
     chosen = []
@@ -281,7 +284,7 @@ def associate(room):
     return dict(schema_version='try4.associations.1',decision='review_required',
                 sources={f+'.json':sha(out/(f+'.json')) for f in files},
                 observations=records,pairs=edges,tracks=tracks,singletons=singletons,
-                assemblies=assemblies(tracks,records),possible_splits=splits(groups,edges,records),
+                assemblies=assemblies(tracks,records,edges),possible_splits=splits(groups,edges,records),
                 omitted=omitted,excluded=excluded)
 
 
@@ -344,27 +347,59 @@ def splits(groups,edges,records):
     return [[e['a'],e['b']] for e in possible.values()]
 
 
-def assemblies(tracks,records):
-    """A nested mask can span complementary tracks. Preserve both identities."""
+def spanning_frames(groups,records,tracked,pairs):
+    members = groups[0]+groups[1]
+    for r in members:
+        for alt in r.get('alternatives',[]):
+            yield r['name'],alt,None
+    # The broad frame can be a primary mask in a separate view. Require a
+    # geometric peer in a component track. Never add it as a track member.
+    names = {r['name'] for r in members}
+    for r in records:
+        if (r['kind']!='window_area' or not r.get('cuts') or r['id'] in tracked
+                or r['name'] in names or r['decision']!='window_area'):
+            continue
+        peers = {(p['name'],p['proposal']) for p in r['outline_peers']}
+        links = [(k,m,pairs.get(pair_key(r['id'],m['id'])))
+                 for k,g in enumerate(groups) for m in g]
+        if any(e and e['reason'] in ('visible_disagreement','incompatible_planes') for _,_,e in links):
+            continue
+        # Require both rectified outline agreement and reciprocal depth overlap
+        # with a single component. Count the frame once in that voting group.
+        matched = {k for k,m,e in links if (m['name'],m['representative']) in peers
+                   and e and e['reason']=='weak_overlap'
+                   and all(e[d]['shared']>=40 for d in ('forward','reverse'))}
+        if len(matched)==1:
+            alt = dict(proposal=r['representative'],cuts=r['cuts'],walls=r['walls'])
+            yield r['name'],alt,(r['id'],matched.pop())
+
+
+def assemblies(tracks,records,edges=()):
+    """A divided frame can span complementary tracks. Preserve both identities."""
     windows = [t for t in tracks if t['kind']=='window_area']
+    pairs = {pair_key(e["a"],e["b"]):e for e in edges}
+    tracked = {i for t in windows for i in t['members']}
     result = []
     for a,b in combinations(windows,2):
         groups = [[records[i] for i in t['members']] for t in (a,b)]
         if set(r['name'] for r in groups[0]) & set(r['name'] for r in groups[1]):
             continue
-        for r in groups[0]+groups[1]:
-            for alt in r.get('alternatives',[]):
-                for wall,w in alt['walls'].items():
-                    if w.get('source')!='outline':
-                        continue
-                    rect = np.array(w['rect'])
-                    centers = [covered_centers(g,wall,rect,r['name']) for g in groups]
-                    if min(map(len,centers))<2:
-                        continue
-                    left,right = sorted(float(np.median(c)) for c in centers)
-                    if any(left<x<right for x in alt['cuts']):
-                        result.append(dict(tracks=[a['id'],b['id']],name=r['name'],proposal=alt['proposal'],
-                                           support=list(map(len,centers)),wall=wall,status='possible_shared_opening'))
+        for name,alt,separate in spanning_frames(groups,records,tracked,pairs):
+            for wall,w in alt['walls'].items():
+                if w.get('source')!='outline':
+                    continue
+                rect = np.array(w['rect'])
+                centers = [covered_centers(g,wall,rect,name) for g in groups]
+                if min(map(len,centers))<2:
+                    continue
+                left,right = sorted(float(np.median(c)) for c in centers)
+                if any(left<x<right for x in alt['cuts']):
+                    item = dict(tracks=[a['id'],b['id']],name=name,proposal=alt['proposal'],
+                                support=list(map(len,centers)),wall=wall,status='possible_shared_opening')
+                    if separate:
+                        index,group = separate
+                        item.update(frame_id=index,frame_group=item['tracks'][group])
+                    result.append(item)
     return result
 
 
@@ -409,7 +444,7 @@ def validate_result(d):
                 raise ValueError('Conflicting identity')
         if describe(t['id'],group,rows,d['pairs'])!=t:
             raise ValueError('Track evidence mismatch')
-    if assemblies(d['tracks'],rows)!=d['assemblies']:
+    if assemblies(d['tracks'],rows,d['pairs'])!=d['assemblies']:
         raise ValueError('Invalid assembly hypothesis')
 
 

@@ -11,7 +11,7 @@
     "deferred":{"type":"array","items":{"type":"object","required":["tracks","kind","reason"],
       "properties":{"tracks":{"$ref":"#/$defs/names","minItems":1},"kind":{"type":"string"},"reason":{"type":"string"}}}},
     "singletons":{"type":"array","items":{"type":"object","required":["id","reason"],
-      "properties":{"id":{"type":"integer","minimum":0},"reason":{"enum":["storage_deferred","unlinked"]}}}}
+      "properties":{"id":{"type":"integer","minimum":0},"reason":{"enum":["storage_deferred","unlinked","assembly_frame"]}}}}
   },
   "$defs":{
     "four":{"type":"array","items":{"type":"number"},"minItems":4,"maxItems":4},

@@ -19,12 +19,13 @@ SIDES = (3, 0, 1, 2)
 
 
 def jobs(data):
-    """Combine only unambiguous shared-opening candidates. Never absorb singletons."""
+    """Combine only unambiguous shared-opening candidates. Keep component tracks distinct."""
     tracks = {t['id']: t for t in data['tracks']}
     pending = set(tracks)
     used = Counter(k for a in data['assemblies'] for k in a['tracks'])
+    frames = Counter(a['frame_id'] for a in data['assemblies'] if 'frame_id' in a)
     for a in data['assemblies']:
-        if all(used[k] == 1 for k in a['tracks']):
+        if frames[a.get('frame_id')] <= 1 and all(used[k] == 1 for k in a['tracks']):
             yield [tracks[k] for k in a['tracks']], a
             pending.difference_update(a['tracks'])
     for key, track in tracks.items():
@@ -283,6 +284,15 @@ def shelf_front(base, samples, wall, plan):
     return alt
 
 
+def voting_views(tracks, assembly):
+    """Include a corroborated separate frame once, without merging track identities."""
+    for track in tracks:
+        for index in track['members']:
+            yield index, track['id']
+        if assembly and assembly.get('frame_group') == track['id']:
+            yield assembly['frame_id'], track['id']
+
+
 def fuse(room):
     out = room/'output_try4'
     data = read(out/'associations.json')
@@ -306,15 +316,14 @@ def fuse(room):
             continue
         wall = walls[key]
         samples = []
-        for t in tracks:
-            for i in t['members']:
-                row = data['observations'][i]
-                v = views[row['name']]
-                proposal = row['representative']
-                if assembly and assembly['name'] == row['name']:
-                    proposal = assembly['proposal']
-                s = sample_view(out, v, proposal, wall, kind in OPENINGS, plan['ceiling_reference']-plan['floor'])
-                samples.append(dict(s, group=t['id']))
+        for i, group in voting_views(tracks, assembly):
+            row = data['observations'][i]
+            v = views[row['name']]
+            proposal = row['representative']
+            if assembly and assembly['name'] == row['name']:
+                proposal = assembly['proposal']
+            s = sample_view(out, v, proposal, wall, kind in OPENINGS, plan['ceiling_reference']-plan['floor'])
+            samples.append(dict(s, group=group))
         result = fit(samples, kind, wall, plan)
         if not result or len(result['views']) < 2 or len(result['views']) != len(samples):
             deferred.append(dict(tracks=keys, kind=kind, reason='insufficient_surface_evidence'))
@@ -323,7 +332,9 @@ def fuse(room):
                       folds=verify(samples, kind, wall, plan))
         result.update(summarize(result, wall, plan))
         features.append(shelf_front(result, samples, wall, plan))
-    singletons = [dict(id=i, reason='storage_deferred' if data['observations'][i]['kind']=='storage_likely'
+    frames = {f['assembly'].get('frame_id') for f in features if f['assembly']}
+    singletons = [dict(id=i, reason='assembly_frame' if i in frames else
+                       'storage_deferred' if data['observations'][i]['kind']=='storage_likely'
                        else 'unlinked') for i in data['singletons']]
     return dict(schema_version='try4.fusion.1', decision='review_required',
                 sources={k: sha(out/k) for k in ('associations.json', 'wall_plan.json', 'plane_candidates.json')},
@@ -348,7 +359,10 @@ def validate_fusion(data, associations):
             raise ValueError('Unsupported track or wall')
         if any(t['kind'] != f['kind'] for t in tracks) or rank(f['views']) != f['rankings']:
             raise ValueError('Inconsistent class or ranking')
-        rows = [associations['observations'][i] for t in tracks for i in t['members']]
+        votes = list(voting_views(tracks, f['assembly']))
+        rows = [associations['observations'][i] for i, _ in votes]
+        if [group for _, group in votes] != [v['group'] for v in f['views']]:
+            raise ValueError('Incorrect voting group')
         names = [r['name'] for r in rows]
         if len(set(names)) != len(names) or names != [r['name'] for r in f['views']] or names != [e['name'] for e in f['folds']]:
             raise ValueError('Camera identity mismatch')

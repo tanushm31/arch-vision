@@ -93,6 +93,32 @@ class Association(unittest.TestCase):
         rows[4]['walls'] = {}
         self.assertFalse(assemblies(tracks,rows))
 
+    def test_independent_frame_requires_peer_cut_and_two_tracks(self):
+        rows = nodes('abcde')
+        for r in rows:
+            r.update(kind='window_area',decision='window_area')
+        for r in rows[2:4]:
+            r['walls']['plane']['rect'] = [1,0,2,2]
+        tracks = [dict(id=str(g[0]),kind='window_area',members=g) for g in ([0,1],[2,3])]
+        frame = rows[-1]
+        frame.update(cuts=[1],outline_peers=[dict(name='a',proposal=1)])
+        frame['walls']['plane'].update(rect=[0,0,2,2],source='outline')
+        edge = dict(a=0,b=4,reason='weak_overlap',forward=dict(shared=80),reverse=dict(shared=75))
+        self.assertFalse(assemblies(tracks,rows))
+        result, = assemblies(tracks,rows,[edge])
+        self.assertEqual(result['support'],[2,2])
+        self.assertEqual((result['frame_id'],result['frame_group']),(4,'0'))
+        from try4_fuse import voting_views
+        self.assertEqual(list(voting_views(tracks,result)),[(0,'0'),(1,'0'),(4,'0'),(2,'2'),(3,'2')])
+        self.assertEqual(tracks[0]['members'],[0,1])
+        self.assertFalse(assemblies(tracks,rows,[dict(edge,reverse=dict(shared=10))]))
+        self.assertFalse(assemblies(tracks,rows,[edge,dict(edge,a=3,reason='visible_disagreement')]))
+        self.assertFalse(assemblies(tracks[:1],rows))
+        for change in [dict(name='b'),dict(cuts=[.1]),dict(outline_peers=[]),
+                       dict(decision='unresolved'),dict(walls={}),
+                       dict(outline_peers=[dict(name='a',proposal=3)])]:
+            self.assertFalse(assemblies(tracks,rows[:-1]+[dict(frame,**change)],[edge]))
+
     def test_diagnostic_contract(self):
         try:
             import jsonschema

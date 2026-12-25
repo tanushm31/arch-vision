@@ -63,6 +63,13 @@ class Fusion(unittest.TestCase):
         self.assertEqual(len(groups), 3)
         self.assertTrue(all(support(g, a)[0] is None for g, a in groups))
 
+    def test_frame_cannot_be_reused_for_another_opening(self):
+        tracks = [dict(id=k, kind='window_area') for k in 'abcd']
+        assemblies = [dict(tracks=list(keys), frame_id=0) for keys in ('ab','cd')]
+        groups = list(jobs(dict(tracks=tracks, assemblies=assemblies)))
+        self.assertEqual(len(groups), 4)
+        self.assertTrue(all(a is None for _,a in groups))
+
     def test_storage_and_uncertain_support_deferred(self):
         track = dict(kind='storage_likely', members=[0, 1], wall_votes={'p': 2})
         self.assertIsNone(support([track], None)[0])
