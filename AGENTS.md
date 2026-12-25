@@ -14,6 +14,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 
 ### Try 5 findings log
 
+- Step 3/4 local verification — scripts/verify_try5.py verified 22 fresh-alignment checkpoints and 21 T4 replay checkpoints in the two resumed workspaces. Both had three doors, one provisional window and 1,128 checked solid pairs. The independent camera report still rejects the window. One door switched between mixed and reject. Added the controls to docs/verification/try5_camera_stability.md. Started a separate clean Mac job for timing.
+
 - Step 3/4 updated the clean Colab notebook to fetch 9dcbc2f for both camera and window changes. All three notebook adapter checks passed. The calibration-only control uses 96763eb.
 
 - Step 3/4 window assembly — a wide divided outline was nested on Mac but primary on T4 replay. When separate, it must have a matching outline peer, reciprocal shared depth, no veto and a unique component for voting. Both tracks still need at least two other cameras. Omitting the frame from fitting left only one left-edge vote and correctly deferred construction. Counting the corroborated frame once, as for a nested mask, gave [2, 5, 5, 6] side votes in both jobs and one provisional opening. Median withheld mask agreement is only 12.4%. All 144 tests passed and all 20 freeze hashes matched. Independent GPU verification pending.
