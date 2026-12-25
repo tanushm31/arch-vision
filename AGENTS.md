@@ -20,6 +20,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 
 - Step 3/4 GPU setup — Chrome allocated a Tesla T4 and verified revision 81bf184. Colab reported private outputs. Added offline checks for a clean notebook, isolated photo staging and correctly scaled diagnostic overlays. All 137 tests and 20 frozen artifact hashes passed with the prior synthetic camera warnings. See docs/ASTRA_HANDOFF.md for restart instructions.
 
+- Step 3/4 T4 processing — Colab received 18 working photos. The notebook printed 471.300 seconds after fresh job verification versus 627.014 on the M4. The four inference stages took 175.341 seconds versus 491.164. Camera calibration rose from 17.127 to 106.101 seconds. Setup and upload are separate. See docs/verification/try5_colab.md. Local bundle and geometry comparison pending.
+
 - Phase A intake — four synthetic replay tests passed. An empty workspace received 18 hash-matched photos, 18 transport images and raw alignment from the recorded model. Verified that the staged arrays contain only points and confidence. Recovered calibration connected 16 cameras after refinement. Proceed to freshly computed segmentation.
 
 - Phase A runner — the single command in docs/verification/try5_phase_a.md completed 21 stages from an empty run folder in 412.099 seconds. All three segmentation models ran locally. The camera decision remains revise. A second workspace recovered from an interrupted capture, reused intake and regenerated capture and pixels after a capture checksum mismatch. Nine focused tests passed. Proceed to offline inspection and comparison against the frozen reference.
