@@ -103,6 +103,11 @@ def compare(a,b,links):
     if mask is None:
         return row,None
     i,j = i[mask.ravel()>0],j[mask.ravel()>0]
+    # One point can produce several SIFT descriptors at different orientations.
+    # Never count the same correspondence twice for support or association.
+    from try4_refine import unique_matches
+    ids = unique_matches(a["uv"][i],b["uv"][j])
+    i,j = i[ids],j[ids]
     row["inliers"]=len(i)
     if len(i)<8:
         return row,None
@@ -153,7 +158,7 @@ def run(room):
     save(out/"camera_initial.json",dict(cameras=cameras,links=links,frame="OpenCV camera to world, K in map pixels, fitted",
          transforms_hash=sha(out/"image_transforms.json"),decision=decision))
     save(out/"initial_report.json",dict(pairs=results,connected=sorted(largest),decision=decision,
-         criteria="Mutual SIFT ratio 0.72, homography RANSAC 4 transport px, >=8 inliers spanning >=60 map px, median symmetric error <=12 map px."))
+         criteria="Mutual SIFT ratio 0.72, homography RANSAC 4 transport px, >=8 unique inliers spanning >=60 map px, median symmetric error <=12 map px."))
     report(out,"initial_review.html","Initial cross-view checks",
            f"{len(largest)} of {len(views)} views in the largest supported group. Lines join visual matches. "
            "Orange indicates over 12 pixels of disagreement in either direction. These tests cover textured patches only."

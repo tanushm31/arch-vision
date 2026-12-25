@@ -9,17 +9,37 @@ import numpy as np
 from try4_pixels import read, save, report, sha
 
 
+def unique_matches(u,v):
+    """Order by corresponding pixel locations, ignoring repeated SIFT orientations."""
+    coords = np.column_stack((u,v))
+    _, ids = np.unique(coords,axis=0,return_index=True)
+    # Sort on a subpixel grid to ignore last-bit drift. np.unique supplies
+    # a deterministic full-precision tie break. Keep the raw coordinates.
+    return ids[np.lexsort(np.round(coords[ids],1).T[::-1])]
+
+
 def samples(links,names):
     rows = []
-    rng = np.random.default_rng(4)
     for pair in links:
         i,j = names.index(pair["left"]),names.index(pair["right"])
-        points = [np.array(pair[k]) for k in ("world1","world2","uv1","uv2")]
-        # Reserve a third for evaluation. Cap training influence of near duplicates.
-        ids = rng.permutation(len(points[0]))
-        split = (len(ids)+2)//3
-        rows.append((i,j,*points,ids[split:split+100],ids[:split]))
-    return rows
+        X,Y,u,v = [np.array(pair[k]) for k in ("world1","world2","uv1","uv2")]
+        ids = unique_matches(u,v)
+        if len(ids)>=8:
+            rows.append((i,j,X[ids],Y[ids],u[ids],v[ids]))
+    return sorted(rows,key=lambda row:row[:2])
+
+
+def split(rows,fold=None):
+    """Hold each match out once, in both directions. None is the final refit."""
+    result = []
+    for i,j,X,Y,u,v in rows:
+        ids = np.arange(len(X))
+        held = ids%3==fold if fold is not None else np.zeros(len(ids),bool)
+        fit = ids[~held]
+        if len(fit)>100:
+            fit = fit[np.linspace(0,len(fit)-1,100,dtype=int)]
+        result.append((i,j,X,Y,u,v,fit,ids[held]))
+    return result
 
 
 def skew(p):
@@ -67,6 +87,26 @@ def optimize(rows,centers,rotations,K):
     return D,shift
 
 
+def pair_errors(row,centers,rotations,K,delta):
+    i,j,X,Y,u,v,_,test = row
+    both = [np.linalg.norm(residual(x[test],t[test],a,b,centers,rotations,K,delta)[0],axis=1)
+            for a,b,x,t in [(i,j,X,v),(j,i,Y,u)]]
+    return np.maximum(*both)
+
+
+def cross_validate(rows,centers,rotations,K):
+    args = centers,rotations,K
+    identity = (np.repeat(np.eye(3)[None],len(centers),axis=0),np.zeros_like(centers))
+    before,after = [[] for _ in rows],[[] for _ in rows]
+    for fold in range(3):
+        held_out = split(rows,fold)
+        delta = optimize(held_out,*args)
+        for index,row in enumerate(held_out):
+            before[index].extend(pair_errors(row,*args,identity))
+            after[index].extend(pair_errors(row,*args,delta))
+    return [(float(np.median(a)),float(np.median(b))) for a,b in zip(before,after)]
+
+
 def refine(out):
     raw = read(out/"camera_initial.json")
     if raw["transforms_hash"] != sha(out/"image_transforms.json"):
@@ -75,23 +115,19 @@ def refine(out):
     names = [cam["name"] for cam in cams]
     centers,rotations,K = [np.array([c[k] for c in cams]) for k in ("center","rotation","K")]
     rows = samples(raw["links"],names)
-    D,shift = optimize(rows,centers,rotations,K)
-    identity = (np.repeat(np.eye(3)[None],len(cams),axis=0),np.zeros_like(shift))
+    validation = cross_validate(rows,centers,rotations,K)
+    # Never score a training prediction. Only refit after freezing the scores.
+    D,shift = optimize(split(rows),centers,rotations,K)
     groups = [{i} for i in range(len(names))]
     scores = []
-    for i,j,X,Y,u,v,_,test in rows:
-        errors = []
-        for delta in [identity,(D,shift)]:
-            both = [np.linalg.norm(residual(x[test],t[test],a,b,centers,rotations,K,delta)[0],axis=1)
-                    for a,b,x,t in [(i,j,X,v),(j,i,Y,u)]]
-            errors.append(float(np.median(np.maximum(*both))))
+    for (i,j,X,Y,u,v),errors in zip(rows,validation,strict=True):
         span = min(float(np.linalg.norm(np.ptp(p,axis=0))) for p in (u,v))
         usable = (span>=60 and errors[1]<=12 and max(cams[i]["median_fit_px"],cams[j]["median_fit_px"])<=2)
         if usable:
             group = groups[i]|groups[j]
             for member in group:
                 groups[member]=group
-        scores.append(dict(left=names[i],right=names[j],test=len(test),span=span,
+        scores.append(dict(left=names[i],right=names[j],test=len(u),span=span,
                            before=errors[0],after=errors[1],supported=usable))
     largest = max(groups,key=len)
     decision = "proceed" if len(largest)>=max(3,.6*len(names)) else "revise"
@@ -100,14 +136,14 @@ def refine(out):
                  rotation=(D[i]@rotations[i]).tolist(),correction=D[i].tolist())
     save(out/"camera_calibration.json",dict(cameras=cams,decision=decision,transforms_hash=raw["transforms_hash"],
          frame="OpenCV camera to world, relative units. Rotate points about raw_center then add corrected center."))
-    save(out/"correspondence_report.json",dict(pairs=scores,decision=decision,initial=read(out/"initial_report.json"),
+    save(out/"correspondence_report.json",dict(pairs=scores,validation="three_fold_out_of_sample",decision=decision,initial=read(out/"initial_report.json"),
          disconnected=[c["name"] for c in cams if not c["connected"]]))
     table = "".join(f'<tr><td>{html.escape(s["left"])} / {html.escape(s["right"])}</td><td>{s["test"]}</td>'
                     f'<td>{s["before"]:.1f}</td><td>{s["after"]:.1f}</td><td>{"Supported" if s["supported"] else "Weak"}</td></tr>' for s in scores)
     report(out,"correspondence_review.html","Camera agreement",
-           f'{len(largest)} of {len(cams)} cameras connected. Comparison on reserved patch matches in depth pixels. '
+           f'{len(largest)} of {len(cams)} cameras connected. Each unique match was withheld once across three fits. Errors are in depth pixels. '
            'Support needs a 60 px span and median error at most 12 px. Small samples remain uncertain. '
-           '<a href="initial_review.html">See original visual matches</a><table><tr><th>Pair</th><th>Reserved</th>'
+           '<a href="initial_review.html">See original visual matches</a><table><tr><th>Pair</th><th>Held out</th>'
            '<th>Before</th><th>After</th><th>Result</th></tr>'+table+'</table>')
     print(decision,len(largest),"views",sum(s["supported"] for s in scores),"pairs")
     if decision!="proceed":
