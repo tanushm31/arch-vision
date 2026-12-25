@@ -158,6 +158,13 @@ def compare(a,b,rows):
                     semantic=fractions(b,pixels),iou=round(best,3),scores={},ids=[])
         if best>=MIN_IOU:
             vote.update(b["regions"][match])
+            if "window" in row["scores"] and "window" in vote["scores"]:
+                # A mutually visible crop can be dominated by the wall at a jamb.
+                # Record the peer mask separately, never as another camera vote.
+                sample = b["sample"]
+                region = sample[b["masks"][match][sample]]
+                if len(region)>=MIN_SAMPLES:
+                    vote["mask_semantic"] = fractions(b,region)
         row["others"].append(vote)
 
 
@@ -218,6 +225,13 @@ def decide(row):
                 and any(sem(v,"glazing")>=.15 and glazing(v)>=.55 for v in votes)
                 and not any(sem(v,"display")>.5 for v in votes)):
             return "window_area","Glazing or covering corroborated. Aperture count and concealed edges unknown"
+        if (sem(row,"glazing")>=.15 and glazing(row)>=.55
+                and not any(sem(v,"display")>.5 for v in votes)):
+            for peer in row["others"]:
+                mask = peer.get("mask_semantic",{})
+                if (peer["name"]!=row["name"] and "window" in peer["scores"]
+                        and peer["iou"]>=MIN_IOU and mask.get("glazing",0)>=.55):
+                    return "window_area","Overlapping window masks with direct glazing in both views. Extent unknown"
     if "door" in row["scores"]:
         if (sem(row,"door")>=.35 and sum(sem(v,"door")>=.35 for v in votes)>=2
                 and max(sem(v,"storage") for v in votes)<.35 and max(glazing(v) for v in votes)<.35):

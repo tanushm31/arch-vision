@@ -25,6 +25,21 @@ def fixture():
 
 
 class Consensus(unittest.TestCase):
+    def test_glazed_peer_can_corroborate_a_cropped_window(self):
+        row = fixture()
+        row.update(scores={"window":.7},semantic={"glazing":.3,"cover":.7})
+        peer = row["others"][0]
+        peer.update(scores={"window":.5},semantic={"wall":.85,"glazing":.15},
+                    mask_semantic={"glazing":.8})
+        row["result"] = decide(row)[0]
+        self.assertEqual(row["result"],"window_area")
+        self.assertEqual(sensitivity(row),["peer"])
+        for change in [dict(scores={}), dict(iou=.2), dict(name=row["name"]),
+                       dict(semantic={"display":.8}), dict(mask_semantic={"cover":.95}),
+                       dict(scores={"window":.5,"display":.8})]:
+            self.assertEqual(decide(dict(row,others=[dict(peer,**change)]))[0],"unresolved")
+        self.assertEqual(decide(dict(row,semantic={"cover":1}))[0],"unresolved")
+
     def test_occlusion_invalid_and_behind_camera(self):
         a,b = view(3),view(3)
         b["valid"][0,0] = False

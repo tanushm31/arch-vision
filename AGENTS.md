@@ -14,6 +14,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 
 ### Try 5 findings log
 
+- Step 3/4 window classification — camera stabilization alone connected 16 views but neither local job assembled the window. A cropped pair had 0.921 visible IoU while the projected strip contained mostly wall. Added a second check for direct glazing in both matched window masks, retaining the screen veto and one vote per camera. Both jobs now recover two component tracks. Only the Mac path finds the nested frame. Eight consensus tests passed.
+
 - Step 3/4 calibration controls — the fresh Mac job and raw T4 replay both connected 16 views. In each archived match set only five of eight distinct points on the fragile link passed 12 px. All fold errors were finite and rotations passed determinant checks. Recorded the ordering intervention, uncertainty and reproducible commands in docs/verification/try5_camera_stability.md. A fresh Colab session confirmed the pinned Git revision.
 
 - Step 3/4 Colab pin — the clean notebook now fetches 96763eb with three-fold camera validation. Preserved the existing FP32 comparison, model revisions, geometry settings and fresh upload path. Three offline notebook checks passed. The original T4 timings predate this change.
