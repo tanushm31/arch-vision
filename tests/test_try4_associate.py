@@ -7,7 +7,7 @@ import numpy as np
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 from try4_associate import (assemblies, cluster, compare, corroborate, describe,
-                             kind_of, splits, validate_result)
+                             kind_of, observation_priority, splits, validate_result)
 
 
 def nodes(names):
@@ -35,6 +35,17 @@ def compare_masks(cut=False,visible=200,disjoint=False):
 
 
 class Association(unittest.TestCase):
+    def test_supported_divided_frame_precedes_its_repeated_pane(self):
+        pane = dict(kind='window_area',outline='repeated_shape',samples=120)
+        frame = dict(pane,outline='partial_overlap',samples=240,cuts=[1],
+                     outline_peers=[dict(name='elsewhere',proposal=1)])
+        def first(a,b):
+            return min([dict(record=a),dict(record=b)],key=observation_priority)['record']
+        self.assertIs(first(pane,frame),frame)
+        self.assertIs(first(frame,pane),frame)
+        for change in [dict(cuts=[]),dict(outline_peers=[]),dict(kind='door_candidate')]:
+            self.assertIs(first(dict(frame,**change),pane),pane)
+
     def test_missing_visibility_vetoes_features_and_wall(self):
         self.assertEqual(compare_masks(visible=9)['reason'],'low_visibility')
         self.assertEqual(compare_masks(disjoint=True)['reason'],'incompatible_planes')

@@ -14,6 +14,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 
 ### Try 5 findings log
 
+- Step 3/4 clean comparison and correction — T4 job try5-180945107561 at 9dcbc2f verified 22 stages in 470.979 s. Mac try5-stable-clean took 594.631 s. Both connected 16 cameras. T4 still omitted the window because a repeated pane suppressed a divided outline matching another view. Prefer the divided outline when it has a geometric peer. Isolated local reprocessing from association onward on each verified job’s own evidence produced three doors and one provisional window, 1,128 clear pairs each, 48.5% Mac and 52.3% T4 window edge agreement, both reject. Twelve association tests passed. No second GPU inference claimed for this last change.
+
 - Step 3/4 local verification — scripts/verify_try5.py verified 22 fresh-alignment checkpoints and 21 T4 replay checkpoints in the two resumed workspaces. Both had three doors, one provisional window and 1,128 checked solid pairs. The independent camera report still rejects the window. One door switched between mixed and reject. Added the controls to docs/verification/try5_camera_stability.md. Started a separate clean Mac job for timing.
 
 - Step 3/4 updated the clean Colab notebook to fetch 9dcbc2f for both camera and window changes. All three notebook adapter checks passed. The calibration-only control uses 96763eb.

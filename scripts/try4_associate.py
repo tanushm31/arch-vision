@@ -82,6 +82,14 @@ def support(points,cam,plan):
     return walls
 
 
+def observation_priority(node):
+    r = node['record']
+    # A repeated pane can hide the enclosing frame and lose the link to a
+    # neighbouring view. Prefer the divided outline only with a geometric peer.
+    frame = r['kind']=='window_area' and r.get('cuts') and r.get('outline_peers')
+    return (not frame, r['outline']!='repeated_shape', -r['samples'])
+
+
 def observations(view,tables):
     name = view['cam']['name']
     plan = tables['wall_plan']
@@ -123,7 +131,7 @@ def observations(view,tables):
         nodes.append(dict(record=node,mask=mask,border=border.ravel()>0,near=near.ravel()>0))
     # Only one observation from strongly overlapping alternatives in an image.
     chosen = []
-    for node in sorted(nodes,key=lambda n:(n['record']['outline']!='repeated_shape',-n['record']['samples'])):
+    for node in sorted(nodes,key=observation_priority):
         r = node['record']
         parent = next((n['record'] for n in chosen if r['kind']==n['record']['kind']
                        and containment(node['mask'],n['mask'])>.68),None)
