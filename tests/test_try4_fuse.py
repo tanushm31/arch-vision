@@ -34,6 +34,25 @@ def row(rect, group='a', weights=(1., 1., 1., 1.)):
 
 
 class Fusion(unittest.TestCase):
+    def test_plain_window_repeats_without_requiring_a_divider(self):
+        track = dict(id='one', kind='window_area', members=[0,1,2],wall_votes={'wall':3})
+        def window(name, x):
+            return dict(kind='window_area', name=name, decision='window_area', outline='repeated_shape',
+                        walls={'wall':dict(source='outline',rect=[x,0,x+1,1])})
+        rows = [window('a',0),window('b',.1),window('c',.05)]
+        self.assertEqual(support([track],None,rows),('wall',None))
+        self.assertIsNone(support([track],None,rows+[window('d',.5)])[0])
+        self.assertIsNone(support([track],None,[dict(r,name='a') for r in rows])[0])
+        self.assertIsNone(support([track],None,[dict(r,outline='single_view') for r in rows])[0])
+        self.assertIsNone(support([track],None,[window(str(i),i) for i in range(3)])[0])
+        samples = [sample(n,x) for n,x in zip('abc',[-.5,0.,.5])]
+        f = fit(samples,'window_area',WALL,PLAN)
+        f.update(kind='window_area',assembly=None,folds=verify(samples,'window_area',WALL,PLAN))
+        f.update(summarize(f,WALL,PLAN))
+        self.assertEqual(decide(f,WALL,PLAN,True)[0],'provisional')
+        self.assertEqual(decide(f,WALL,PLAN,False)[0],'defer')
+        self.assertEqual(decide(dict(f,votes=[1,3,3,3]),WALL,PLAN,True)[0],'defer')
+
     def test_three_separate_rankings(self):
         rows = [dict(name='a', outline=.9, depth=.4, appearance=.1),
                 dict(name='b', outline=.7, depth=0., appearance=.8),

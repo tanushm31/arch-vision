@@ -1,12 +1,13 @@
 """Step 7. Rank independent cues and check surface estimates with cameras omitted."""
 import argparse
 from collections import Counter
+from itertools import combinations
 from pathlib import Path
 
 import cv2 as cv
 import numpy as np
 
-from try4_associate import inputs, validate_result
+from try4_associate import common_plane, inputs, validate_result
 from try4_outlines import contour, corners, load, plane, projected_samples, transform
 from try4_pixels import read, save, sha
 from try4_review import load_layer
@@ -33,18 +34,37 @@ def jobs(data):
             yield [track], None
 
 
-def support(tracks, assembly):
+def repeated_frame(track, wall, observations):
+    """A plain window need not split into separate panel tracks."""
+    members = set(track['members'])
+    rows = [observations[i] for i in members]
+    if any(r.get('alternatives') for r in rows):
+        return False
+    frames = [r for r in rows if r['decision']=='window_area' and r['outline']=='repeated_shape'
+              and r['walls'].get(wall, {}).get('source')=='outline']
+    def iou(a,b):
+        return common_plane(a['walls'],b['walls']).get(wall,0)
+    if not any(a['name']!=b['name'] and iou(a,b)>=.6 for a,b in combinations(frames,2)):
+        return False
+    # An overlapping second track or wider mask leaves the extent ambiguous.
+    return not any(i not in members and r['kind']=='window_area' and any(iou(r,f)>0 for f in frames)
+                   for i,r in enumerate(observations))
+
+
+def support(tracks, assembly, observations=None):
     kind = tracks[0]['kind']
     if kind not in OPENINGS | ATTACHED:
         return None, 'storage_deferred' if kind == 'storage_likely' else 'no_verified_wall_feature'
     if assembly:
         return assembly['wall'], None
     track = tracks[0]
-    if kind == 'window_area':
+    if kind == 'window_area' and observations is None:
         return None, 'partial_window_no_unique_assembly'
     choices = [w for w, n in track['wall_votes'].items() if 2*n > len(track['members'])]
     if len(choices) != 1:
         return None, 'ambiguous_wall'
+    if kind == 'window_area' and not repeated_frame(track,choices[0],observations):
+        return None, 'partial_window_no_unique_assembly'
     return choices[0], None
 
 
@@ -245,7 +265,9 @@ def summarize(result, wall, plan):
     depths = [r['offsets']['median'] for r in result['views'] if r['offsets']]
     if len(depths) < 2 or np.ptp(depths) > plan['cell_size']:
         flags.append('depth_uncertain')
-    if result['kind'] == 'window_area':
+    if result['kind'] == 'window_area' and not result['assembly']:
+        flags.append('single_frame_hypothesis')
+    elif result['kind'] == 'window_area':
         flags.append('continuity_hypothesis')
         anchor = next(r for r in result['views'] if r['name'] == result['assembly']['name'])
         alt = np.array(anchor['rect'])
@@ -310,7 +332,7 @@ def fuse(room):
     for tracks, assembly in jobs(data):
         keys = [t['id'] for t in tracks]
         kind = tracks[0]['kind']
-        key, reason = support(tracks, assembly)
+        key, reason = support(tracks, assembly, data['observations'])
         if reason:
             deferred.append(dict(tracks=keys, kind=kind, reason=reason))
             continue
@@ -355,7 +377,7 @@ def validate_fusion(data, associations):
         tracks = [expected[k] for k in f['tracks']]
         if f['assembly'] and (f['assembly'] not in associations['assemblies'] or f['assembly']['tracks'] != f['tracks']):
             raise ValueError('Unsupported assembly')
-        if (len(tracks)>1) != bool(f['assembly']) or support(tracks, f['assembly']) != (f['wall'], None):
+        if (len(tracks)>1) != bool(f['assembly']) or support(tracks, f['assembly'],associations['observations']) != (f['wall'], None):
             raise ValueError('Unsupported track or wall')
         if any(t['kind'] != f['kind'] for t in tracks) or rank(f['views']) != f['rankings']:
             raise ValueError('Inconsistent class or ranking')

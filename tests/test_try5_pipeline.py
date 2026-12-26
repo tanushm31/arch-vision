@@ -1,5 +1,6 @@
 """Exercise the job boundary without model weights or development-room files."""
 from argparse import Namespace
+import csv
 from contextlib import redirect_stdout
 import io
 import sys
@@ -8,6 +9,7 @@ from unittest.mock import patch
 
 import test_try5_replay
 import reconstruct as pipeline
+from try5_reports import openings
 from try5_replay import read, write
 
 
@@ -40,6 +42,20 @@ class Pipeline(unittest.TestCase):
         pipeline.CONTRACT.validate(job)
         return job
 
+    def test_unplaced_opening_retains_evidence_without_geometry(self):
+        self.out.mkdir(parents=True)
+        write(self.out/'associations.json',dict(tracks=[dict(id='w',members=[0,1])],
+                                               observations=[dict(name='a'),dict(name='b')]))
+        write(self.out/'surface_fusion.json',dict(features=[],deferred=[
+            dict(kind='window_area',tracks=['w'],reason='ambiguous_wall')]))
+        write(self.out/'construction_input.json',dict(decisions=[]))
+        write(self.out/'integrated_alignment.json',dict(records=[]))
+        row, = openings(self.out)['hypotheses']
+        self.assertEqual(row['views'],['a','b'])
+        self.assertEqual(row['reason'],'ambiguous_wall')
+        self.assertEqual(row['geometry'],'defer')
+        self.assertEqual(row['placement'],'unscored')
+
     def test_resume_after_interrupt(self):
         self.worker.side_effect = KeyboardInterrupt
         with self.assertRaises(KeyboardInterrupt):
@@ -51,6 +67,13 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(self.job()['reused'],['intake'])
         self.assertEqual(self.job()['status'],'paused')
         self.assertEqual(len(list((self.out/'job/attempts').glob('*.json'))),1)
+        with (self.out/'job/timings.csv').open() as stream:
+            failed, resumed = csv.DictReader(stream)
+        self.assertEqual(failed['status'],'interrupted')
+        self.assertEqual(resumed['reused'],'1')
+        self.assertEqual(resumed['intake_s'],'')
+        self.assertEqual(resumed['device'],'cpu')
+        self.assertTrue(resumed['measure_s'] and resumed['elapsed_s'])
         pipeline.run(self.args)
         self.assertEqual(self.job()['reused'],['intake','measure','publish'])
 

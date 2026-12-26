@@ -20,6 +20,7 @@ from try4_pixels import read
 from try4_weights import MODELS, ROOT as WEIGHTS
 from try5_replay import digest, inspect, stage, write
 from try5_photos import freeze, inspect_photos
+from try5_reports import openings, report
 
 SCRIPTS = Path(__file__).resolve().parent
 ROOT = SCRIPTS.parent
@@ -270,6 +271,7 @@ def execute(args,out,identity,paths,job):
                 job.update(status='paused',current=name)
                 return
     result = summary(out,'fresh_alignment' if fresh else 'recorded_alignment')
+    write(folder/'openings.json',openings(out))
     publish(out/'result.json',result)
     job.update(status='completed',current=None,quality=result['decision'])
     print('Preview:',out/result['preview'],'\nQuality:',result['decision'],flush=True)
@@ -304,7 +306,8 @@ def run(args):
             write(history/(str(job['started'])+'.json'),job)
             if (out/'result.json').exists():
                 (out/'result.json').rename(history/(str(job['started'])+'-result.json'))
-        job.update(status='running',started=time.time(),current='preflight',reused=[])
+        job.update(status='running',started=time.time(),current='preflight',reused=[],
+                   inference_device=getattr(args,'device',None))
         for k in ('quality','error','elapsed_seconds'):
             job.pop(k,None)
         publish(status,job)
@@ -336,6 +339,13 @@ def run(args):
         finally:
             job['elapsed_seconds'] = round(time.time()-job['started'],3)
             publish(status,job)
+            try:
+                with (folder/'timings.csv.tmp').open('w',newline='') as stream:
+                    report([out],stream)
+                (folder/'timings.csv.tmp').replace(folder/'timings.csv')
+            except (OSError, ValueError, KeyError) as error:
+                # The authoritative per-stage log is already in status.json.
+                print('Timing CSV unavailable',error,file=sys.stderr)
             print(job['status'],status,flush=True)
 
 

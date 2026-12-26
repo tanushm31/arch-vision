@@ -53,7 +53,7 @@ def decide(f, wall, plan, provisional):
     if f['kind'] in OPENINGS:
         if f['kind']=='door_candidate' and f['rect'][1] != plan['floor']:
             return 'defer', 'door_above_floor'
-        if f['kind']=='window_area' and not f['assembly']:
+        if f['kind']=='window_area' and not f['assembly'] and 'single_frame_hypothesis' not in f['flags']:
             return 'defer', 'no_shared_outline'
         if f['flags'] and not provisional:
             return 'defer', 'opening_review_required'
