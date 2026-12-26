@@ -14,6 +14,8 @@ Phase A is a local integration test from working photos and an exact recorded al
 
 ### Try 5 findings log
 
+- Step 3/4 final verification — 147 tests and 20 frozen hashes passed. The resumed M4 and CPU replay jobs verified 22 and 21 checkpoints and wrote per-attempt timing and opening reports. Verified 34 attempts across 13 jobs, with cached stages omitted from duration columns. The T4 host spent 110.983 s on CPU camera calibration. Four inference stages totaled 148.374 s on the T4 host and 458.379 s on Mac. GPU occupancy was not measured. See docs/verification/try5_camera_stability.md and docs/ASTRA_HANDOFF.md. Decision revise. No blind room run.
+
 - Step 3/4 exact artifact check — reran association through the integrated reviewer locally against the verified clean M4 and Tesla T4 stage evidence. Each now retains the provisional window from six views. The T4 original and unmodified ZIP remain intact. Chrome shows the runtime disconnected. Updated the clean notebook to pin 7e55ff8. All three offline notebook tests passed.
 
 - Step 3/4 plain openings and observability — repeated plain windows were categorically discarded for lacking two component tracks. Allow a single track with repeatable window outlines across cameras on a unique majority wall and no competing overlap. Keep the normal side, visibility, containment and provisional gates. Added job/openings.json to retain linked opening evidence and reasons separately from placement. job/timings.csv summarizes each attempt alongside the existing per-stage status.json. scripts/try5_reports.py aggregates jobs without double counting cached work. All 147 tests and 20 frozen hashes passed. Plain-frame path tested synthetically only.

@@ -40,7 +40,7 @@ t4=data/runs/try5-918a99390677/output_try4
 
 For the recorded local experiments each command first stopped at `--stop-after pixels`, then continued with `--resume` after the calibration change. Both used previously empty folders. Elapsed times on resumed jobs omit preparation. Never treat a local replay as a fresh T4 benchmark.
 
-Use [the pinned notebook on Colab](https://colab.research.google.com/github/tanushm31/arch-vision/blob/db7ad7fe8778e7a52a0806606436467302d75709/notebooks/archvision_colab.ipynb) for an independent GPU job. It prints the checkout revision 96763eb before installation. Run all, choose the matching photo ZIP and save the private result locally. Do not reuse a notebook from before the fix.
+Use [the calibration-only notebook on Colab](https://colab.research.google.com/github/tanushm31/arch-vision/blob/db7ad7fe8778e7a52a0806606436467302d75709/notebooks/archvision_colab.ipynb) for an independent GPU job. It prints the checkout revision 96763eb before installation. Run all, choose the matching photo ZIP and save the private result locally. Do not reuse a notebook from before the fix.
 
 ## Why the window could still disappear
 
@@ -54,6 +54,59 @@ Both local jobs produced one provisional opening from six views with side vote c
 
 ## Clean reruns
 
-Use the [combined notebook](https://colab.research.google.com/github/tanushm31/arch-vision/blob/a23d6c95b5cb6d8dd2b9e7b54fadfb628fe48625/notebooks/archvision_colab.ipynb) for new runs. It pins `9dcbc2f`. The link above for `96763eb` is the calibration-only control. That control independently connected 16 cameras and returned no window assembly on the Tesla T4 in 501.900 seconds. For the combined check we fetched and verified the new revision in the same running Colab environment, verified the FP32 worker and ran the unmodified reconstruction, viewer and download cells again. The same 18 uploaded photos and installed weights were available. Each call used a new job ID and fresh inference. Setup and transfer times belong to the session.
+The [first combined notebook](https://colab.research.google.com/github/tanushm31/arch-vision/blob/a23d6c95b5cb6d8dd2b9e7b54fadfb628fe48625/notebooks/archvision_colab.ipynb) pins `9dcbc2f`. The link above for `96763eb` is the calibration-only control. That control independently connected 16 cameras and returned no window assembly on the Tesla T4 in 501.900 seconds. For the combined check we fetched and verified the new revision in the same running Colab environment, verified the FP32 worker and ran the unmodified reconstruction, viewer and download cells again. The same 18 uploaded photos and installed weights were available. Each call used a new job ID and fresh inference. Setup and transfer times belong to the session.
 
 The clean Mac job `try5-stable-clean` took 594.631 seconds from the first stage to the end of the pipeline. It reused zero checkpoints. The camera values, association records, fusion, integrated preview and alignment match the resumed Mac experiment apart from source digests. Against the pre-change Mac job, integrated window agreement dropped from 53.3% to 48.5% and median error increased from 37 to 44 pixels. The adjoining wall base dropped from 48.6% to 16.0%. Both checks and one additional door changed from mixed to reject. These are regressions in source-camera alignment. They differ from the grouped mask score used in fusion. Keep this as a diagnostic preview.
+
+## Downloaded GPU evidence and final correction
+
+The clean T4 job `try5-180945107561` at 9dcbc2f passed all 22 checkpoints. It connected 16 views over 30 supported pairs versus 29 on Mac. Both excluded the same two cameras. The disputed link scored 7.62 vs 7.42 depth pixels. The largest connected-camera orientation difference was 3.03 degrees in the raw reconstruction coordinate systems. The two horizontal spans normalized by room height differed by 0.81% and 0.84%. Both runs used matching photo hashes and model revisions.
+
+**The clean T4 job still missed the window.** The local replay had used its raw alignment with local matching and segmentation. The real T4 job instead preferred a small repeated pane over its enclosing divided frame. That discarded a mask linked to another photo at 0.93 visible IoU. The fix favors a divided window outline with another geometric peer when choosing between nested observations. It preserves the ordinary path for doors and plain masks. A plain frame can now qualify on its own track if supported by repeatable outlines on one majority wall without overlapping alternatives. The plain-frame branch has synthetic coverage only.
+
+To isolate the final change, verified both original jobs with `scripts/verify_try5.py` and ran the last nine stages locally, starting with association, in separate diagnostic folders. Each used its own verified upstream evidence through wall fitting. No earlier associations, placements, feedback or room-specific values entered the new fits. The original downloaded archive and full benchmarks remain unchanged. The [current notebook](https://colab.research.google.com/github/tanushm31/arch-vision/blob/4097f02949c1fec1b3763c2e17d13ff5de8bcacb/notebooks/archvision_colab.ipynb) pins 7e55ff8. The final correction has not been run end to end on a new GPU session.
+
+| Result after local reprocessing | Mac evidence | T4 evidence |
+|---|---:|---:|
+| Walls / doors / provisional windows | 4 / 3 / 1 | 4 / 3 / 1 |
+| Views contributing to window | 6 | 6 |
+| Grouped mask agreement | 12.4% | 16.2% |
+| Window camera edge agreement | 48.5% | 52.3% |
+| Solid collisions out of 1,128 | 0 | 0 |
+| Camera verdict | revise | revise |
+
+The corrected side-by-side model is in `data/runs/try5-check-gpu/output_try4/comparison.html`. Both `try5-check-*` directories have their own `integrated_review.html`, `openings.json` and `diagnostic.json` with postprocessing times. These are post-run diagnostics, excluded from end-to-end timings.
+
+## Timing log
+
+These are elapsed seconds per stage on the two clean jobs **before** the final association change. The T4 job reused the installed environment and uploaded photos with zero reconstruction checkpoints reused. Environment setup took 217.56 s and the upload including file selection took 359.71 s once for this session. Stage sums exclude some job bookkeeping.
+
+| Stage | M4 CPU | Colab T4 host |
+|---|---:|---:|
+| intake | 0.142 | 0.391 |
+| capture | 3.682 | 13.834 |
+| align | 194.319 | 57.275 |
+| pixels | 5.543 | 5.468 |
+| cameras | 16.118 | 110.983 |
+| planes | 0.740 | 1.311 |
+| semantic | 47.404 | 21.036 |
+| detector | 164.921 | 35.400 |
+| mask | 51.735 | 34.663 |
+| evidence | 21.776 | 37.726 |
+| consensus | 14.870 | 20.617 |
+| outlines | 6.136 | 11.759 |
+| walls | 6.795 | 11.818 |
+| associate | 6.530 | 11.407 |
+| fuse | 5.949 | 8.229 |
+| handoff | 0.731 | 2.172 |
+| construct | 0.740 | 1.624 |
+| alignment | 3.635 | 6.266 |
+| architecture | 10.747 | 21.341 |
+| media | 3.972 | 7.890 |
+| integrate | 0.826 | 2.286 |
+| review | 24.866 | 40.527 |
+| **Whole job** | **594.631** | **470.979** |
+
+Alignment, semantic segmentation, detection and mask inference together took 458.38 s on CPU and 148.37 s on the T4 host. This includes loading and I/O. The runner serializes stages. Alignment uses joint inference with memory-efficient minibatches of one. Segmentation iterates over photos, with per-query detection and SAM prompts grouped in batches of six. GPU utilization was not sampled. No batch size or model setting was changed.
+
+The largest T4-host stage is CPU camera processing at 110.98 s, including SIFT, matching image pairs and pose refinement. Profile these parts individually before parallelizing. Next measure detector batching with memory and output checks. Compare the same photo set and device, recording setup separately. Keep Step 4/4 on hold. Decision **revise**.

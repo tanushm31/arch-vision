@@ -128,9 +128,21 @@ For more detail, see the [function and accuracy checks](docs/verification/try5_p
 
 Earlier approaches are documented in the [sparse reconstruction notes](docs/verification/room_001_sparse_sfm.md) and [Try 2 geometry notes](docs/verification/room_001_try2_geometry.md).
 
+## Opening evidence and timings
+
+Each completed job writes `output_try4/job/openings.json`. A repeated window or doorway may have strong photo evidence and still have uncertain placement. Check its contributing views, construction decision and camera verdict separately. A deferred track has no accepted geometry. Multiple tracks can describe parts of the same opening.
+
+Every invocation records stage durations in `output_try4/job/status.json` and exports `job/timings.csv` with one row per attempt. Generate a combined log across local jobs with the following command.
+
+```bash
+.venv-try4/bin/python scripts/try5_reports.py > /tmp/archvision-timings.csv
+```
+
+Match `photoset` to compare the same working images. Use completed fresh jobs with zero reused stages for end-to-end comparisons. The device column refers to inference. CPU work is included in wall time. Blank stage times mean no recorded execution in that attempt. The [camera and timing report](docs/verification/try5_camera_stability.md) includes the full Mac and T4 breakdown.
+
 ## Run the full pipeline on Colab
 
-Upload [archvision_colab.ipynb](notebooks/archvision_colab.ipynb) at [Google Colab](https://colab.research.google.com/), select a GPU runtime and choose **Run all**. Select overlapping photos or one ZIP when prompted. Allow several GB of downloads for the isolated environment and models. The notebook shows the camera verdict and embeds the reviewer. Save the private result ZIP and open `output_try4/integrated_review.html` after extracting it. Disconnect the runtime after the download finishes. The ZIP contains the working photos.
+Open [the pinned notebook](https://colab.research.google.com/github/tanushm31/arch-vision/blob/4097f02949c1fec1b3763c2e17d13ff5de8bcacb/notebooks/archvision_colab.ipynb) or upload [archvision_colab.ipynb](notebooks/archvision_colab.ipynb) at [Google Colab](https://colab.research.google.com/), select a GPU runtime and choose **Run all**. Select overlapping photos or one ZIP when prompted. Allow several GB of downloads for the isolated environment and models. The notebook shows the camera verdict and embeds the reviewer. Save the private result ZIP and open `output_try4/integrated_review.html` after extracting it. Disconnect the runtime after the download finishes. The ZIP contains the working photos.
 
 The first benchmark predates the camera stability fix. On the same 18 development photos, processing took **7m 51s on a Colab T4** and **10m 27s on the Mac CPU**. Colab setup and upload added about 8m 19s. The GPU job lost a camera and omitted the provisional window. Both models need revision.
 
